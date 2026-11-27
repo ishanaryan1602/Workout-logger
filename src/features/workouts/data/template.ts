@@ -11,3 +11,12 @@ export const WORKOUT_TEMPLATE: Record<DayKey, { label: string; exercises: Exerci
 WORKOUT_TEMPLATE["push-b"].exercises = WORKOUT_TEMPLATE["push-a"].exercises.map((exercise) => ({ ...exercise }));
 WORKOUT_TEMPLATE["pull-b"].exercises = WORKOUT_TEMPLATE["pull-a"].exercises.map((exercise) => ({ ...exercise }));
 export function prescribedSetTotal(day: DayKey) { return WORKOUT_TEMPLATE[day].exercises.reduce((total, exercise) => total + exercise.sets, 0); }
+
+const ROTATION: DayKey[] = ["push-a", "pull-a", "legs-a", "legs-b"];
+
+export function nextWorkoutKey(workouts: ReadonlyArray<{ dayKey: string; startedAt: string }>): DayKey {
+  const latest = [...workouts].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())[0];
+  if (!latest) return ROTATION[0];
+  const latestIndex = ROTATION.indexOf(latest.dayKey as DayKey);
+  return latestIndex === -1 ? ROTATION[0] : ROTATION[(latestIndex + 1) % ROTATION.length];
+}

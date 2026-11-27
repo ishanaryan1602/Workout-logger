@@ -5,22 +5,44 @@
 html.light { --ink: 252 22% 12%; --paper: 0 0% 98%; --panel: 0 0% 100%; --muted: 245 10% 46%; --line: 245 13% 86%; --positive: 151 55% 38%; --caution: 37 84% 44%; --negative: 0 68% 48%; --amber: 37 92% 52%; --cyan: 190 78% 42%; }
 html[data-accent="purple"] { --purple: 292 84% 64%; } html[data-accent="orchid"] { --purple: 292 84% 64%; } html[data-accent="blue"] { --purple: 198 93% 60%; } html[data-accent="red"] { --purple: 347 77% 50%; } html[data-accent="orange"] { --purple: 38 92% 50%; } html[data-accent="yellow"] { --purple: 48 96% 53%; } html[data-accent="green"] { --purple: 142 71% 45%; } html[data-accent="emerald"] { --purple: 160 84% 39%; }
 html[data-font="system"] { --font-geist: ui-sans-serif, system-ui, sans-serif; } html[data-font="inter"] { --font-geist: Inter, ui-sans-serif, sans-serif; } html[data-font="mono"] { --font-geist: ui-monospace, SFMono-Regular, Menlo, monospace; }
-* { box-sizing: border-box; } html { min-height: 100%; background: #100d19; background: hsl(var(--paper)); color-scheme: dark; } html.light { color-scheme: light; }
+* { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html { min-height: 100%; background: #100d19; background: hsl(var(--paper)); color-scheme: dark; scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html.light { color-scheme: light; }
 body { min-height: 100vh; background-color: #100d19; background: radial-gradient(ellipse 48rem 30rem at 8% -8%, hsl(292 84% 64% / .2), transparent 68%), radial-gradient(ellipse 42rem 26rem at 48% -12%, hsl(38 92% 58% / .13), transparent 68%), radial-gradient(ellipse 46rem 30rem at 92% 0%, hsl(198 93% 60% / .16), transparent 70%), radial-gradient(ellipse 34rem 26rem at 52% 58%, hsl(142 42% 38% / .08), transparent 72%), hsl(var(--paper)); background-attachment: scroll; color: hsl(var(--ink)); font-family: var(--font-inter), var(--font-geist), ui-sans-serif, sans-serif; margin: 0; }
-.site-header { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 0; pointer-events: none; }
-.site-brand, .top-nav, .apple-nav { pointer-events: auto; }
-.site-brand { display: inline-flex; align-items: center; gap: .55rem; color: hsl(var(--ink)); font-size: 1.15rem; font-weight: 600; letter-spacing: -.03em; }
-.site-brand-mark, .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
-.site-brand-mark { width: 2rem; height: 2rem; border-radius: .65rem; }
-.site-brand-mark svg { width: 1rem; height: 1rem; }
-.topbar-nav { display: flex; align-items: center; gap: .2rem; padding: .3rem; border: 1px solid hsl(0 0% 0% / .07); border-radius: 999px; background: hsl(0 0% 100% / .78); box-shadow: 0 .8rem 2rem hsl(0 0% 0% / .08), inset 0 1px hsl(0 0% 100% / .8); backdrop-filter: blur(18px); pointer-events: auto; }
-.topbar-item { position: relative; }
-.topbar-link { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 2.15rem; border-radius: 999px; color: hsl(0 0% 10% / .54); font-size: .76rem; padding: 0 .85rem; text-decoration: none; transition: color .22s ease; }
-.topbar-link:hover, .topbar-link:focus-visible, .topbar-link.is-active { color: hsl(0 0% 8%); background: transparent; outline: none; }
-.topbar-pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
-.topbar-pill { background: hsl(var(--purple) / .13); box-shadow: inset 0 0 0 1px hsl(var(--purple) / .1); }
-.topbar-label { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .42rem; }
-.topbar-icon { width: .95rem; height: .95rem; flex: 0 0 auto; }
+html.light body { background-color: hsl(var(--paper)); background: radial-gradient(ellipse 54rem 34rem at 8% -6%, hsl(292 85% 64% / .28), transparent 68%), radial-gradient(ellipse 48rem 28rem at 48% -10%, hsl(38 92% 56% / .22), transparent 68%), radial-gradient(ellipse 52rem 34rem at 92% 2%, hsl(198 92% 58% / .26), transparent 70%), radial-gradient(ellipse 42rem 30rem at 52% 58%, hsl(142 56% 48% / .16), transparent 72%), hsl(var(--paper)); }
+.site-header { position: absolute; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1rem 1.25rem 0; pointer-events: none; }
+.top-nav, .apple-nav { pointer-events: auto; }
+.top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
+.topbar-safe-zone { padding: .85rem; margin: -.85rem; pointer-events: auto; }
+.topbar-nav { position: relative; display: flex; align-items: center; gap: .85rem; padding: .48rem; border: 0; border-radius: 999px; background: hsl(var(--panel)); box-shadow: 0 1rem 2.5rem hsl(258 45% 4% / .52); pointer-events: auto; }
+html.light .topbar-nav { background: hsl(var(--panel)); box-shadow: 0 .85rem 2.2rem hsl(252 30% 20% / .08); }
+.topbar-pill { position: absolute; top: .48rem; bottom: .48rem; left: 0; z-index: 0; border-radius: 999px; pointer-events: none; will-change: transform, width; }
+.topbar-pill.is-animated { transition: transform .3s cubic-bezier(.22,1,.36,1), width .3s cubic-bezier(.22,1,.36,1), opacity .18s ease; }
+.topbar-pill, .topbar-nav:not(.has-pill) .topbar-link.is-expanded { background: hsl(274 38% 21%); box-shadow: none; }
+html.light .topbar-pill, html.light .topbar-nav:not(.has-pill) .topbar-link.is-expanded { background: hsl(292 58% 93%); box-shadow: none; }
+.topbar-brand { position: relative; z-index: 1; display: inline-flex; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: 999px; color: hsl(var(--purple)); background: hsl(286 48% 16%); box-shadow: 0 0 14px hsl(var(--purple) / .28); text-decoration: none; transition: filter .2s ease, box-shadow .2s ease; }
+.topbar-brand:hover, .topbar-brand:focus-visible { filter: brightness(1.12); box-shadow: 0 0 18px hsl(var(--purple) / .38); outline: none; }
+html.light .topbar-brand { color: hsl(292 78% 48%); background: hsl(292 60% 85%); box-shadow: 0 2px 12px hsl(var(--purple) / .22); }
+html.light .topbar-brand:hover, html.light .topbar-brand:focus-visible { filter: brightness(.96); box-shadow: 0 2px 15px hsl(var(--purple) / .3); }
+.topbar-brand-icon { position: relative; z-index: 1; width: 1.5rem; height: 1.5rem; filter: drop-shadow(0 0 4px hsl(var(--purple) / .45)); }
+html.light .topbar-brand-icon { filter: drop-shadow(0 0 3px hsl(292 78% 52% / .32)); }
+.topbar-item { position: relative; z-index: 1; flex: 0 0 auto; }
+.topbar-link { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; color: hsl(var(--muted)); font-size: .92rem; font-weight: 500; letter-spacing: -.01em; padding: 0 .78rem; text-decoration: none; transition: color .22s ease, padding .3s cubic-bezier(.22,1,.36,1); }
+.topbar-link:hover, .topbar-link:focus-visible { color: hsl(var(--purple)); outline: none; }
+.topbar-link.is-active { color: hsl(var(--ink)); outline: none; }
+.topbar-link.is-expanded { padding: 0 1.2rem; color: hsl(var(--purple)); outline: none; }
+html.light .topbar-link { color: hsl(var(--muted)); }
+html.light .topbar-link:hover, html.light .topbar-link:focus-visible { color: hsl(var(--purple)); }
+html.light .topbar-link.is-active { color: hsl(var(--ink)); }
+html.light .topbar-link.is-expanded { color: hsl(var(--purple)); }
+.topbar-label { position: relative; z-index: 1; display: inline-flex; align-items: center; }
+.topbar-icon { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; transition: color .22s ease; }
+.topbar-text-wrap { display: grid; grid-template-columns: 0fr; opacity: 0; margin-left: 0; transition: grid-template-columns .3s cubic-bezier(.22,1,.36,1), opacity .2s ease, margin-left .3s cubic-bezier(.22,1,.36,1); }
+.topbar-link.is-expanded .topbar-text-wrap { grid-template-columns: 1fr; opacity: 1; margin-left: .55rem; }
+.topbar-text { min-width: 0; overflow: hidden; white-space: nowrap; }
+.topbar-text-measure { display: inline-block; white-space: nowrap; }
 .toc-sidebar { position: absolute; top: 5.5rem; left: 1.25rem; z-index: 20; width: 11.5rem; pointer-events: auto; }
 .toc-sidebar-inner { padding: .45rem; border: 1px solid hsl(0 0% 0% / .08); border-radius: 1.15rem; background: hsl(0 0% 100% / .78); box-shadow: 0 1rem 2.5rem hsl(0 0% 0% / .08), inset 0 1px hsl(0 0% 100% / .8); backdrop-filter: blur(18px); }
 .toc-section + .toc-section { margin-top: .55rem; padding-top: .55rem; border-top: 1px solid hsl(0 0% 0% / .07); }
@@ -71,30 +93,25 @@ body { min-height: 100vh; background-color: #100d19; background: radial-gradient
 .top-nav-link-label { display: inline-block; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
 @media (max-width: 720px) {
   .site-header { padding: .85rem .75rem 0; }
-  .site-brand span:last-child { display: none; }
-  .topbar-nav { max-width: calc(100vw - 4.25rem); overflow-x: auto; }
-  .topbar-link { padding-inline: .65rem; }
+  .topbar-nav { max-width: calc(100vw - 1.5rem); overflow-x: auto; }
+  .topbar-link { padding-inline: .75rem; }
   .toc-sidebar { top: 4.4rem; left: .75rem; right: .75rem; width: auto; transform: none; }
   .toc-rail { display: flex; align-items: center; gap: .9rem; overflow-x: auto; width: 100%; }
   .toc-rail-item { flex: 0 0 auto; }
   .top-nav { max-width: calc(100vw - 4.25rem); }
   .top-nav-link-label { display: none; }
-  .page-content { padding-top: 90px; }
+  .page-content { padding-top: 116px; }
 }
 button, input, textarea { font: inherit; } ::selection { background: hsl(var(--amber) / .28); }
 .workout-detail { padding-bottom: 2rem; }
-.page-content > .workout-detail { animation: none; }
-.workout-detail-breadcrumb { animation: reveal-down .5s cubic-bezier(.22,1,.36,1) both; }
-.workout-detail > .detail-layout-shell { animation: reveal-down .5s .08s cubic-bezier(.22,1,.36,1) both; }
 .detail-layout-shell { min-height: 0; }
 .workout-scroll-pane { min-height: 0; }
 @media (min-width: 1024px) {
   body:has(.workout-detail) { height: 100vh; overflow: hidden; }
   body:has(.training-page) { height: 100vh; overflow: hidden; }
-  .training-page { height: calc(100vh - 10rem); min-width: 0; }
+  .training-page { height: calc(100vh - 12.75rem); min-width: 0; }
   .training-layout { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
   .training-content { display: flex; height: 100%; min-height: 0; min-width: 0; max-width: 100%; flex-direction: column; overflow: hidden; }
-  .detail-layout-shell { height: calc(100vh - 12rem); }
   .workout-scroll-pane { height: 100%; padding-right: .5rem; }
   .workout-set-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .workout-set-header { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -108,13 +125,13 @@ button, input, textarea { font: inherit; } ::selection { background: hsl(var(--a
 .history-view { display: flex; height: 100%; min-height: 0; flex-direction: column; }
 .history-scroll { scrollbar-width: none; overscroll-behavior: contain; }
 .history-scroll::-webkit-scrollbar { display: none; }
-.history-filter-out { animation: history-filter-out .22s ease-in both; }
-.history-filter-in { animation: history-filter-in .26s cubic-bezier(.22,1,.36,1) both; }
+.history-filter-out { animation: history-filter-out .2s ease-in both; }
+.history-filter-in { animation: history-filter-in .28s cubic-bezier(.22,1,.36,1) both; }
 .body-map-panel { display: flex; width: 100%; align-items: center; justify-content: flex-start; gap: 1rem; overflow: visible; border: 0; background: transparent; padding: 0; }
 .workout-log-body-map .body-map-panel { justify-content: center; }
 .workout-details-body-map,
-.workout-log-body-map { display: flex; min-height: 350px; align-items: center; justify-content: center; }
-.workout-details-body-map { min-height: 420px; }
+.workout-log-body-map { display: flex; min-height: 240px; align-items: center; justify-content: center; }
+.workout-details-body-map { min-height: 290px; }
 .workout-details-body-map .body-map-panel,
 .workout-log-body-map .body-map-panel { height: 100%; }
 .workout-details-body-map + .workout-exercise-scroll { min-height: 150px; }
@@ -130,7 +147,6 @@ button, input, textarea { font: inherit; } ::selection { background: hsl(var(--a
 .body-map-compact { display: inline-flex; width: 2.75rem; height: 3.7rem; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: .6rem; background: hsl(var(--purple) / .08); opacity: .9; transition: opacity .25s ease, transform .25s ease; }
 .group:hover .body-map-compact { opacity: 1; transform: translateY(-1px); }
 .body-map-panel .body-map-visual svg, .body-map-compact svg { display: block; max-width: 100%; }
-@media (prefers-reduced-motion: no-preference) { .body-map-panel { animation: body-map-reveal .55s cubic-bezier(.22,1,.36,1) both; } .body-map-compact { animation: body-map-pulse .7s cubic-bezier(.22,1,.36,1) both; } @keyframes body-map-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } } @keyframes body-map-pulse { from { opacity: 0; transform: scale(.88); } to { opacity: .9; transform: scale(1); } } }
 @media (prefers-reduced-motion: reduce) {
   .body-map-panel svg [data-muscle-id] { transition: none; }
   .body-map-svg svg path.muscle-map-highlighted { animation: none; }
@@ -143,8 +159,8 @@ button, input, textarea { font: inherit; } ::selection { background: hsl(var(--a
   .workout-details-body-map { min-height: 360px; }
   .workout-log-body-map { min-height: 300px; }
 }
-@keyframes history-filter-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-8px); } }
-@keyframes history-filter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes history-filter-out { from { opacity: 1; filter: blur(0); transform: translateY(0); } to { opacity: 0; filter: blur(4px); transform: translateY(-6px); } }
+@keyframes history-filter-in { from { opacity: 0; filter: blur(4px); transform: translateY(6px); } to { opacity: 1; filter: blur(0); transform: translateY(0); } }
 .workout-scroll-pane,
 .workout-scroll-pane form,
 .workout-exercise-scroll,
@@ -152,16 +168,8 @@ button, input, textarea { font: inherit; } ::selection { background: hsl(var(--a
 .workout-exercise-item { width: 100%; }
 .workout-ai-scroll { scrollbar-width: none; }
 .workout-ai-scroll::-webkit-scrollbar { display: none; }
-.workout-selected { animation: workout-content-morph .38s cubic-bezier(.22,1,.36,1) both; }
 .workout-input-panel { width: 100%; max-width: 760px; margin-inline: auto; }
 .workout-action-bar { position: absolute; z-index: 20; right: 0; bottom: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .workout-description-copy { animation: workout-description-in .55s .12s cubic-bezier(.22,1,.36,1) both; }
-  .workout-target-pills { animation: workout-targets-in .42s .28s cubic-bezier(.22,1,.36,1) both; }
-  @keyframes workout-description-in { from { opacity: 0; filter: blur(4px); transform: translateY(9px); } to { opacity: 1; filter: blur(0); transform: translateY(0); } }
-  @keyframes workout-targets-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-}
-@keyframes workout-content-morph { from { opacity: 0; filter: blur(4px); transform: translateY(16px) scale(.985); clip-path: inset(8% 0 0); } to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); clip-path: inset(0); } }
 .workout-input { width: 100%; min-width: 0; min-height: 2.5rem; border: 1px solid hsl(var(--line)); border-radius: .75rem; background: hsl(var(--paper) / .42); padding: .5rem .65rem; color: hsl(var(--ink)); font-size: .875rem; outline: none; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
 .workout-input::placeholder { color: hsl(var(--muted) / .72); }
 .workout-input:hover { border-color: hsl(var(--purple) / .5); }
@@ -170,6 +178,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .card-spotlight::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(220px circle at var(--card-x) var(--card-y), hsl(var(--purple) / .07), transparent 72%); opacity: 0; transition: opacity .25s ease; }
+html.light .card-spotlight::before { background: radial-gradient(220px circle at var(--card-x) var(--card-y), hsl(var(--purple) / .11), transparent 72%); }
 .card-spotlight:hover::before { opacity: 1; }
 .visual-card-workout,
 .visual-card-progress,
@@ -205,34 +214,9 @@ html.light .visual-card-report {
   border-color: hsl(0 0% 100% / .96);
   box-shadow: none;
 }
-@media (prefers-reduced-motion: no-preference) { .layout-switch { animation: layout-switch .5s cubic-bezier(.22,1,.36,1) both; will-change: opacity, filter, transform; } @keyframes layout-switch { from { opacity: .45; filter: blur(3px); transform: translateY(5px); } to { opacity: 1; filter: blur(0); transform: translateY(0); } } }
-@media (prefers-reduced-motion: no-preference) { .month-slide-next, .month-slide-previous { will-change: opacity, filter, transform; } .month-slide-next { animation: month-slide-next .5s cubic-bezier(.22,1,.36,1) both; } .month-slide-previous { animation: month-slide-previous .5s cubic-bezier(.22,1,.36,1) both; } .calendar-transition-stack .calendar-grid-cell, .month-slide-next .calendar-grid-cell, .month-slide-previous .calendar-grid-cell { animation: calendar-grid-drop .3s cubic-bezier(.22,1,.36,1) both; } @keyframes month-slide-next { from { opacity: .35; filter: blur(3px); transform: translateX(1rem); } to { opacity: 1; filter: blur(0); transform: translateX(0); } } @keyframes month-slide-previous { from { opacity: .35; filter: blur(3px); transform: translateX(-1rem); } to { opacity: 1; filter: blur(0); transform: translateX(0); } } @keyframes calendar-grid-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } } }
-@media (prefers-reduced-motion: no-preference) { .calendar-transition-compact, .calendar-transition-stack { will-change: opacity, transform; } .calendar-transition-compact { animation: calendar-rows .55s cubic-bezier(.22,1,.36,1) both; } .calendar-transition-compact .calendar-agenda-row { animation: calendar-row-drop .5s cubic-bezier(.22,1,.36,1) both; } .calendar-transition-stack { animation: calendar-stack .55s cubic-bezier(.22,1,.36,1) both; } @keyframes calendar-rows { from { opacity: 1; transform: translateY(4px) scaleY(.98); transform-origin: top; } to { opacity: 1; transform: translateY(0) scaleY(1); } } @keyframes calendar-row-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } } @keyframes calendar-stack { from { opacity: .82; transform: translateY(-4px) scaleY(.98); transform-origin: top; } to { opacity: 1; transform: translateY(0) scaleY(1); } } }
-@media (prefers-reduced-motion: no-preference) { .workout-list-stagger > * { animation: workout-row-drop .5s cubic-bezier(.22,1,.36,1) both; } @keyframes workout-row-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } } }
-@media (prefers-reduced-motion: no-preference) { .workout-history-item { animation: workout-row-drop .5s cubic-bezier(.22,1,.36,1) both; } }
-@media (prefers-reduced-motion: no-preference) { .history-month-heading { animation: history-month-expand .6s cubic-bezier(.22,1,.36,1) both; } .history-entry-stagger { animation: history-entry-drop .5s cubic-bezier(.22,1,.36,1) both; } @keyframes history-month-expand { from { opacity: .2; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } } @keyframes history-entry-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } } }
-@media (prefers-reduced-motion: no-preference) { .enter { animation: enter .5s cubic-bezier(.22,1,.36,1) both; will-change: opacity, filter, transform; } @keyframes enter { from { opacity: .45; filter: blur(3px); transform: translateY(4px); } to { opacity: 1; filter: blur(0); transform: translateY(0); } } }
-@media (prefers-reduced-motion: no-preference) { .stagger > * { animation: enter .5s cubic-bezier(.22,1,.36,1) both; will-change: opacity, filter, transform; } .stagger > *:nth-child(2) { animation-delay: 100ms; } .stagger > *:nth-child(3) { animation-delay: 200ms; } .stagger > *:nth-child(4) { animation-delay: 300ms; } .stagger > *:nth-child(5) { animation-delay: 400ms; } .stagger > *:nth-child(6) { animation-delay: 500ms; } .stagger > *:nth-child(7) { animation-delay: 600ms; } .stagger > *:nth-child(8) { animation-delay: 700ms; } .stagger > *:nth-child(9) { animation-delay: 800ms; } .stagger > *:nth-child(10) { animation-delay: 900ms; } .stagger > *:nth-child(11) { animation-delay: 1000ms; } .stagger > *:nth-child(12) { animation-delay: 1100ms; } }
-@media (prefers-reduced-motion: no-preference) { .enter section > * { animation: enter .5s cubic-bezier(.22,1,.36,1) both; } .enter section > *:nth-child(2) { animation-delay: 100ms; } .enter section > *:nth-child(3) { animation-delay: 200ms; } .enter section > *:nth-child(4) { animation-delay: 300ms; } }
-@media (prefers-reduced-motion: no-preference) { .measurement-modal-overlay-open { background: hsl(0 0% 0% / .55); animation: measurement-overlay-in .26s ease-out both; } .measurement-modal-overlay-close { background: hsl(0 0% 0% / .55); animation: measurement-overlay-out .26s ease-in both; } .measurement-modal-panel-open { animation: measurement-panel-in .32s cubic-bezier(.22,1,.36,1) both; } .measurement-modal-panel-close { animation: measurement-panel-out .26s cubic-bezier(.55,0,1,.45) both; } @keyframes measurement-overlay-in { from { opacity: 0; } to { opacity: 1; } } @keyframes measurement-overlay-out { from { opacity: 1; } to { opacity: 0; } } @keyframes measurement-panel-in { from { opacity: 0; filter: blur(4px); transform: translateY(1.5rem) scale(.985); } to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); } } @keyframes measurement-panel-out { from { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); } to { opacity: 0; filter: blur(4px); transform: translateY(1rem) scale(.985); } } }
-@media (prefers-reduced-motion: no-preference) { .measurement-drawer-backdrop { animation: measurement-drawer-fade .24s ease-out both; } .measurement-drawer-open { will-change: transform, opacity; animation: measurement-drawer-mobile .46s cubic-bezier(.16,1,.3,1) both; } @media (min-width: 768px) { .measurement-drawer-open { animation-name: measurement-drawer-desktop; } } @keyframes measurement-drawer-fade { from { opacity: 0; } to { opacity: 1; } } @keyframes measurement-drawer-mobile { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } } @keyframes measurement-drawer-desktop { from { opacity: 0; transform: translate(-50%, 100%); } to { opacity: 1; transform: translate(-50%, 0); } } }
-
-@keyframes reveal-down {
-  from { opacity: 0; filter: blur(5px); transform: translateY(-16px); }
+@keyframes reveal-blur {
+  from { opacity: 0; filter: blur(4px); transform: translateY(10px); }
   to { opacity: 1; filter: blur(0); transform: translateY(0); }
-}
-@keyframes reveal-drawer {
-  from { opacity: 0; filter: blur(5px); transform: translateY(-1.5rem); }
-  to { opacity: 1; filter: blur(0); transform: translateY(0); }
-}
-
-@keyframes reveal-drawer-desktop {
-  from { opacity: 0; filter: blur(5px); transform: translate(-50%, -1.5rem); }
-  to { opacity: 1; filter: blur(0); transform: translate(-50%, 0); }
-}
-@keyframes reveal-overlay {
-  from { opacity: 0; }
-  to { opacity: 1; filter: blur(0); }
 }
 @keyframes calendar-scroll-up {
   from { opacity: 0; filter: blur(4px); transform: translateY(14px); }
@@ -242,13 +226,48 @@ html.light .visual-card-report {
   from { opacity: 0; filter: blur(4px); transform: translateY(-14px); }
   to { opacity: 1; filter: blur(0); transform: translateY(0); }
 }
-@keyframes modal-panel-in {
-  from { opacity: 0; transform: translate3d(0, -6px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+@keyframes month-slide-next {
+  from { opacity: .35; filter: blur(3px); transform: translateX(1rem); }
+  to { opacity: 1; filter: blur(0); transform: translateX(0); }
 }
-@keyframes modal-panel-out {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(0, 6px, 0); }
+@keyframes month-slide-previous {
+  from { opacity: .35; filter: blur(3px); transform: translateX(-1rem); }
+  to { opacity: 1; filter: blur(0); transform: translateX(0); }
+}
+@keyframes calendar-grid-drop {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes calendar-rows {
+  from { opacity: 1; transform: translateY(4px) scaleY(.98); transform-origin: top; }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+@keyframes calendar-row-drop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes calendar-stack {
+  from { opacity: .82; transform: translateY(-4px) scaleY(.98); transform-origin: top; }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+html[data-route-transition="active"] .page-content {
+  opacity: 0 !important;
+}
+html[data-route-transition="active"] .page-content,
+html[data-route-transition="active"] .page-content * {
+  animation-play-state: paused !important;
+}
+.route-loader-stroke {
+  filter: drop-shadow(0 0 10px hsl(var(--purple) / .35));
+}
+.route-loader-stroke[data-complete="true"] {
+  filter: drop-shadow(0 0 14px hsl(var(--purple) / .5));
+}
+html.light .route-loader-stroke {
+  filter: drop-shadow(0 0 4px hsl(var(--purple) / .1));
+}
+html.light .route-loader-stroke[data-complete="true"] {
+  filter: drop-shadow(0 0 6px hsl(var(--purple) / .16));
 }
 
 /* Log today modal */
@@ -265,7 +284,7 @@ html.light .visual-card-report {
 .ll-tabs { display: flex; gap: 4px; margin: 0 24px 18px; padding: 3px; border: 1px solid #E3EAED; border-radius: 9px; background: #F0F5F6; }
 .ll-tabs button { flex: 1; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #5B6472; cursor: pointer; font-size: 14px; font-weight: 500; transition: background .16s ease, color .16s ease, transform .16s ease; }
 .ll-tabs button[aria-selected="true"] { background: #fff; color: #14171F; box-shadow: 0 1px 3px rgba(20,60,80,.12); }
-.ll-scroll-area { height: 400px; overflow: auto; padding: 4px 24px 20px; scrollbar-color: #C3CCD3 transparent; scrollbar-width: thin; }
+.ll-scroll-area { height: 400px; overflow: auto; padding: 4px 24px 20px; scrollbar-width: none; }
 .ll-body-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ll-field { display: grid; gap: 6px; color: #5B6472; font-size: 12px; }
 .ll-field > div { position: relative; }
@@ -286,8 +305,7 @@ html.light .visual-card-report {
 .ll-set-pill { padding: 5px 11px; border: 1px solid #DDE5E8; border-radius: 999px; color: #5B6472; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 .ll-add-exercise { justify-self: start; font-size: 15px; }
 .ll-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 24px; }
-.ll-button { width: 140px; min-height: 44px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 500; transition: transform .12s ease, filter .12s ease; }
-.ll-button:active, .ll-tabs button:active, .ll-collapse:active, .ll-text-button:active { transform: scale(.97); }
+.ll-button { width: 140px; min-height: 44px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 500; transition: filter .12s ease; }
 .ll-cancel { border: 1px solid #D5DEE2; background: #fff; color: #14171F; }
 .ll-save { border: 1px solid #0E7C94; background: #0E7C94; color: #fff; }
 .ll-button:focus-visible, .ll-tabs button:focus-visible, .ll-collapse:focus-visible, .ll-text-button:focus-visible { outline: 3px solid #2BB3CC; outline-offset: 2px; }
@@ -304,92 +322,169 @@ html.light .visual-card-report {
 @media (prefers-reduced-motion: reduce) { .ll-tabs button, .ll-button, .ll-text-button, .ll-collapse { transition: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(.page-content > *, .page-content > * > *, .page-content section, .page-content article, .page-content form, .page-content a, .page-content button, .page-content input, .page-content textarea) {
-    animation: reveal-down .55s cubic-bezier(.22,1,.36,1) both;
-    will-change: opacity, filter, transform;
+  :where(.page-content a, .page-content button) {
+    transition: filter .24s ease, color .24s ease, background-color .24s ease;
   }
-  :where(.page-content > * > *:nth-child(2), .page-content section > *:nth-child(2), .page-content article > *:nth-child(2), .page-content form > *:nth-child(2)) { animation-delay: 90ms; }
-  :where(.page-content > * > *:nth-child(3), .page-content section > *:nth-child(3), .page-content article > *:nth-child(3), .page-content form > *:nth-child(3)) { animation-delay: 180ms; }
-  :where(.page-content > * > *:nth-child(4), .page-content section > *:nth-child(4), .page-content article > *:nth-child(4), .page-content form > *:nth-child(4)) { animation-delay: 270ms; }
-  :where(.page-content a, .page-content button) { transition: transform .24s cubic-bezier(.22,1,.36,1), filter .24s ease, color .24s ease, background-color .24s ease; }
-  :where(.page-content a:hover, .page-content button:not(:disabled):hover) { transform: translateY(-2px); }
-  :where(.page-content button:not(:disabled):active, .page-content a:active) { transform: translateY(0) scale(.98); }
 
-  .page-content > *,
+  /* Unified blur-to-clear entrance across pages, sections, cards, and rows (Calendar kept separate) */
+  .page-content > *:not(.workout-detail):not(.training-page):not(.analysis-page):not(section):not(header),
+  .page-content > header h1,
+  .page-content > header > div > div,
+  .training-page > header h1,
+  .training-page > header > div > div,
+  .hero-copy-stagger > *,
+  .hero-split-grid > *:not(.hero-copy-stagger),
+  .page-content > section > *:not(.hero-split-grid),
+  .section-sidebar-item,
+  .settings-content section > *,
+  .settings-content section > div > div,
+  .analysis-page > *:not(section),
+  .analysis-page > section > *,
+  .ai-summary-stagger > *,
+  .workout-detail-breadcrumb,
+  .detail-layout-main > *:not(.workout-exercise-scroll):not(form):not(.grid),
+  .detail-layout-main > form > *:not(.measurement-scroll):not(.workout-session-content),
+  .detail-layout-main > .grid > *:not(aside),
+  .detail-layout-main > .grid > aside > *,
+  .measurement-section,
   .enter,
   .enter section > *,
-  .layout-switch,
   .stagger > *,
-  .stagger > *:nth-child(n),
   .workout-list-stagger > *,
-  .workout-history-item,
+  .history-header,
+  .history-month-nav,
   .history-month-heading,
   .history-entry-stagger,
   .history-empty-state > *,
   .history-empty-heading > *,
-  .calendar-transition-compact,
-  .calendar-transition-stack,
-  .month-slide-next,
-  .month-slide-previous,
-  .calendar-agenda-row,
-  .calendar-transition-compact .calendar-agenda-row,
-  .calendar-transition-next,
-  .calendar-transition-previous {
-    animation: reveal-down .5s cubic-bezier(.22,1,.36,1) both;
-    will-change: opacity, filter, transform;
+  .body-map-panel,
+  .workout-selected,
+  .workout-description-copy,
+  .workout-target-pills,
+  .workout-selected .workout-set-row {
+    animation: reveal-blur .44s cubic-bezier(.22,1,.36,1) both;
   }
 
-  .enter section > *,
-  .stagger > *:nth-child(n),
-  .calendar-transition-compact .calendar-agenda-row,
-  .calendar-transition-stack .calendar-agenda-row {
-    animation-name: reveal-down !important;
+  /* Keep layout wrappers unblurred so children stagger cleanly with zero double-blur or GPU lag */
+  .page-content > .workout-detail,
+  .page-content > .training-page,
+  .page-content > .analysis-page,
+  .page-content > section,
+  .page-content > header,
+  .training-page > header,
+  .hero-copy-stagger,
+  .detail-layout-main > form,
+  .detail-layout-main > .grid,
+  .detail-layout-main > .grid > aside,
+  .settings-content > section {
+    animation: none;
   }
 
-  .measurement-modal-panel-open,
-  .measurement-modal-panel-close {
-    backface-visibility: hidden;
-    will-change: opacity, transform;
-  }
-  .measurement-modal-panel-open { animation: modal-panel-in .16s cubic-bezier(.22,1,.36,1) both; }
-  .measurement-modal-panel-close { animation: modal-panel-out .12s ease-in both; }
+  /* Parent -> child stagger rhythm across every page */
+  .page-content > header > div > div,
+  .training-page > header > div > div { animation-delay: 70ms; }
 
-  .measurement-drawer-backdrop,
-  .measurement-modal-overlay-open,
-  .measurement-modal-overlay-close {
-    animation: reveal-overlay .14s ease-out both !important;
-    will-change: opacity;
-  }
+  .hero-copy-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .hero-copy-stagger > *:nth-child(2) { animation-delay: 55ms; }
+  .hero-copy-stagger > *:nth-child(3) { animation-delay: 110ms; }
+  .hero-copy-stagger > *:nth-child(4) { animation-delay: 165ms; }
+  .hero-split-grid > *:nth-child(2) { animation-delay: 110ms; }
 
-  .month-slide-previous { animation: calendar-scroll-up .42s cubic-bezier(.22,1,.36,1) both !important; }
-  .month-slide-next { animation: calendar-scroll-down .42s cubic-bezier(.22,1,.36,1) both !important; }
-  .month-slide-previous .calendar-agenda-row { animation: calendar-scroll-up .42s cubic-bezier(.22,1,.36,1) both !important; }
-  .month-slide-next .calendar-agenda-row { animation: calendar-scroll-down .42s cubic-bezier(.22,1,.36,1) both !important; }
+  /* Dashboard sections cascade cleanly after HeroSplit */
+  .page-content > section:nth-child(2) > *:nth-child(1) { animation-delay: 150ms; }
+  .page-content > section:nth-child(2) > *:nth-child(2) { animation-delay: 210ms; }
+  .page-content > section:nth-child(2) > *:nth-child(3) { animation-delay: 270ms; }
+  .page-content > section:nth-child(3) > *:nth-child(1) { animation-delay: 250ms; }
+  .page-content > section:nth-child(3) > *:nth-child(2) { animation-delay: 310ms; }
 
-  .page-content > *:nth-child(2),
-  .stagger > *:nth-child(2),
-  .page-content .workout-list-stagger > *:nth-child(2),
-  .page-content .history-entry-stagger:nth-child(2) { animation-delay: 100ms; }
-  .page-content > *:nth-child(3),
-  .stagger > *:nth-child(3),
-  .page-content .workout-list-stagger > *:nth-child(3),
-  .page-content .history-entry-stagger:nth-child(3) { animation-delay: 200ms; }
-  .page-content > *:nth-child(4),
-  .stagger > *:nth-child(4),
-  .page-content .workout-list-stagger > *:nth-child(4),
-  .page-content .history-entry-stagger:nth-child(4) { animation-delay: 300ms; }
-  .history-empty-state > *:nth-child(2) { animation-delay: 240ms; }
-  .history-empty-heading > *:nth-child(2) { animation-delay: 120ms; }
+  /* Sidebar items stagger smoothly down the nav */
+  .section-sidebar-item:nth-of-type(1) { animation-delay: 50ms; }
+  .section-sidebar-item:nth-of-type(2) { animation-delay: 95ms; }
+  .section-sidebar-item:nth-of-type(3) { animation-delay: 140ms; }
+  .section-sidebar-item:nth-of-type(4) { animation-delay: 185ms; }
+  .section-sidebar-item:nth-of-type(5) { animation-delay: 230ms; }
+  .section-sidebar-item:nth-of-type(6) { animation-delay: 275ms; }
+  .section-sidebar-item:nth-of-type(7) { animation-delay: 310ms; }
+  .section-sidebar-item:nth-of-type(n+8) { animation-delay: 340ms; }
 
-  .workout-selected { animation: workout-content-morph .38s cubic-bezier(.22,1,.36,1) both !important; will-change: opacity, filter, transform; }
-  .workout-selected .workout-set-row { animation: workout-set-row-in .42s cubic-bezier(.22,1,.36,1) both; }
-  .workout-selected .workout-set-row:nth-child(2) { animation-delay: 90ms; }
+  /* Settings tab content stagger */
+  .settings-content section > *:nth-child(1) { animation-delay: 50ms; }
+  .settings-content section > *:nth-child(2) { animation-delay: 105ms; }
+  .settings-content section > *:nth-child(3) { animation-delay: 160ms; }
+  .settings-content section > *:nth-child(4) { animation-delay: 215ms; }
+  .settings-content section > div > div:nth-child(1) { animation-delay: 155ms; }
+  .settings-content section > div > div:nth-child(2) { animation-delay: 205ms; }
+  .settings-content section > div > div:nth-child(3) { animation-delay: 255ms; }
+
+  /* Analysis page top-to-bottom stagger */
+  .analysis-page > *:nth-child(1) { animation-delay: 0ms; }
+  .analysis-page > *:nth-child(2) .hero-split-grid > *:nth-child(1) { animation-delay: 60ms; }
+  .analysis-page > *:nth-child(2) .hero-split-grid > *:nth-child(2) { animation-delay: 120ms; }
+  .analysis-page > *:nth-child(3) { animation-delay: 180ms; }
+  .analysis-page > *:nth-child(4) > * { animation-delay: 240ms; }
+
+  .ai-summary-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .ai-summary-stagger > *:nth-child(2) { animation-delay: 55ms; }
+  .ai-summary-stagger > *:nth-child(3) { animation-delay: 110ms; }
+  .ai-summary-stagger > *:nth-child(4) { animation-delay: 165ms; }
+  .ai-summary-stagger > *:nth-child(5) { animation-delay: 220ms; }
+
+  /* History timeline cascade */
+  .history-header { animation-delay: 0ms; }
+  .history-month-nav { animation-delay: 60ms; }
+  .history-month-heading { animation-delay: 105ms; }
+  .history-empty-heading > *:nth-child(1) { animation-delay: 0ms; }
+  .history-empty-heading > *:nth-child(2) { animation-delay: 60ms; }
+  .history-empty-state > *:nth-child(2) { animation-delay: 115ms; }
+
+  /* Detail routes (Workout log, Workout details, History detail, Measurements) */
+  .workout-detail-breadcrumb { animation-delay: 0ms; }
+  .detail-layout-main > div:first-child { animation-delay: 60ms; }
+  .detail-layout-main > .grid > *:nth-child(1) { animation-delay: 75ms; }
+  .detail-layout-main > .grid > aside > *:nth-child(1) { animation-delay: 135ms; }
+  .detail-layout-main > .grid > aside > *:nth-child(2) { animation-delay: 195ms; }
+  .detail-layout-main .workout-action-bar,
+  .detail-layout-main > form > div:last-of-type { animation-delay: 210ms; }
+
+  .measurement-section:nth-child(1) { animation-delay: 90ms; }
+  .measurement-section:nth-child(2) { animation-delay: 135ms; }
+  .measurement-section:nth-child(3) { animation-delay: 180ms; }
+  .measurement-section:nth-child(4) { animation-delay: 225ms; }
+  .measurement-section:nth-child(5) { animation-delay: 270ms; }
+  .measurement-section:nth-child(6) { animation-delay: 315ms; }
+  .measurement-section:nth-child(7) { animation-delay: 350ms; }
+  .measurement-section:nth-child(n+8) { animation-delay: 380ms; }
+
+  .body-map-panel { animation-delay: 60ms; }
+  .workout-selected { animation-duration: .38s; }
+  .workout-description-copy { animation-delay: 110ms; }
+  .workout-target-pills { animation-delay: 170ms; }
+  .workout-selected .workout-set-row:nth-child(1) { animation-delay: 70ms; }
+  .workout-selected .workout-set-row:nth-child(2) { animation-delay: 125ms; }
   .workout-selected .workout-set-row:nth-child(3) { animation-delay: 180ms; }
-  .workout-selected .workout-set-row:nth-child(4) { animation-delay: 270ms; }
-  @keyframes workout-set-row-in { from { opacity: 0; filter: blur(3px); transform: translateY(8px); } to { opacity: 1; filter: blur(0); transform: translateY(0); } }
+  .workout-selected .workout-set-row:nth-child(4) { animation-delay: 235ms; }
 
-  .measurement-drawer-open { animation: reveal-drawer .24s cubic-bezier(.22,1,.36,1) both; will-change: opacity, filter, transform; }
-  @media (min-width: 768px) {
-    .measurement-drawer-open { animation-name: reveal-drawer-desktop; }
-  }
+  /* Generic stagger helper */
+  .stagger > *:nth-child(1),
+  .enter section > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger > *:nth-child(2),
+  .enter section > *:nth-child(2) { animation-delay: 65ms; }
+  .stagger > *:nth-child(3),
+  .enter section > *:nth-child(3) { animation-delay: 130ms; }
+  .stagger > *:nth-child(4),
+  .enter section > *:nth-child(4) { animation-delay: 195ms; }
+  .stagger > *:nth-child(5) { animation-delay: 260ms; }
+  .stagger > *:nth-child(n+6) { animation-delay: 310ms; }
+
+  /* Specialized Calendar transitions (kept completely untouched) */
+  .calendar-transition-compact { animation: calendar-rows .5s cubic-bezier(.22,1,.36,1) both; }
+  .calendar-transition-stack { animation: calendar-stack .5s cubic-bezier(.22,1,.36,1) both; }
+  .calendar-transition-stack .calendar-grid-cell,
+  .month-slide-next .calendar-grid-cell,
+  .month-slide-previous .calendar-grid-cell { animation: calendar-grid-drop .32s cubic-bezier(.22,1,.36,1) both; }
+  .calendar-transition-compact .calendar-agenda-row { animation: calendar-row-drop .46s cubic-bezier(.22,1,.36,1) both; }
+  .month-slide-previous { animation: calendar-scroll-up .42s cubic-bezier(.22,1,.36,1) both; }
+  .month-slide-next { animation: calendar-scroll-down .42s cubic-bezier(.22,1,.36,1) both; }
+  .month-slide-previous .calendar-agenda-row { animation: calendar-scroll-up .42s cubic-bezier(.22,1,.36,1) both; }
+  .month-slide-next .calendar-agenda-row { animation: calendar-scroll-down .42s cubic-bezier(.22,1,.36,1) both; }
 }

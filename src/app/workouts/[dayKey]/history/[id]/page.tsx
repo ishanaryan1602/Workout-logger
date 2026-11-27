@@ -51,7 +51,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const completedSets = workout.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0);
   const setTarget = prescribedSets || targetSets;
   const setPercent = setTarget ? Math.round((completedSets / setTarget) * 100) : 0;
-  return <DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} breadcrumbTail={date} scrollable showHeader={false} sidebar={<SessionSequence exercises={day?.exercises ?? []} />}>
+  return <DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} breadcrumbTail={date} scrollable sidebar={<SessionSequence exercises={day?.exercises ?? []} />}>
     <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
     <div className="flex min-h-0 flex-col rounded-[1.5rem] border border-line/70 bg-panel/25 p-5">
       {selectedExercise && <div className="mb-2 flex items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-[.14em] text-muted">Selected exercise</p><h2 className="mt-1 text-lg font-medium tracking-tight">{historyExerciseName(selectedExercise)}</h2></div><Badge>{selectedExercise.sets.length} {selectedExercise.sets.length === 1 ? "set" : "sets"}</Badge></div>}

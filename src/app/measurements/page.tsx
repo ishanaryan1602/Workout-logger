@@ -18,5 +18,5 @@ export default function Measurements() {
   function load() { setLoading(true); fetch("/api/measurements").then((response) => response.ok ? response.json() : []).then(setItems).catch(() => setItems([])).finally(() => setLoading(false)); }
   useEffect(() => { const requestedDate = new URLSearchParams(window.location.search).get("date"); if (requestedDate) setDate(parseISO(requestedDate)); load(); }, []);
 
-  return <DetailLayout backHref="/training" backLabel="Training" breadcrumbSection="Measurement" breadcrumbSectionHref="/training?section=measurement-history" currentLabel="Measurements" breadcrumbTail={format(date, "d MMM yyyy")} scrollable showHeader={false} sidebar={<MeasurementSequence />}><MeasurementForm key={`${dateKey}-${existing?._id ?? "new"}`} date={date} existing={existing} onSaved={() => { load(); }} /></DetailLayout>;
+  return <DetailLayout backHref="/training" backLabel="Training" breadcrumbSection="Measurement" breadcrumbSectionHref="/training?section=measurement-history" currentLabel="Measurements" breadcrumbTail={format(date, "d MMM yyyy")} scrollable sidebar={<MeasurementSequence />}><MeasurementForm key={`${dateKey}-${existing?._id ?? "new"}`} date={date} existing={existing} onSaved={() => { load(); }} /></DetailLayout>;
 }

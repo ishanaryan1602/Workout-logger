@@ -7,6 +7,7 @@ import type { ExerciseTemplate } from "@/features/workouts/data/template";
 import Link from "next/link";
 import { WorkoutBodyMap } from "@/features/workouts/body-map";
 import { CalendarDays } from "lucide-react";
+import { notifyRouteNavigation } from "@/lib/route-loader";
 
 export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKey: string; exercises: ExerciseTemplate[]; selectedDate?: string; editId?: string }) {
   const router = useRouter();
@@ -46,6 +47,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
     const workoutDate = String(form.get("startedAt") || format(new Date(), "yyyy-MM-dd"));
     const response = await fetch(editId ? `/api/workouts?id=${encodeURIComponent(editId)}` : "/api/workouts", { method: editId ? "PUT" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dayKey, startedAt: new Date(`${workoutDate}T12:00:00`).toISOString(), exercises: entries }) });
     if (response.ok && !editId) {
+      notifyRouteNavigation();
       router.push("/training?section=workout-history");
       return;
     }

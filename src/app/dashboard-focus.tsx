@@ -3,21 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowUpRight, CalendarCheck, Check, Clock3, Dumbbell, Ruler } from "lucide-react";
-import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import { WORKOUT_TEMPLATE, nextWorkoutKey } from "@/features/workouts/data/template";
 
 type Workout = { _id: string; dayKey: string; startedAt: string };
 type Measurement = { _id: string; measuredAt: string; bodyWeightKg?: number };
 
 function localDateKey(value: string | Date) { const date = new Date(value); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }
-
-const workoutRotation = ["push-a", "pull-a", "legs-a", "legs-b"] as const;
-
-function nextWorkoutKey(workouts: Workout[]) {
-  const latest = [...workouts].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())[0];
-  if (!latest) return workoutRotation[0];
-  const latestIndex = workoutRotation.indexOf(latest.dayKey as (typeof workoutRotation)[number]);
-  return latestIndex === -1 ? workoutRotation[0] : workoutRotation[(latestIndex + 1) % workoutRotation.length];
-}
 
 export function DashboardFocus() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);

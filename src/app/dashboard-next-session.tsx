@@ -2,19 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { WORKOUT_TEMPLATE, prescribedSetTotal } from "@/features/workouts/data/template";
+import { WORKOUT_TEMPLATE, nextWorkoutKey, prescribedSetTotal } from "@/features/workouts/data/template";
 
 type Workout = { dayKey: string; startedAt: string };
-type DayKey = keyof typeof WORKOUT_TEMPLATE;
-
-const ROTATION: DayKey[] = ["push-a", "pull-a", "legs-a", "legs-b"];
-
-function nextWorkoutKey(workouts: Workout[]) {
-  const latest = [...workouts].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime())[0];
-  if (!latest) return ROTATION[0];
-  const latestIndex = ROTATION.indexOf(latest.dayKey as DayKey);
-  return latestIndex === -1 ? ROTATION[0] : ROTATION[(latestIndex + 1) % ROTATION.length];
-}
 
 export function DashboardNextSession() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -27,7 +17,7 @@ export function DashboardNextSession() {
   const dayKey = useMemo(() => nextWorkoutKey(workouts), [workouts]);
   const day = WORKOUT_TEMPLATE[dayKey];
 
-  return <div>
+  return <div className="hero-copy-stagger">
     <p className="text-sm text-muted">Your next session</p>
     <h2 className="mt-3 text-5xl font-semibold tracking-[-.06em] md:text-7xl">{loaded ? day.label : "Loading…"}</h2>
     <p className="mt-5 max-w-md text-sm leading-6 text-muted">{day ? `${prescribedSetTotal(dayKey)} working sets built around controlled reps, consistent effort, and steady progress.` : "Checking your training rotation…"}</p>
