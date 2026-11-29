@@ -75,6 +75,17 @@ export function prescribedSetTotal(day: DayKey) {
   return WORKOUT_TEMPLATE[day].exercises.reduce((total, exercise) => total + exercise.sets, 0);
 }
 
+export const WORKOUT_BY_WEEKDAY = [null, "push-a", "pull-a", "legs-a", "push-b", "pull-b", "legs-b"] as const;
+
+export function upcomingScheduledWorkout(today: Date) {
+  const scheduledToday = WORKOUT_BY_WEEKDAY[today.getDay()];
+  if (scheduledToday) return { dayKey: scheduledToday, date: today, isToday: true };
+
+  const monday = new Date(today);
+  monday.setDate(monday.getDate() + 1);
+  return { dayKey: WORKOUT_BY_WEEKDAY[1], date: monday, isToday: false };
+}
+
 const ROTATION: DayKey[] = ["push-a", "pull-a", "legs-a", "legs-b"];
 
 export function nextWorkoutKey(

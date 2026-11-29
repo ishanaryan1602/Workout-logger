@@ -18,15 +18,13 @@ import { Badge, Card, PageHeader } from "@/components/ui";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import {
   WORKOUT_TEMPLATE,
-  nextWorkoutKey,
   prescribedSetTotal,
+  upcomingScheduledWorkout,
 } from "@/features/workouts/data/template";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
-
-const WORKOUT_BY_WEEKDAY = [null, "push-a", "pull-a", "legs-a", "push-b", "pull-b", "legs-b"] as const;
 
 const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "legs-b"; dayLabel: string }> = [
   { key: "push-a", dayLabel: "Split 01" },
@@ -88,13 +86,12 @@ export function DashboardOverview() {
     [workouts]
   );
 
-  const nextKey = useMemo(() => nextWorkoutKey(workouts), [workouts]);
+  const today = new Date();
+  const todayLogDate = format(today, "yyyy-MM-dd");
+  const { dayKey: nextKey, date: nextDate, isToday: nextIsToday } = upcomingScheduledWorkout(today);
   const nextDay = WORKOUT_TEMPLATE[nextKey];
-  const todayLogDate = format(new Date(), "yyyy-MM-dd");
-  const scheduledTodayKey = WORKOUT_BY_WEEKDAY[new Date().getDay()];
-  const mobileSessionKey = scheduledTodayKey ?? nextKey;
-  const mobileSessionSplit = WORKOUT_TEMPLATE[mobileSessionKey];
-  const mobileSessionMuscles = muscleSetBreakdown(mobileSessionSplit.exercises)
+  const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
+  const mobileSessionMuscles = muscleSetBreakdown(nextDay.exercises)
     .slice(0, 2)
     .map((m) => m.label)
     .join(" · ");
@@ -283,23 +280,23 @@ export function DashboardOverview() {
       <div className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
         <Link
-          href={`/workouts/${mobileSessionKey}?date=${todayLogDate}` as Route}
+          href={nextWorkoutHref}
           onClick={notifyRouteNavigation}
           className="dashboard-mobile-today block sm:hidden max-sm:order-1"
         >
           <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <Badge tone="positive">{scheduledTodayKey ? "Today" : "Next"}</Badge>
+                <Badge tone="positive">{nextIsToday ? "Today" : "Tomorrow"}</Badge>
                 <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
               <h3 className="mt-3 text-base font-medium tracking-tight text-ink">
-                {mobileSessionSplit.label}
+                {nextDay.label}
               </h3>
               <p className="mt-0.5 text-xs text-muted">{mobileSessionMuscles}</p>
             </div>
             <p className="mt-3 text-xs font-medium text-muted">
-              {mobileSessionSplit.exercises.length} exercises · {prescribedSetTotal(mobileSessionKey)} sets
+              {nextDay.exercises.length} exercises · {prescribedSetTotal(nextKey)} sets
             </p>
           </Card>
         </Link>
@@ -340,7 +337,7 @@ export function DashboardOverview() {
             </Card>
           </Link>
 
-          <Link href={`/workouts/${nextKey}`} onClick={notifyRouteNavigation} className="block">
+          <Link href={nextWorkoutHref} onClick={notifyRouteNavigation} className="block">
             <Card className="flex h-full min-h-[11rem] flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-ink">Next split</span>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, isSameDay, parseISO } from "date-fns";
 import { Calendar } from "@/components/calendar";
-import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import { WORKOUT_BY_WEEKDAY, WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import { WorkoutList } from "../workouts/workout-list";
 import { WorkoutHistory } from "../workouts/history";
 import { MeasurementHistory } from "../measurements/history";
@@ -15,8 +15,6 @@ import { notifyRouteNavigation } from "@/lib/route-loader";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
 type LogSection = "workouts" | "workout-history" | "calendar" | "measurement-history";
-
-const workoutsByWeekday = [null, "push-a", "pull-a", "legs-a", "push-b", "pull-b", "legs-b"] as const;
 
 const sections: [LogSection, string][] = [["calendar", "Calendar"], ["workouts", "Workouts"], ["workout-history", "Workout history"], ["measurement-history", "Measurement history"]];
 
@@ -101,7 +99,7 @@ export default function LogPage() {
   const loggedWorkout = workouts.find((workout) =>
     [workout.startedAt, workout.completedAt].some((value) => value && isSameDay(parseISO(value), summaryDate))
   );
-  const scheduledWorkout = workoutsByWeekday[summaryDate.getDay()];
+  const scheduledWorkout = WORKOUT_BY_WEEKDAY[summaryDate.getDay()];
   const workoutKey = loggedWorkout?.dayKey ?? scheduledWorkout;
   const workoutTemplate = workoutKey ? WORKOUT_TEMPLATE[workoutKey] : undefined;
   const workoutLabel = workoutTemplate?.label ?? (workoutKey ? "Workout" : "Rest day");

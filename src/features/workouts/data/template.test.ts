@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KELSO_SHRUGS_FINISHER, WORKOUT_TEMPLATE, nextWorkoutKey, prescribedSetTotal } from "./template";
+import { KELSO_SHRUGS_FINISHER, WORKOUT_TEMPLATE, nextWorkoutKey, prescribedSetTotal, upcomingScheduledWorkout } from "./template";
 
 describe("PPL template", () => {
   it("matches the prescribed set totals", () => {
@@ -41,6 +41,16 @@ describe("PPL template", () => {
     ]);
     expect(WORKOUT_TEMPLATE["pull-a"].exercises[2].finisher).toBe(KELSO_SHRUGS_FINISHER);
     expect(WORKOUT_TEMPLATE["legs-b"].exercises[1].name).toBe("Romanian Deadlift");
+  });
+
+  it("uses Monday's push workout on Sunday and keeps the weekday workout on its date", () => {
+    const monday = new Date(2026, 10, 30, 12);
+    expect(upcomingScheduledWorkout(new Date(2026, 10, 29, 12))).toEqual({
+      dayKey: "push-a", date: monday, isToday: false,
+    });
+    expect(upcomingScheduledWorkout(monday)).toEqual({
+      dayKey: "push-a", date: monday, isToday: true,
+    });
   });
 
   it("cycles workout rotation from latest session", () => {

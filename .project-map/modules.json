@@ -566,6 +566,8 @@
         "KELSO_SHRUGS_FINISHER",
         "WORKOUT_TEMPLATE",
         "prescribedSetTotal",
+        "WORKOUT_BY_WEEKDAY",
+        "upcomingScheduledWorkout",
         "nextWorkoutKey"
       ],
       "purpose": "Project module",
