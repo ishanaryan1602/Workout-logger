@@ -877,3 +877,10 @@ html.light .glass-toast-error {
     font-size: max(16px, 1rem) !important;
   }
 }
+
+@media (max-width: 639px) {
+  .mobile-calendar-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

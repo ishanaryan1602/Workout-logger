@@ -582,7 +582,7 @@ export function DashboardOverview() {
           </Link>
 
           <Link href="/training?section=calendar" onClick={notifyRouteNavigation} className="block h-full max-sm:order-4">
-            <Card className="flex h-full min-h-[22rem] flex-col p-5">
+            <Card className="mobile-calendar-card flex h-full min-h-[22rem] flex-col p-5">
               <Calendar
                 variant="compact"
                 workoutDates={workoutDates}
