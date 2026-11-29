@@ -880,3 +880,12 @@ html.light .glass-toast-error {
   from { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
   to { opacity: 0; filter: blur(4px); transform: translateY(10px) scale(.97); }
 }
+
+/* Keep form text at the iOS Safari focus-zoom threshold on touch devices. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1rem) !important;
+  }
+}
