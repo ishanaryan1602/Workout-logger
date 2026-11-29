@@ -3,23 +3,18 @@ import { AppShell } from "@/components/app-shell";
 import { ClickPress } from "@/components/click-press";
 import { RouteLoader } from "@/components/route-loader";
 import { Toaster } from "@/components/toaster";
-import { Inter, Poppins, Roboto } from "next/font/google";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-poppins",
-});
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-inter",
-});
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-roboto",
-});
+import "@fontsource/poppins/latin-300.css";
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-500.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/inter/latin-300.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/roboto/latin-300.css";
+import "@fontsource/roboto/latin-400.css";
+import "@fontsource/roboto/latin-500.css";
+import "@fontsource/roboto/latin-600.css";
 
 export const metadata = {
   title: "FORM — Fitness tracker",
@@ -33,7 +28,6 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${inter.variable} ${roboto.variable}`}
     >
       <head>
         <script

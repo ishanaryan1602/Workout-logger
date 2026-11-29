@@ -1,10 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root { --ink: 210 40% 98%; --paper: 0 0% 0%; --panel: 0 0% 7%; --muted: 215 14% 66%; --line: 0 0% 20%; --positive: 151 55% 50%; --caution: 37 92% 58%; --negative: 0 68% 60%; --amber: 37 92% 58%; --cyan: 194 92% 62%; --purple: 347 84% 60%; --font-geist: var(--font-poppins), "Poppins", ui-sans-serif, sans-serif; }
+:root { --ink: 210 40% 98%; --paper: 0 0% 0%; --panel: 0 0% 7%; --muted: 215 14% 66%; --line: 0 0% 20%; --positive: 151 55% 50%; --caution: 37 92% 58%; --negative: 0 68% 60%; --amber: 37 92% 58%; --cyan: 194 92% 62%; --purple: 347 84% 60%; --font-geist: "Poppins", ui-sans-serif, sans-serif; }
 html.light { --ink: 216 32% 13%; --paper: 206 46% 96%; --panel: 204 58% 99%; --muted: 215 16% 43%; --line: 208 30% 84%; --positive: 151 55% 38%; --caution: 37 84% 44%; --negative: 0 68% 48%; --amber: 37 92% 52%; --cyan: 192 84% 44%; --purple: 347 78% 50%; }
 html[data-accent="purple"] { --purple: 292 84% 64%; } html[data-accent="orchid"] { --purple: 292 84% 64%; } html[data-accent="blue"] { --purple: 217 91% 62%; } html.light[data-accent="blue"] { --purple: 217 89% 52%; } html[data-accent="red"] { --purple: 347 84% 60%; } html.light[data-accent="red"] { --purple: 347 78% 50%; } html[data-accent="orange"] { --purple: 38 92% 50%; } html[data-accent="yellow"] { --purple: 48 96% 53%; } html[data-accent="green"] { --purple: 142 71% 45%; } html[data-accent="emerald"] { --purple: 160 84% 39%; }
-html[data-font="poppins"] { --font-geist: var(--font-poppins), "Poppins", ui-sans-serif, sans-serif; } html[data-font="inter"] { --font-geist: var(--font-inter), "Inter", ui-sans-serif, sans-serif; } html[data-font="roboto"] { --font-geist: var(--font-roboto), "Roboto", ui-sans-serif, sans-serif; }
+html[data-font="poppins"] { --font-geist: "Poppins", ui-sans-serif, sans-serif; } html[data-font="inter"] { --font-geist: "Inter", ui-sans-serif, sans-serif; } html[data-font="roboto"] { --font-geist: "Roboto", ui-sans-serif, sans-serif; }
 * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 html { min-height: 100%; background: #000; background: hsl(var(--paper)); color-scheme: dark; scrollbar-width: none; -ms-overflow-style: none; }
