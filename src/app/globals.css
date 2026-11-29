@@ -19,7 +19,6 @@ body, .route-loader-surface {
     radial-gradient(ellipse 46% 50% at 14% 88%, rgb(112 72 204 / .18) 0%, rgb(74 46 148 / .08) 46%, transparent 74%),
     radial-gradient(ellipse 50% 54% at 84% 72%, rgb(38 78 148 / .15) 0%, rgb(22 46 96 / .07) 48%, transparent 76%),
     #000;
-  background-attachment: fixed;
 }
 html.light body { background-color: #f4f5f8; }
 html.light body, html.light .route-loader-surface {
@@ -31,8 +30,8 @@ html.light body, html.light .route-loader-surface {
     radial-gradient(ellipse 52% 56% at 48% 82%, rgb(198 220 206 / .38) 0%, rgb(210 226 218 / .16) 52%, transparent 78%),
     radial-gradient(ellipse 58% 64% at 90% 56%, rgb(214 224 238 / .52) 0%, rgb(228 235 244 / .24) 56%, transparent 82%),
     linear-gradient(125deg, #faf2ef 0%, #f1f5f3 50%, #eef2f8 100%);
-  background-attachment: fixed;
 }
+body, html.light body { background-attachment: fixed; }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: flex-start; justify-content: stretch; padding: 0; pointer-events: none; }
 .top-nav, .apple-nav { pointer-events: auto; }
 .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
@@ -369,17 +368,6 @@ html[data-route-transition="active"] .page-content,
 html[data-route-transition="active"] .page-content * {
   animation-play-state: paused !important;
 }
-.route-loader-stroke {
-  filter: drop-shadow(0 0 10px hsl(var(--purple) / .35));
-}
-.route-loader-stroke[data-complete="true"] {
-  filter: drop-shadow(0 0 14px hsl(var(--purple) / .5));
-}
-html.light .route-loader-stroke,
-html.light .route-loader-stroke[data-complete="true"] {
-  filter: none;
-}
-
 /* Log today modal */
 .ll-overlay { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px; background: hsl(var(--paper) / .42); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
 .ll-modal { display: flex; flex-direction: column; width: 100%; max-width: 760px; max-height: 720px; overflow: hidden; border: 1px solid hsl(208 55% 86% / .18); border-radius: 24px; background: linear-gradient(155deg, hsl(0 0% 100% / .1) 0%, hsl(var(--panel) / .72) 55%, hsl(212 34% 12% / .68) 100%); -webkit-backdrop-filter: blur(36px) saturate(175%); backdrop-filter: blur(36px) saturate(175%); box-shadow: inset 0 1px 0 hsl(0 0% 100% / .18), 0 30px 80px rgba(3, 10, 24, .52); color: hsl(var(--ink)); font-family: var(--font-geist), ui-sans-serif, sans-serif; }

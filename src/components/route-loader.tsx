@@ -33,7 +33,6 @@ const DUMBBELL_OUTLINE_PATH =
 export function RouteLoader() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<LoaderPhase>("idle");
-  const [revealed, setRevealed] = useState(false);
 
   const phaseRef = useRef<LoaderPhase>("idle");
   const initialUrlRef = useRef("");
@@ -108,7 +107,7 @@ export function RouteLoader() {
     if (path) {
       path.style.strokeDashoffset = String(100 - clamped);
       path.style.strokeOpacity = clamped < 1 ? String(clamped) : "1";
-      path.dataset.complete = clamped >= 99.5 ? "true" : "false";
+
     }
   }, []);
 
@@ -123,7 +122,7 @@ export function RouteLoader() {
 
     exitTimerRef.current = window.setTimeout(() => {
       exitTimerRef.current = null;
-      setRevealed(false);
+
       setPhaseSync("exiting");
       // Release incoming page animations right at the tail of the exit fade so there is no blank pause.
       revealPageTimerRef.current = window.setTimeout(() => {
@@ -213,14 +212,14 @@ export function RouteLoader() {
       setPhaseSync("visible");
 
       if (alreadyVisible) {
-        setRevealed(true);
+
         runProgressLoop();
       } else {
-        setRevealed(false);
+
         revealRafRef.current = window.requestAnimationFrame(() => {
           revealRafRef.current = null;
           if (phaseRef.current === "visible") {
-            setRevealed(true);
+
             applyProgressVisuals(0);
             runProgressLoop();
           }
@@ -338,10 +337,7 @@ export function RouteLoader() {
       <svg
         aria-hidden="true"
         viewBox="0 0 72 72"
-        style={transitionStyle}
-        className={`relative h-[216px] w-[216px] overflow-visible transition-opacity ${
-          revealed ? "opacity-100" : "opacity-0"
-        }`}
+        className="block h-[216px] w-[216px] bg-transparent"
       >
         <path
           d={DUMBBELL_OUTLINE_PATH}
@@ -362,7 +358,6 @@ export function RouteLoader() {
           strokeLinejoin="round"
           strokeDasharray="100 100"
           strokeDashoffset={100}
-          className="route-loader-stroke"
           style={{ strokeOpacity: 0 }}
         />
       </svg>
