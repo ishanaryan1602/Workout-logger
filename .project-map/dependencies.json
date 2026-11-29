@@ -397,6 +397,11 @@
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
       "target": "@/features/workouts/data/muscles",
       "type": "IMPORTS"
     },
@@ -473,6 +478,11 @@
     {
       "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
       "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/features/workouts/schemas",
       "type": "IMPORTS"
     },
     {
@@ -748,6 +758,11 @@
     {
       "source": "src\\features\\workouts\\repository.test.ts",
       "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.test.ts",
+      "target": "@/features/workouts/schemas",
       "type": "IMPORTS"
     },
     {

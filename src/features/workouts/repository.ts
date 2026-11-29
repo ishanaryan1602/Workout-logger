@@ -56,7 +56,8 @@ export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRec
       weight: Number(setRow.weight),
       repetitions: Number(setRow.repetitions),
       actualRIR: setRow.actual_rir != null ? Number(setRow.actual_rir) : undefined,
-      completed: setRow.completed,
+      // Older clients marked empty rows complete and stored zero repetitions.
+      completed: setRow.completed && Number(setRow.repetitions) > 0,
     });
     grouped.set(setRow.exercise_id, existing);
   }

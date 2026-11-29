@@ -9,7 +9,7 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
   const getDate = useCallback((item: WorkoutSessionRecord) => item.startedAt, []);
   const getSummary = useCallback(
     (item: WorkoutSessionRecord) =>
-      `${item.dayKey.replace("-", " ")} · ${item.exercises.length} exercises · ${item.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)} sets`,
+      `${item.dayKey.replace("-", " ")} · ${item.exercises.length} exercises · ${item.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0)} sets`,
     []
   );
   const getAction = useCallback(

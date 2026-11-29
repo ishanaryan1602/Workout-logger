@@ -113,7 +113,7 @@ export function DashboardOverview() {
         (sum, session) =>
           sum +
           session.exercises.reduce(
-            (exSum, exercise) => exSum + exercise.sets.filter((set) => set.completed !== false).length,
+            (exSum, exercise) => exSum + exercise.sets.filter((set) => set.completed).length,
             0
           ),
         0
@@ -124,7 +124,7 @@ export function DashboardOverview() {
   const recentBarHeights = useMemo(() => {
     const recent = [...sortedWorkouts].slice(0, 7).reverse();
     const counts = recent.map((session) =>
-      session.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0)
+      session.exercises.reduce((sum, exercise) => sum + exercise.sets.filter((set) => set.completed).length, 0)
     );
     const max = Math.max(...counts, 1);
     return Array.from({ length: 7 }, (_, index) => {
@@ -151,7 +151,7 @@ export function DashboardOverview() {
           sum +
           session.exercises.reduce(
             (exSum, exercise) =>
-              exSum + exercise.sets.filter((set) => set.completed !== false).length,
+              exSum + exercise.sets.filter((set) => set.completed).length,
             0
           ),
         0
@@ -729,7 +729,7 @@ export function DashboardOverview() {
                 sortedWorkouts.slice(0, 3).map((item) => {
                   const split = WORKOUT_TEMPLATE[item.dayKey];
                   const setsCount = item.exercises.reduce(
-                    (sum, exercise) => sum + exercise.sets.length,
+                    (sum, exercise) => sum + exercise.sets.filter((set) => set.completed).length,
                     0
                   );
                   return (

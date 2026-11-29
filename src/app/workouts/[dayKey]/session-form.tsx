@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { ExerciseTemplate } from "@/features/workouts/data/template";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
+import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { createWorkout, getWorkoutById, updateWorkout } from "@/features/workouts/repository";
 import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
@@ -49,7 +50,7 @@ function buildInitialEntries(exercises: ExerciseTemplate[]): Record<string, SetE
 
 function countCompletedSets(sets: SetEntryState[] | undefined) {
   if (!sets) return 0;
-  return sets.filter((set) => set.weight.trim() !== "" && set.reps.trim() !== "").length;
+  return sets.filter(isCompletedSetEntry).length;
 }
 
 export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKey: string; exercises: ExerciseTemplate[]; selectedDate?: string; editId?: string }) {
@@ -102,7 +103,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
             exercises.map((exercise) => [
               exercise.id,
               Array.from({ length: exercise.sets }, (_, index) => {
-                const saved = fetched[exercise.id]?.[index];
+                const saved = fetched[exercise.id]?.find((set) => set.setNumber === index + 1 && set.completed);
                 return {
                   weight: saved?.weight != null ? String(saved.weight) : "",
                   reps: saved?.repetitions != null ? String(saved.repetitions) : "",
@@ -143,7 +144,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
           weight: Number(entry?.weight || 0),
           repetitions: Number(entry?.reps || 0),
           actualRIR: entry?.rir ? Number(entry.rir) : undefined,
-          completed: true,
+          completed: isCompletedSetEntry(entry),
         };
       }),
     }));
@@ -320,7 +321,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
         </div>
         <aside className="space-y-4 min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16">
           <WorkoutCompletionCard completedSets={completedSets} targetSets={totalSets} />
-          <MuscleSetBreakdownCard items={breakdown} totalSets={totalSets} />
+          <MuscleSetBreakdownCard items={breakdown} />
         </aside>
       </div>
 

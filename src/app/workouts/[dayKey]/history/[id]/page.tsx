@@ -4,6 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { format } from "date-fns";
 import { notFound, useRouter } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
+import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import { getWorkoutById, updateWorkout } from "@/features/workouts/repository";
@@ -41,12 +42,12 @@ function buildDraftEntries(
   return Object.fromEntries(
     workout.exercises.map((exercise) => {
       const targetLength =
-        templateExercises.find((item) => item.id === exercise.exerciseId)?.sets ?? exercise.sets.length;
-      const count = Math.max(exercise.sets.length, targetLength);
+        exercise.prescribedSets || templateExercises.find((item) => item.id === exercise.exerciseId)?.sets || exercise.sets.length;
+      const count = Math.max(...exercise.sets.map((set) => set.setNumber), targetLength);
       return [
         exercise.exerciseId,
         Array.from({ length: count }, (_, index) => {
-          const saved = exercise.sets[index];
+          const saved = exercise.sets.find((set) => set.setNumber === index + 1 && set.completed);
           return {
             weight: saved?.weight != null ? String(saved.weight) : "",
             reps: saved?.repetitions != null ? String(saved.repetitions) : "",
@@ -60,7 +61,7 @@ function buildDraftEntries(
 
 function countCompletedDraftSets(sets: DraftSet[] | undefined) {
   if (!sets) return 0;
-  return sets.filter((set) => set.weight.trim() !== "" && set.reps.trim() !== "").length;
+  return sets.filter(isCompletedSetEntry).length;
 }
 
 export default function WorkoutHistoryDetail({ params }: { params: Promise<{ dayKey: string; id: string }> }) {
@@ -123,10 +124,8 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const workoutDate = isEditing && draftDate ? new Date(`${draftDate}T12:00:00`) : new Date(workout.startedAt);
   const date = format(workoutDate, "d MMM yyyy");
   const templateExercises = day?.exercises ?? [];
-  const targetSets = workout.exercises.reduce((total, exercise) => total + (exercise.sets.length ? exercise.sets.length : 0), 0);
-  const prescribedSets = workout.exercises.reduce((total, exercise) => total + (templateExercises.find((item) => item.id === exercise.exerciseId)?.sets ?? 0), 0);
+  const setTarget = workout.exercises.reduce((total, exercise) => total + (exercise.prescribedSets || exercise.sets.length), 0);
   const completedSets = workout.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0);
-  const setTarget = prescribedSets || targetSets;
 
   const liveCompletedSets = isEditing
     ? workout.exercises.reduce((total, exercise) => total + countCompletedDraftSets(drafts[exercise.exerciseId]), 0)
@@ -135,10 +134,9 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const breakdown = isEditing
     ? muscleSetBreakdown(
         workout.exercises.map((exercise) => {
-          const templateItem = templateExercises.find((item) => item.id === exercise.exerciseId);
           return {
             id: exercise.exerciseId,
-            sets: templateItem?.sets ?? exercise.sets.length,
+            sets: exercise.prescribedSets || exercise.sets.length,
             completedSets: countCompletedDraftSets(drafts[exercise.exerciseId]),
           };
         })
@@ -183,7 +181,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           weight: Number(entry.weight || 0),
           repetitions: Number(entry.reps || 0),
           actualRIR: entry.rir.trim() !== "" ? Number(entry.rir) : undefined,
-          completed: true,
+          completed: isCompletedSetEntry(entry),
         })),
       };
     });
@@ -256,7 +254,8 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           const isActiveExercise = exercise.exerciseId === selectedExerciseId;
           const templateItem = templateExercises.find((item) => item.id === exercise.exerciseId);
           const draftSets = drafts[exercise.exerciseId] ?? [];
-          const rowCount = isEditing ? draftSets.length : exercise.sets.length;
+          const loggedSets = exercise.sets.filter((set) => set.completed);
+          const rowCount = isEditing ? draftSets.length : loggedSets.length;
           const modeSuffix = hasToggledEdit ? (isEditing ? "edit" : "view") : "init";
           const revealStyle = { "--exercise-reveal-delay": `${exerciseIndex * 180}ms` } as CSSProperties;
           const inputClass = cn(GLASS_CELL_INPUT_CLASS, "text-center min-[1281px]:text-right");
@@ -283,10 +282,10 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                 }
               >
                 {Array.from({ length: rowCount }, (_, index) => {
-                  const savedSet = exercise.sets[index];
+                  const savedSet = loggedSets[index];
                   const draftSet = draftSets[index] ?? { weight: "", reps: "", rir: "" };
                   return (
-                    <GlassTableRow key={savedSet?.setNumber ?? index + 1} comfortable>
+                    <GlassTableRow key={isEditing ? index + 1 : savedSet.setNumber} comfortable>
                       <td className="hidden px-3 py-3 text-xs font-light text-ink sm:whitespace-nowrap sm:px-4 min-[1281px]:table-cell min-[1281px]:text-sm min-[1281px]:font-normal">
                         {index === 0 ? (
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -380,7 +379,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
             <WorkoutCompletionCard completedSets={liveCompletedSets} targetSets={setTarget} />
           </div>
           <div key="edit-breakdown" className={swapClass ? `${swapClass} content-swap-delay-1` : undefined}>
-            <MuscleSetBreakdownCard items={breakdown} totalSets={setTarget} />
+            <MuscleSetBreakdownCard items={breakdown} />
           </div>
         </aside>
       )}

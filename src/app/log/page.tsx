@@ -105,7 +105,7 @@ export default function LogPage() {
   const workoutLabel = workoutTemplate?.label ?? (workoutKey ? "Workout" : "Rest day");
   const exerciseCount = loggedWorkout?.exercises.length ?? workoutTemplate?.exercises.length ?? 0;
   const setCount = loggedWorkout
-    ? loggedWorkout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)
+    ? loggedWorkout.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0)
     : workoutTemplate?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
   const measurementLogged = items.some((measurement) => isSameDay(parseISO(measurement.measuredAt), summaryDate));
   const checkInDay = summaryDate.getDay() === 6;

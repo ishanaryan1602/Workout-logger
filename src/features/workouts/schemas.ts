@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export function isCompletedSetEntry(entry: { weight: string; reps: string } | undefined) {
+  if (!entry || entry.weight.trim() === "") return false;
+  const weight = Number(entry.weight);
+  const reps = Number(entry.reps);
+  return Number.isFinite(weight) && weight >= 0 && Number.isInteger(reps) && reps > 0;
+}
+
 export const loggedSetSchema = z.object({
   setNumber: z.number().int().positive(),
   weight: z.number().min(0),

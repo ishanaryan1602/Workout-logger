@@ -44,11 +44,10 @@ export function WorkoutCompletionCard({
 /** Summary card showing how prescribed and logged sets distribute across muscle groups. */
 export function MuscleSetBreakdownCard({
   items,
-  totalSets,
 }: {
   items: MuscleSetBreakdownItem[];
-  totalSets: number;
 }) {
+  const loggedSets = items.reduce((total, item) => total + item.completedSets, 0);
   const maxTargetSets = Math.max(...items.map((item) => item.targetSets), 1);
 
   return (
@@ -58,7 +57,7 @@ export function MuscleSetBreakdownCard({
           <p className="text-sm text-muted">Set breakdown</p>
           <h2 className="mt-2 text-lg font-medium tracking-tight text-ink">By muscle group</h2>
         </div>
-        <Badge>{totalSets} sets</Badge>
+        <Badge>{loggedSets} logged</Badge>
       </div>
       <div className="mt-5 space-y-3.5">
         {items.map((item) => {

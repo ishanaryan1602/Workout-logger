@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mapMeasurementRowToRecord } from "@/features/measurements/repository";
+import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { mapSessionRowToRecord } from "@/features/workouts/repository";
 
 describe("Supabase repository row mappers", () => {
@@ -18,6 +19,16 @@ describe("Supabase repository row mappers", () => {
           exercise_name: "Lateral Raise",
           prescribed_sets: 3,
           set_number: 2,
+          weight: 0,
+          repetitions: 0,
+          actual_rir: null,
+          completed: true,
+        },
+        {
+          exercise_id: "lateral-raise",
+          exercise_name: "Lateral Raise",
+          prescribed_sets: 3,
+          set_number: 1,
           weight: "14.00",
           repetitions: 12,
           actual_rir: "1.0",
@@ -56,6 +67,14 @@ describe("Supabase repository row mappers", () => {
       { setNumber: 2, weight: 35, repetitions: 8, actualRIR: 0, completed: true },
     ]);
     expect(record.exercises[1].sets[0].actualRIR).toBe(1);
+    expect(record.exercises[1].sets[1].completed).toBe(false);
+  });
+
+  it("counts only filled workout sets and accepts bodyweight sets", () => {
+    expect(isCompletedSetEntry({ weight: "", reps: "" })).toBe(false);
+    expect(isCompletedSetEntry({ weight: "77", reps: "0" })).toBe(false);
+    expect(isCompletedSetEntry({ weight: "", reps: "10" })).toBe(false);
+    expect(isCompletedSetEntry({ weight: "0", reps: "10" })).toBe(true);
   });
 
   it("maps measurement numeric columns and nulls cleanly", () => {

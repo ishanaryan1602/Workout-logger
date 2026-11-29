@@ -486,6 +486,7 @@
       "path": "src\\features\\workouts\\schemas.ts",
       "type": "Schema",
       "symbols": [
+        "isCompletedSetEntry",
         "loggedSetSchema",
         "workoutSessionSchema",
         "measurementSchema"
