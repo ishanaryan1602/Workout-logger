@@ -595,11 +595,11 @@ export function DashboardOverview() {
           </Link>
         </section>
 
-        <div className="dashboard-mobile-actions grid grid-cols-2 gap-3 sm:hidden max-sm:order-5">
-          <Link href="/training?section=workouts&mode=log" onClick={notifyRouteNavigation} className="card-btn inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+        <div className="dashboard-mobile-actions relative z-10 grid grid-cols-2 gap-3 sm:hidden max-sm:order-5">
+          <Link href="/training?section=workouts&mode=log" data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
             Log workout
           </Link>
-          <Link href={`/measurements?date=${todayLogDate}`} onClick={notifyRouteNavigation} className="card-btn inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+          <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
             Log measurement
           </Link>
         </div>

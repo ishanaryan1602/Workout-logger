@@ -375,11 +375,9 @@ html[data-route-transition="active"] .page-content * {
 .route-loader-stroke[data-complete="true"] {
   filter: drop-shadow(0 0 14px hsl(var(--purple) / .5));
 }
-html.light .route-loader-stroke {
-  filter: drop-shadow(0 0 4px hsl(var(--purple) / .1));
-}
+html.light .route-loader-stroke,
 html.light .route-loader-stroke[data-complete="true"] {
-  filter: drop-shadow(0 0 6px hsl(var(--purple) / .16));
+  filter: none;
 }
 
 /* Log today modal */
