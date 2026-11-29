@@ -33,11 +33,17 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
                 setSelectedId(exercise.id);
                 window.dispatchEvent(new CustomEvent("workout:select", { detail: exercise.id }));
               }}
-              className={"frost-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 " + (isActive
+              className={"frost-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 " + (isActive
                 ? "border-purple/60 text-ink"
                 : "text-muted hover:border-purple/40 hover:text-ink")}
             >
-              {exercise.name}
+              <span>{exercise.name}</span>
+              {isActive && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-muted">
+                  <span aria-hidden="true">·</span>
+                  <span>{exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</span>
+                </span>
+              )}
             </button>
           );
         })}
