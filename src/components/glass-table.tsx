@@ -543,7 +543,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
         <div id={panelId} aria-hidden={!open} inert={!open}
           className={cn("glass-date-action-panel absolute left-1/2 top-full mt-2 max-w-full", panel === "calendar" ? "w-[25rem]" : "w-44")}>
           {panel === "calendar" ? (
-            <div role="group" aria-label="Choose date" className="glass-date-calendar-panel max-h-[calc(100dvh-8rem)] overflow-y-auto">
+            <div role="group" aria-label="Choose date" className="glass-date-calendar-panel -m-5 max-h-[calc(100dvh-8rem)] overflow-y-auto p-5">
               <Calendar
                 month={calendarMonth}
                 selectedDate={date}

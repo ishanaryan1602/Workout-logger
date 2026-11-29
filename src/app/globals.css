@@ -771,10 +771,6 @@ html.light .ll-modal { border-color: hsl(0 0% 100% / .9); background: linear-gra
     }
   }
   body:has(.glass-action-dialog [data-mobile-route-loading="true"]) .route-loader-surface { z-index: 80; }
-  .glass-date-calendar-panel .frost-card {
-    -webkit-backdrop-filter: blur(80px) saturate(180%);
-    backdrop-filter: blur(80px) saturate(180%);
-  }
   body:has([data-date-actions-open="true"]) .site-header,
   .page-content:has([data-date-actions-open="true"]) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])),
   .page-content :has([data-date-actions-open="true"]) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])) {
