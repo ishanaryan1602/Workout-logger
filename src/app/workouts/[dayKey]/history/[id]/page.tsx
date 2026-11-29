@@ -254,8 +254,9 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           const isActiveExercise = exercise.exerciseId === selectedExerciseId;
           const templateItem = templateExercises.find((item) => item.id === exercise.exerciseId);
           const draftSets = drafts[exercise.exerciseId] ?? [];
-          const loggedSets = exercise.sets.filter((set) => set.completed);
-          const rowCount = isEditing ? draftSets.length : loggedSets.length;
+          const rowCount = isEditing
+            ? draftSets.length
+            : Math.max(exercise.prescribedSets, ...exercise.sets.map((set) => set.setNumber));
           const modeSuffix = hasToggledEdit ? (isEditing ? "edit" : "view") : "init";
           const revealStyle = { "--exercise-reveal-delay": `${exerciseIndex * 180}ms` } as CSSProperties;
           const inputClass = cn(GLASS_CELL_INPUT_CLASS, "text-center min-[1281px]:text-right");
@@ -282,10 +283,10 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                 }
               >
                 {Array.from({ length: rowCount }, (_, index) => {
-                  const savedSet = loggedSets[index];
+                  const savedSet = exercise.sets.find((set) => set.setNumber === index + 1 && set.completed);
                   const draftSet = draftSets[index] ?? { weight: "", reps: "", rir: "" };
                   return (
-                    <GlassTableRow key={isEditing ? index + 1 : savedSet.setNumber} comfortable>
+                    <GlassTableRow key={index + 1} comfortable>
                       <td className="hidden px-3 py-3 text-xs font-light text-ink sm:whitespace-nowrap sm:px-4 min-[1281px]:table-cell min-[1281px]:text-sm min-[1281px]:font-normal">
                         {index === 0 ? (
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -349,19 +350,13 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                       ) : (
                         <>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet.weight} <span className="text-xs text-muted">kg</span>
+                            {savedSet && <>{savedSet.weight} <span className="text-xs text-muted">kg</span></>}
                           </td>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet.repetitions} <span className="text-xs text-muted">reps</span>
+                            {savedSet && <>{savedSet.repetitions} <span className="text-xs text-muted">reps</span></>}
                           </td>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet.actualRIR != null ? (
-                              <>
-                                {savedSet.actualRIR} <span className="text-xs text-muted">RIR</span>
-                              </>
-                            ) : (
-                              <span className="text-muted">0 RIR</span>
-                            )}
+                            {savedSet?.actualRIR != null && <>{savedSet.actualRIR} <span className="text-xs text-muted">RIR</span></>}
                           </td>
                         </>
                       )}
