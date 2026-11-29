@@ -70,8 +70,8 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const [retryCount, setRetryCount] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [activeMonth, setActiveMonth] = useState<string | null>(null);
-  const [displayedMonth, setDisplayedMonth] = useState<string | null>(null);
+  const [requestedMonth, setActiveMonth] = useState<string | null>(null);
+  const [transitionMonth, setDisplayedMonth] = useState<string | null>(null);
   const [filterPhase, setFilterPhase] = useState<"idle" | "out" | "in">("idle");
 
   useEffect(() => {
@@ -136,6 +136,15 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     );
   }, [items, getDate]);
 
+  const filterableMonths = groups.length > 1 ? groups : [];
+  const activeMonth = filterableMonths.some(({ key }) => key === requestedMonth) ? requestedMonth : null;
+  const displayedMonth = filterableMonths.some(({ key }) => key === transitionMonth) ? transitionMonth : null;
+
+  useEffect(() => {
+    if (requestedMonth !== activeMonth) setActiveMonth(activeMonth);
+    if (transitionMonth !== displayedMonth) setDisplayedMonth(displayedMonth);
+  }, [activeMonth, displayedMonth, requestedMonth, transitionMonth]);
+
   useEffect(() => {
     if (displayedMonth === activeMonth) return;
     setFilterPhase("out");
@@ -151,7 +160,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     };
   }, [activeMonth, displayedMonth]);
 
-  const monthFilters = [{ key: null, label: "All Months" }, ...groups];
+  const monthFilters = [{ key: null, label: "All Months" }, ...filterableMonths];
   const monthKeys = monthFilters.map(({ key }) => key);
   const mobileOrder = monthOrder.filter((key) => monthKeys.includes(key));
   for (const key of monthKeys) {
