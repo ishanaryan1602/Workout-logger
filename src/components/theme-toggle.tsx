@@ -26,7 +26,7 @@ export function ThemeToggle(){
     localStorage.setItem("form-mode",next?"light":"dark");
   }
 
-  return <button type="button" onClick={toggle} aria-label={`Switch to ${light?"dark":"light"} mode`} className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-panel px-3 text-sm text-ink shadow-sm transition-colors hover:border-purple hover:bg-purple/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
+  return <button type="button" onClick={toggle} aria-label={`Switch to ${light?"dark":"light"} mode`} className="card-btn-secondary inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
     {light?<SunIcon/>:<MoonIcon/>}
     <span>{light?"Light":"Dark"}</span>
   </button>;

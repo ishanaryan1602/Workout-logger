@@ -1,10 +1,22 @@
 import { z } from "zod";
-export const env = z.object({
-  MONGODB_URI: z.string().url().default("mongodb://form:form-local@127.0.0.1:27017/form?authSource=admin"),
-  GEMINI_API_KEY: z.string().min(1).optional(),
-  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
-}).parse({
-  MONGODB_URI: process.env.MONGODB_URI,
-  GEMINI_API_KEY: process.env.GEMINI_API_KEY,
-  GEMINI_MODEL: process.env.GEMINI_MODEL,
+
+const supabaseEnvSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
 });
+
+const parsed = supabaseEnvSchema.safeParse({
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+});
+
+export const env = {
+  NEXT_PUBLIC_SUPABASE_URL: parsed.success ? parsed.data.NEXT_PUBLIC_SUPABASE_URL ?? "" : "",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: parsed.success
+    ? parsed.data.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""
+    : "",
+};
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+}

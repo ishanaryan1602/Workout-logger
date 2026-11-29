@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { isNavigableUrl, ROUTE_START_EVENT } from "@/lib/route-loader";
 
@@ -11,6 +11,17 @@ const COMPLETE_HOLD_MS = 120;
 const EXIT_DURATION_MS = 450;
 const REVEAL_LEAD_MS = 100;
 const MAX_WAIT_MS = 6000;
+
+function hasBlockingDataBoundary() {
+  if (document.querySelector('[data-session-loading="true"]')) return true;
+
+  return window.matchMedia("(width < 640px)").matches &&
+    Boolean(document.querySelector('[data-mobile-route-loading="true"]'));
+}
+
+function hasLoadingBoundary() {
+  return hasBlockingDataBoundary() || Boolean(document.querySelector('[data-route-loading="true"]'));
+}
 
 const DUMBBELL_OUTLINE_PATH =
   "M 25 33 L 47 33 L 47 21 Q 47 19 49 19 L 52 19 Q 54 19 54 21 L 54 24 L 60 24 Q 62 24 62 26 L 62 32 L 64.5 32 Q 66 32 66 33.5 L 66 38.5 Q 66 40 64.5 40 L 62 40 L 62 46 Q 62 48 60 48 L 54 48 L 54 51 Q 54 53 52 53 L 49 53 Q 47 53 47 51 L 47 39 L 25 39 L 25 51 Q 25 53 23 53 L 20 53 Q 18 53 18 51 L 18 48 L 12 48 Q 10 48 10 46 L 10 40 L 7.5 40 Q 6 40 6 38.5 L 6 33.5 Q 6 32 7.5 32 L 10 32 L 10 26 Q 10 24 12 24 L 18 24 L 18 21 Q 18 19 20 19 L 23 19 Q 25 19 25 21 Z";
@@ -139,10 +150,9 @@ export function RouteLoader() {
         return;
       }
 
+      if (pageReadyRef.current && hasBlockingDataBoundary()) pageReadyRef.current = false;
       if (!pageReadyRef.current) {
-        const loadingBoundaryActive = Boolean(
-          document.querySelector('[data-route-loading="true"]')
-        );
+        const loadingBoundaryActive = hasLoadingBoundary();
         if (loadingBoundaryActive) {
           sawLoadingBoundaryRef.current = true;
           readyFramesRef.current = 0;
@@ -196,9 +206,7 @@ export function RouteLoader() {
         shownAtRef.current = performance.now();
       }
 
-      sawLoadingBoundaryRef.current = Boolean(
-        document.querySelector('[data-route-loading="true"]')
-      );
+      sawLoadingBoundaryRef.current = hasLoadingBoundary();
       pageReadyRef.current = false;
       readyFramesRef.current = 0;
       exitScheduledRef.current = false;
@@ -221,13 +229,14 @@ export function RouteLoader() {
 
       safetyTimerRef.current = window.setTimeout(() => {
         safetyTimerRef.current = null;
-        pageReadyRef.current = true;
+        if (!hasBlockingDataBoundary()) pageReadyRef.current = true;
       }, MAX_WAIT_MS);
     },
     [applyProgressVisuals, clearTimers, runProgressLoop, setPhaseSync]
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     lastSettledUrlRef.current = window.location.pathname + window.location.search;
   }, [pathname]);
 
@@ -278,15 +287,18 @@ export function RouteLoader() {
     }
 
     const observer = new MutationObserver(() => {
-      const loadingBoundaryActive = Boolean(
-        document.querySelector('[data-route-loading="true"]')
-      );
-      if (loadingBoundaryActive && phaseRef.current === "idle") {
+      const loadingBoundaryActive = hasLoadingBoundary();
+      const blockingDataArrivedDuringExit = hasBlockingDataBoundary() &&
+        (phaseRef.current === "exiting" || exitScheduledRef.current);
+      if ((loadingBoundaryActive && phaseRef.current === "idle") || blockingDataArrivedDuringExit) {
         startNavigation(lastSettledUrlRef.current);
       }
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
+    if (hasLoadingBoundary() && phaseRef.current === "idle") {
+      startNavigation(lastSettledUrlRef.current);
+    }
     // Capture phase runs before Next.js <Link> calls e.preventDefault() during React delegation.
     document.addEventListener("click", onClick, true);
     window.addEventListener(ROUTE_START_EVENT, onProgrammaticStart);
@@ -318,7 +330,7 @@ export function RouteLoader() {
       aria-live="polite"
       data-route-loader={phase}
       style={transitionStyle}
-      className={`pointer-events-none fixed inset-0 z-[25] flex items-center justify-center bg-paper transition-opacity ${
+      className={`route-loader-surface pointer-events-none fixed inset-0 z-[25] flex items-center justify-center transition-opacity ${
         phase === "exiting" ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -338,13 +350,6 @@ export function RouteLoader() {
           strokeWidth="1.15"
           strokeLinecap="round"
           strokeLinejoin="round"
-        />
-        <path
-          d="M 18 24 V 48 M 25 33 V 39 M 47 33 V 39 M 54 24 V 48 M 10 32 V 40 M 62 32 V 40"
-          fill="none"
-          stroke="hsl(var(--purple) / 0.16)"
-          strokeWidth="0.85"
-          strokeLinecap="round"
         />
         <path
           ref={progressPathRef}

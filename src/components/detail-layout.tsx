@@ -1,4 +1,6 @@
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
+import { SidebarGrid } from "@/components/section-sidebar";
+import { PageHeader } from "@/components/ui";
 
 export function DetailLayout({
   backHref,
@@ -10,11 +12,13 @@ export function DetailLayout({
   summary,
   sidebar,
   title,
+  description,
   subtitle,
   actions,
   children,
   scrollable = false,
   showHeader = false,
+  showMobileTitle = false,
 }: {
   backHref: string;
   backLabel: string;
@@ -25,11 +29,13 @@ export function DetailLayout({
   summary?: React.ReactNode;
   sidebar?: React.ReactNode;
   title?: React.ReactNode;
+  description?: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
   scrollable?: boolean;
   showHeader?: boolean;
+  showMobileTitle?: boolean;
 }) {
   const breadcrumbItems: BreadcrumbItem[] = [{ label: backLabel, href: backHref }];
   if (breadcrumbSection) breadcrumbItems.push({ label: breadcrumbSection, href: breadcrumbSectionHref });
@@ -39,20 +45,36 @@ export function DetailLayout({
   const headingTitle = title ?? currentLabel ?? breadcrumbSection ?? backLabel;
 
   return (
-    <div className="workout-detail training-page mx-auto flex min-h-0 w-full flex-col">
-      <header className="mb-14 max-w-none enter md:mb-[4.75rem]">
-        <Breadcrumbs items={breadcrumbItems} compact className="mb-3" />
-        <h1 className="text-5xl font-semibold tracking-[-.05em] md:text-7xl">{headingTitle}</h1>
-      </header>
-      <div className="detail-layout-shell training-layout grid min-h-0 flex-1 items-start gap-8 md:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside className="self-start space-y-10 md:sticky md:top-8">
-          {summary}
-          {sidebar}
-        </aside>
+    <div className="workout-detail training-page mx-auto flex min-h-0 w-full flex-col max-sm:px-[6px]">
+      <PageHeader
+        title={headingTitle}
+        showMobileTitle={showMobileTitle}
+        description={description}
+        breadcrumbs={
+          <Breadcrumbs
+            items={breadcrumbItems}
+            compact
+            className="workout-detail-breadcrumb mb-3 flex min-h-5 items-center"
+          />
+        }
+      />
+      <SidebarGrid
+        className="detail-layout-shell training-layout min-h-0 flex-1"
+        sidebar={
+          summary ? (
+            <div className="self-start space-y-10 min-[1281px]:sticky min-[1281px]:top-0">
+              {summary}
+              {sidebar}
+            </div>
+          ) : (
+            sidebar
+          )
+        }
+      >
         <main
           className={
             scrollable
-              ? "detail-layout-main workout-scroll-pane relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+              ? "detail-layout-main workout-scroll-pane relative flex min-h-0 min-w-0 flex-1 flex-col overflow-visible"
               : "detail-layout-main relative min-w-0"
           }
         >
@@ -67,7 +89,7 @@ export function DetailLayout({
           )}
           {children}
         </main>
-      </div>
+      </SidebarGrid>
     </div>
   );
 }

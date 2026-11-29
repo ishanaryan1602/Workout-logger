@@ -4,311 +4,704 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
-import { Footprints, LayoutDashboard, Settings2 } from "lucide-react";
+import { format, isValid, parseISO } from "date-fns";
+import {
+  CalendarDays,
+  ClipboardPlus,
+  DatabaseBackup,
+  Dumbbell,
+  History,
+  Layers,
+  LogOut,
+  Palette,
+  Ruler,
+  RulerDimensionLine,
+} from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
+import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
+import {
+  WORKOUT_TEMPLATE,
+  nextWorkoutKey,
+  prescribedSetTotal,
+} from "@/features/workouts/data/template";
+import { listMeasurements } from "@/features/measurements/repository";
+import { listWorkouts } from "@/features/workouts/repository";
+import { notifyRouteNavigation } from "@/lib/route-loader";
 
-type NavIcon = "dashboard" | "training" | "settings";
-const items: readonly [string, string, NavIcon][] = [
-  ["Dashboard", "/", "dashboard"],
-  ["Training", "/training", "training"],
-  ["Settings", "/settings", "settings"],
-];
-
-type NavMetrics = {
-  startLeft: number;
-  gap: number;
-  collapsedWidth: number;
-  expandedWidths: number[];
+type DropdownEntry = {
+  label: string;
+  description: string;
+  points: readonly string[];
+  href: string;
+  icon: "calendar" | "workouts" | "history" | "measurements" | "program" | "appearance" | "backup";
 };
 
-function Icon({ name }: { name: NavIcon }) {
-  const icons = { dashboard: LayoutDashboard, training: Footprints, settings: Settings2 };
-  const Component = icons[name];
-  return <Component className="topbar-icon" strokeWidth={1.7} aria-hidden="true" />;
+type NavSection = {
+  key: string;
+  label: string;
+  href?: string;
+  match: (pathname: string) => boolean;
+  items?: readonly DropdownEntry[];
+  columns?: 1 | 2;
+};
+
+type WorkoutSummaryItem = {
+  dayKey: string;
+  startedAt: string;
+  completedAt?: string;
+};
+
+type MeasurementSummaryItem = {
+  measuredAt: string;
+  bodyWeightKg?: number;
+};
+
+function workoutPoints(dayKey: "push-a" | "pull-a" | "legs-a" | "legs-b"): readonly string[] {
+  const day = WORKOUT_TEMPLATE[dayKey];
+  const sets = prescribedSetTotal(dayKey);
+  const muscles = muscleSetBreakdown(day.exercises)
+    .slice(0, 3)
+    .map((item) => item.label)
+    .join(", ");
+  return [`${day.exercises.length} exercises · ${sets} sets`, muscles];
 }
 
+function formatSummaryDate(raw: string | undefined) {
+  if (!raw) return null;
+  const parsed = parseISO(raw);
+  return isValid(parsed) ? format(parsed, "d MMM yyyy") : null;
+}
+
+const navSections: readonly NavSection[] = [
+  {
+    key: "dashboard",
+    label: "Dashboard",
+    href: "/",
+    match: (pathname) => pathname === "/",
+  },
+  {
+    key: "training",
+    label: "Training",
+    href: "/training",
+    match: (pathname) => pathname.startsWith("/training"),
+    columns: 2,
+    items: [
+      {
+        label: "Calendar",
+        description: "Schedule workouts and measurement check-ins",
+        points: ["0 workouts this month", "0 check-ins this month"],
+        href: "/training?section=calendar",
+        icon: "calendar",
+      },
+      {
+        label: "Workouts",
+        description: "Browse split templates and set prescriptions",
+        points: ["Push workout · 13 sets", "Pull workout · 13 sets", "Leg A & Leg B · 12 sets"],
+        href: "/training?section=workouts",
+        icon: "workouts",
+      },
+      {
+        label: "Workout history",
+        description: "Review completed sessions and progressive overload",
+        points: ["No sessions yet", "0 logged workouts"],
+        href: "/training?section=workout-history",
+        icon: "history",
+      },
+      {
+        label: "Measurement history",
+        description: "Track body weight and circumference check-ins",
+        points: ["No check-ins yet", "0 logged check-ins"],
+        href: "/training?section=measurement-history",
+        icon: "measurements",
+      },
+    ],
+  },
+  {
+    key: "workouts",
+    label: "Workouts",
+    match: (pathname) => pathname.startsWith("/workouts"),
+    columns: 2,
+    items: [
+      {
+        label: "Push workout",
+        description: "Incline & flat press, recline curl, lateral raise & crunch",
+        points: workoutPoints("push-a"),
+        href: "/workouts/push-a/details",
+        icon: "workouts",
+      },
+      {
+        label: "Pull workout",
+        description: "Lat pulldown, triceps pushdown, rows, Kelso shrugs & curls",
+        points: workoutPoints("pull-a"),
+        href: "/workouts/pull-a/details",
+        icon: "workouts",
+      },
+      {
+        label: "Leg A workout",
+        description: "Leg press, leg curl, extension & shoulder press",
+        points: workoutPoints("legs-a"),
+        href: "/workouts/legs-a/details",
+        icon: "workouts",
+      },
+      {
+        label: "Leg B workout",
+        description: "Romanian deadlift, quads, hamstrings & wrist curl",
+        points: workoutPoints("legs-b"),
+        href: "/workouts/legs-b/details",
+        icon: "workouts",
+      },
+    ],
+  },
+  {
+    key: "settings",
+    label: "Settings",
+    href: "/settings",
+    match: (pathname) => pathname.startsWith("/settings"),
+    columns: 1,
+    items: [
+      {
+        label: "Program",
+        description: "Active PPL Hypertrophy plan and block details",
+        points: ["Version 1 · 16-week split", "Current block · Week 01"],
+        href: "/settings#program",
+        icon: "program",
+      },
+      {
+        label: "Appearance",
+        description: "Light or dark theme mode and typography",
+        points: ["Mode · Dark", "Font · Poppins"],
+        href: "/settings#appearance",
+        icon: "appearance",
+      },
+      {
+        label: "Backup & restore",
+        description: "Export local workouts and measurements as JSON or CSV",
+        points: ["0 workouts ready", "0 check-ins ready"],
+        href: "/settings#backup",
+        icon: "backup",
+      },
+    ],
+  },
+];
+
+const megaSections = navSections.filter((section) => Boolean(section.items?.length));
+
+const dropdownIcons = {
+  calendar: CalendarDays,
+  workouts: Dumbbell,
+  history: History,
+  measurements: RulerDimensionLine,
+  program: Layers,
+  appearance: Palette,
+  backup: DatabaseBackup,
+} as const;
+
 export function TopNav() {
+  const { user, signOut } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [focused, setFocused] = useState<string | null>(null);
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
-  const [pill, setPill] = useState<{ left: number; width: number; ready: boolean; animated: boolean }>({
-    left: 0,
-    width: 0,
-    ready: false,
-    animated: false,
-  });
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [exitingMenu, setExitingMenu] = useState<string | null>(null);
+  const [slideDir, setSlideDir] = useState<1 | -1 | 0>(0);
+  const [nextWorkoutHref, setNextWorkoutHref] = useState("/workouts/push-a");
+  const [workouts, setWorkouts] = useState<WorkoutSummaryItem[]>([]);
+  const [measurements, setMeasurements] = useState<MeasurementSummaryItem[]>([]);
+  const [appearancePrefs, setAppearancePrefs] = useState({ mode: "Dark", font: "Poppins" });
 
-  const navRef = useRef<HTMLElement | null>(null);
-  const firstItemRef = useRef<HTMLDivElement | null>(null);
-  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const textRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const chromeRef = useRef<{ startLeft: number; gap: number; collapsedWidth: number; chromeWidth: number } | null>(null);
-  const metricsRef = useRef<NavMetrics | null>(null);
-  const resetTimerRef = useRef<number | null>(null);
+  const [hoverBox, setHoverBox] = useState<{
+    left: number;
+    width: number;
+    ready: boolean;
+    animated: boolean;
+  }>({ left: 0, width: 0, ready: false, animated: false });
+
+  const [megaHeight, setMegaHeight] = useState(0);
+
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const triggerRefs = useRef<Record<string, HTMLElement | null>>({});
+  const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const prevMenuRef = useRef<string | null>(null);
+  const prevHeightRef = useRef(0);
+  const closeTimerRef = useRef<number | null>(null);
+  const exitTimerRef = useRef<number | null>(null);
+
+  const activeSectionKey =
+    navSections.find((section) => section.match(pathname))?.key ?? navSections[0].key;
+  const highlightedKey = hoveredKey ?? openMenu ?? activeSectionKey;
+  const surfaceOpen = Boolean(openMenu);
+
+  function cancelExit() {
+    if (exitTimerRef.current != null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+  }
+
+  function cancelClose() {
+    if (closeTimerRef.current != null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }
+
+  function scheduleClose() {
+    cancelClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      cancelExit();
+      setHoveredKey(null);
+      setOpenMenu(null);
+      setExitingMenu(null);
+      setSlideDir(0);
+      prevMenuRef.current = null;
+    }, 150);
+  }
+
+  function activateSection(section: NavSection) {
+    cancelClose();
+    setHoveredKey(section.key);
+
+    if (!section.items?.length) {
+      cancelExit();
+      setOpenMenu(null);
+      setExitingMenu(null);
+      setSlideDir(0);
+      prevMenuRef.current = null;
+      return;
+    }
+
+    const prevKey = prevMenuRef.current;
+    if (prevKey && prevKey !== section.key) {
+      const prevIdx = navSections.findIndex((item) => item.key === prevKey);
+      const nextIdx = navSections.findIndex((item) => item.key === section.key);
+      setSlideDir(nextIdx >= prevIdx ? 1 : -1);
+      cancelExit();
+      setExitingMenu(prevKey);
+      exitTimerRef.current = window.setTimeout(() => {
+        exitTimerRef.current = null;
+        setExitingMenu(null);
+      }, 360);
+    } else if (!prevKey) {
+      cancelExit();
+      setExitingMenu(null);
+      setSlideDir(0);
+    }
+
+    prevMenuRef.current = section.key;
+    setOpenMenu(section.key);
+  }
+
+  function closeMenu() {
+    cancelClose();
+    cancelExit();
+    setOpenMenu(null);
+    setExitingMenu(null);
+    setHoveredKey(null);
+    setSlideDir(0);
+    prevMenuRef.current = null;
+  }
 
   useEffect(() => {
-    setPendingHref(null);
-    setFocused(null);
+    const syncScroll = () => setIsScrolled(window.scrollY > 0);
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    return () => window.removeEventListener("scroll", syncScroll);
+  }, []);
+
+  useEffect(() => {
+    closeMenu();
   }, [pathname]);
 
   useEffect(() => {
-    if (!pendingHref) return;
-    const timer = window.setTimeout(() => setPendingHref(null), 8000);
-    return () => window.clearTimeout(timer);
-  }, [pendingHref]);
-
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && prevMenuRef.current) {
+        const trigger = triggerRefs.current[prevMenuRef.current];
+        closeMenu();
+        trigger?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      cancelClose();
+      cancelExit();
+    };
+  }, []);
   useEffect(() => {
-    for (const [, href] of items) {
-      router.prefetch(href as Route);
+    for (const section of navSections) {
+      if (section.href && !section.href.includes("#")) router.prefetch(section.href as Route);
     }
   }, [router]);
 
   useEffect(() => {
-    return () => {
-      if (resetTimerRef.current != null) window.clearTimeout(resetTimerRef.current);
+    Promise.all([listWorkouts(), listMeasurements()])
+      .then(([workoutRows, measurementRows]) => {
+        setWorkouts(workoutRows);
+        setNextWorkoutHref(`/workouts/${nextWorkoutKey(workoutRows)}`);
+        setMeasurements(measurementRows);
+      })
+      .catch(() => undefined);
+  }, [pathname]);
+
+  useEffect(() => {
+    const syncAppearance = () => {
+      try {
+        const savedMode = localStorage.getItem("form-mode");
+        const mode =
+          savedMode === "light" ? "Light" : savedMode === "system" ? "System" : "Dark";
+        const fontId = document.documentElement.dataset.font || localStorage.getItem("form-font");
+        const font =
+          fontId === "inter" ? "Inter" : fontId === "roboto" ? "Roboto" : "Poppins";
+        setAppearancePrefs({ mode, font });
+      } catch {
+        setAppearancePrefs({ mode: "Dark", font: "Poppins" });
+      }
     };
-  }, []);
+    syncAppearance();
+  }, [openMenu, pathname]);
 
-  function cancelReset() {
-    if (resetTimerRef.current != null) {
-      window.clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
-  }
+  const dynamicPoints: Record<string, readonly string[]> = (() => {
+    const currentMonthKey = format(new Date(), "yyyy-MM");
+    const workoutsThisMonth = workouts.filter((item) => {
+      const date = formatSummaryDate(item.startedAt) ? parseISO(item.startedAt) : null;
+      return date ? format(date, "yyyy-MM") === currentMonthKey : false;
+    }).length;
+    const measurementsThisMonth = measurements.filter((item) => {
+      const date = formatSummaryDate(item.measuredAt) ? parseISO(item.measuredAt) : null;
+      return date ? format(date, "yyyy-MM") === currentMonthKey : false;
+    }).length;
 
-  function scheduleReset() {
-    cancelReset();
-    resetTimerRef.current = window.setTimeout(() => {
-      resetTimerRef.current = null;
-      setHovered(null);
-    }, 180);
-  }
+    const latestWorkout = [...workouts].sort(
+      (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+    )[0];
+    const latestMeasurement = [...measurements].sort(
+      (a, b) => new Date(b.measuredAt).getTime() - new Date(a.measuredAt).getTime()
+    )[0];
 
-  const active = (href: string) =>
-    href === "/"
-      ? pathname === "/"
-      : href === "/training"
-        ? pathname.startsWith("/training") || pathname.startsWith("/workouts")
-        : pathname.startsWith(href);
+    const lastWorkoutDate = formatSummaryDate(latestWorkout?.startedAt);
+    const lastMeasurementDate = formatSummaryDate(latestMeasurement?.measuredAt);
 
-  const expandedHref =
-    hovered ?? focused ?? pendingHref ?? items.find(([, href]) => active(href))?.[1] ?? items[0][1];
-  const expandedIndex = Math.max(
-    0,
-    items.findIndex(([, href]) => href === expandedHref)
-  );
-
-  function measureMetrics(settledIndex: number, forceChrome = false): NavMetrics | null {
-    const navEl = navRef.current;
-    const firstItemEl = firstItemRef.current;
-    if (!navEl || !firstItemEl) return null;
-
-    const links = linkRefs.current;
-    const texts = textRefs.current;
-    if (forceChrome || !chromeRef.current) {
-      const settledEl = links[settledIndex];
-      const collapsedEl = links.find((el, idx) => el && idx !== settledIndex) ?? null;
-      if (!settledEl || !collapsedEl) return null;
-
-      const style = window.getComputedStyle(navEl);
-      const navInnerLeft = navEl.getBoundingClientRect().left + navEl.clientLeft;
-      const startLeft = firstItemEl.getBoundingClientRect().left - navInnerLeft;
-      const gap = Number.parseFloat(style.columnGap || style.gap) || 0;
-      const collapsedWidth = collapsedEl.getBoundingClientRect().width;
-      const settledExpandedWidth = settledEl.getBoundingClientRect().width;
-      const settledTextWidth = texts[settledIndex]?.getBoundingClientRect().width ?? 0;
-
-      chromeRef.current = {
-        startLeft,
-        gap,
-        collapsedWidth,
-        chromeWidth: settledExpandedWidth - settledTextWidth,
-      };
-    }
-
-    const chrome = chromeRef.current;
-    const textWidths = items.map((_, idx) => texts[idx]?.getBoundingClientRect().width ?? 0);
     return {
-      startLeft: chrome.startLeft,
-      gap: chrome.gap,
-      collapsedWidth: chrome.collapsedWidth,
-      expandedWidths: textWidths.map((w) => chrome.chromeWidth + w),
+      "/training?section=calendar": [
+        `${workoutsThisMonth} workouts this month`,
+        `${measurementsThisMonth} check-ins this month`,
+      ],
+      "/training?section=workout-history": [
+        lastWorkoutDate ? `Last · ${lastWorkoutDate}` : "No sessions yet",
+        `${workouts.length} logged workouts`,
+      ],
+      "/training?section=measurement-history": [
+        lastMeasurementDate ? `Last · ${lastMeasurementDate}` : "No check-ins yet",
+        `${measurements.length} logged check-ins`,
+      ],
+      "/settings#appearance": [
+        `Mode · ${appearancePrefs.mode}`,
+        `Font · ${appearancePrefs.font}`,
+      ],
+      "/settings#backup": [
+        `${workouts.length} workouts ready`,
+        `${measurements.length} check-ins ready`,
+      ],
     };
-  }
-
-  function targetPillRect(index: number, metrics: NavMetrics): { left: number; width: number } {
-    return {
-      left: metrics.startLeft + index * (metrics.collapsedWidth + metrics.gap),
-      width: metrics.expandedWidths[index] ?? metrics.collapsedWidth,
-    };
-  }
+  })();
 
   useLayoutEffect(() => {
     let rafId = 0;
 
-    const update = () => {
-      if (!metricsRef.current) {
-        metricsRef.current = measureMetrics(expandedIndex, true);
-      }
-      const metrics = metricsRef.current;
-      if (!metrics) return;
+    const updateHoverBox = () => {
+      const triggerEl = triggerRefs.current[highlightedKey];
+      const containerEl = linksRef.current;
+      if (!triggerEl || !containerEl) return;
 
-      const target = targetPillRect(expandedIndex, metrics);
-      setPill((prev) => {
+      const width = 24;
+      const left = triggerEl.offsetLeft + (triggerEl.offsetWidth - width) / 2;
+      setHoverBox((prev) => {
         if (!prev.ready) {
           rafId = window.requestAnimationFrame(() => {
-            setPill((curr) => (curr.ready && !curr.animated ? { ...curr, animated: true } : curr));
+            setHoverBox((curr) =>
+              curr.ready && !curr.animated ? { ...curr, animated: true } : curr
+            );
           });
-          return { left: target.left, width: target.width, ready: true, animated: false };
+          return { left, width, ready: true, animated: false };
         }
-        if (Math.abs(prev.left - target.left) < 0.25 && Math.abs(prev.width - target.width) < 0.25) {
-          return prev;
-        }
-        return { ...prev, left: target.left, width: target.width };
+        if (prev.left === left && prev.width === width) return prev;
+        return { ...prev, left, width };
       });
     };
 
-    update();
+    updateHoverBox();
+    window.addEventListener("resize", updateHoverBox);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", updateHoverBox);
     };
-  }, [expandedIndex]);
+  }, [highlightedKey]);
 
-  const expandedIndexRef = useRef(expandedIndex);
-  expandedIndexRef.current = expandedIndex;
+  useLayoutEffect(() => {
+    let rafId = 0;
 
-  useEffect(() => {
-    const syncFromCurrent = (forceChrome: boolean) => {
-      const idx = expandedIndexRef.current;
-      const next = measureMetrics(idx, forceChrome);
-      if (!next) return;
-      metricsRef.current = next;
-      const target = targetPillRect(idx, next);
-      setPill((prev) => ({
-        ...prev,
-        left: target.left,
-        width: target.width,
-        ready: true,
-      }));
+    const updateMegaMenu = () => {
+      if (!openMenu) {
+        prevHeightRef.current = 0;
+        setMegaHeight(0);
+        return;
+      }
+
+      const panelEl = panelRefs.current[openMenu];
+      if (!panelEl) return;
+
+      const panelHeight = panelEl.offsetHeight;
+      if (prevHeightRef.current === 0) {
+        rafId = window.requestAnimationFrame(() => {
+          prevHeightRef.current = panelHeight;
+          setMegaHeight(panelHeight);
+        });
+        return;
+      }
+
+      prevHeightRef.current = panelHeight;
+      setMegaHeight(panelHeight);
     };
 
-    const observer = new MutationObserver(() => syncFromCurrent(false));
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-font"],
-    });
-
-    let resizeTimer = 0;
-    const handleResize = () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => syncFromCurrent(true), 320);
-    };
-    window.addEventListener("resize", handleResize);
-
-    let activeEffect = true;
-    document.fonts?.ready.then(() => {
-      if (activeEffect) syncFromCurrent(false);
-    });
-
+    updateMegaMenu();
+    const panelEl = openMenu ? panelRefs.current[openMenu] : null;
+    const resizeObserver =
+      panelEl && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateMegaMenu)
+        : null;
+    if (panelEl && resizeObserver) resizeObserver.observe(panelEl);
+    window.addEventListener("resize", updateMegaMenu);
     return () => {
-      activeEffect = false;
-      observer.disconnect();
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", handleResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", updateMegaMenu);
     };
-  }, []);
+  }, [openMenu, workouts.length, measurements.length, appearancePrefs]);
+
+  function handleNavClick(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    closeMenu();
+
+    if (
+      (pathname === "/training" && href.startsWith("/training")) ||
+      (pathname === "/settings" && href.startsWith("/settings"))
+    ) {
+      event.preventDefault();
+      window.history.replaceState(null, "", href);
+      window.dispatchEvent(new CustomEvent("form:section-sync"));
+      return;
+    }
+
+    if (href !== pathname) {
+      notifyRouteNavigation();
+    }
+  }
 
   return (
-    <div
-      className="topbar-safe-zone"
-      onMouseEnter={cancelReset}
-      onMouseLeave={scheduleReset}
-    >
-      <nav
-        ref={navRef}
-        className={`topbar-nav ${pill.ready ? "has-pill" : ""}`}
-        aria-label="Main navigation"
-      >
-        <span
-          aria-hidden="true"
-          className={`topbar-pill ${pill.animated ? "is-animated" : ""}`}
-          style={{
-            transform: `translate3d(${pill.left}px, 0, 0)`,
-            width: `${pill.width}px`,
-            opacity: pill.ready ? 1 : 0,
-          }}
-        />
-        <Link
-          href="/"
-          aria-label="Lift Log"
-          onClick={() => setPendingHref(pathname !== "/" ? "/" : null)}
-          className="topbar-brand"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="topbar-brand-icon"
-            aria-hidden="true"
-          >
-            <path strokeLinecap="round" d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" />
-          </svg>
-        </Link>
-        {items.map(([label, href, icon], index) => {
-          const isActive = active(href);
-          const isOptimisticActive = pendingHref ? pendingHref === href : isActive;
-          const isExpanded = expandedIndex === index;
-          return (
+    <div className="topnav-shell" onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
+      <div
+        aria-hidden="true"
+        onClick={closeMenu}
+        className={`topnav-backdrop ${surfaceOpen ? "is-open" : ""}`}
+      />
+      <div className={`topnav-surface ${isScrolled ? "is-scrolled" : ""} ${surfaceOpen ? "is-mega-open" : ""}`}>
+        <nav className="topnav-bar" aria-label="Main navigation">
+          <div className="topnav-left">
             <div
-              key={href}
-              ref={index === 0 ? firstItemRef : undefined}
-              className="topbar-item"
-              onMouseEnter={() => {
-                cancelReset();
-                setHovered(href);
-              }}
+              ref={linksRef}
+              className={`topnav-links ${hoverBox.ready ? "has-box" : ""}`}
+              onMouseEnter={cancelClose}
             >
-              <Link
-                ref={(el) => {
-                  linkRefs.current[index] = el;
+              <span
+                aria-hidden="true"
+                className={`topnav-hover-box ${hoverBox.animated ? "is-animated" : ""}`}
+                style={{
+                  transform: `translate3d(${hoverBox.left}px, 0, 0)`,
+                  width: `${hoverBox.width}px`,
+                  opacity: hoverBox.ready ? 1 : 0,
                 }}
-                href={href as Route}
-                aria-label={label}
-                aria-current={isActive ? "page" : undefined}
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(":focus-visible")) {
-                    cancelReset();
-                    setFocused(href);
-                  }
-                }}
-                onBlur={() => setFocused((prev) => (prev === href ? null : prev))}
-                onClick={() => setPendingHref(pathname !== href ? href : null)}
-                className={`topbar-link ${isOptimisticActive ? "is-active" : ""} ${
-                  isExpanded ? "is-expanded" : ""
-                }`}
-              >
-                <span className="topbar-label">
-                  <Icon name={icon} />
-                  <span className="topbar-text-wrap">
-                    <span className="topbar-text">
-                      <span
-                        ref={(el) => {
-                          textRefs.current[index] = el;
-                        }}
-                        className="topbar-text-measure"
-                      >
-                        {label}
-                      </span>
-                    </span>
-                  </span>
-                </span>
-              </Link>
+              />
+
+              {navSections.map((section) => {
+                const hasDropdown = Boolean(section.items?.length);
+                const isHighlighted = highlightedKey === section.key;
+                const isOpen = openMenu === section.key;
+
+                if (hasDropdown) {
+                  return (
+                    <button
+                      key={section.key}
+                      ref={(el) => { triggerRefs.current[section.key] = el; }}
+                      type="button"
+                      aria-current={activeSectionKey === section.key ? "page" : undefined}
+                      aria-expanded={isOpen}
+                      aria-controls={'topnav-panel-' + section.key}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) activateSection(section);
+                      }}
+                      onClick={() => {
+                        if (isOpen && window.matchMedia("(width < 1281px), (hover: none)").matches) {
+                          closeMenu();
+                        } else {
+                          activateSection(section);
+                        }
+                      }}
+                      className={'topnav-link ' + (isHighlighted ? "is-highlighted" : "")}
+                    >
+                      {section.label}
+                    </button>
+                  );
+                }
+
+                if (!section.href) return null;
+                return (
+                  <Link
+                    key={section.key}
+                    ref={(el) => {
+                      triggerRefs.current[section.key] = el;
+                    }}
+                    href={section.href as Route}
+                    aria-current={activeSectionKey === section.key ? "page" : undefined}
+                    onPointerEnter={(event) => { if (event.pointerType === "mouse") activateSection(section); }}
+                    onFocus={() => activateSection(section)}
+                    onClick={(event) => handleNavClick(event, section.href!)}
+                    className={`topnav-link ${isHighlighted ? "is-highlighted" : ""}`}
+                  >
+                    {section.label}
+                  </Link>
+                );
+              })}
             </div>
-          );
-        })}
-      </nav>
+          </div>
+
+          <div className="topnav-actions">
+            <Link
+              href={nextWorkoutHref as Route}
+              onClick={(event) => handleNavClick(event, nextWorkoutHref)}
+              className="topnav-action-primary"
+            >
+              Start workout
+            </Link>
+          </div>
+
+        </nav>
+
+        <div
+          aria-hidden={!openMenu}
+          className={`topnav-mega-positioner ${openMenu ? "is-open" : ""}`}
+          onMouseEnter={cancelClose}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}
+        >
+          <div
+            className={`topnav-mega-box ${openMenu ? "is-open" : ""}`}
+            style={{
+              height: `${openMenu ? megaHeight : 0}px`,
+            }}
+          >
+            {megaSections.map((section) => {
+              const isActivePanel = openMenu === section.key;
+              const isExitingPanel = !isActivePanel && exitingMenu === section.key && slideDir !== 0;
+              const enterClass =
+                isActivePanel && slideDir !== 0
+                  ? slideDir > 0
+                    ? "is-enter-right is-switching"
+                    : "is-enter-left is-switching"
+                  : isExitingPanel
+                    ? slideDir > 0
+                      ? "is-exiting is-exit-left"
+                      : "is-exiting is-exit-right"
+                    : "";
+
+              return (
+                <div
+                  key={section.key}
+                  id={'topnav-panel-' + section.key}
+                  ref={(el) => {
+                    panelRefs.current[section.key] = el;
+                  }}
+                  className={`topnav-mega-panel ${
+                    section.columns === 2 ? "is-two-col" : "is-one-col"
+                  } ${isActivePanel ? "is-active" : ""} ${enterClass}`}
+                >
+                  {section.items?.map((item) => {
+                    const EntryIcon = dropdownIcons[item.icon];
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href as Route}
+                        tabIndex={isActivePanel ? undefined : -1}
+                        onClick={(event) => handleNavClick(event, item.href)}
+                        className="topnav-dropdown-item"
+                      >
+                        <div className="topnav-dropdown-main">
+                          <span className="topnav-dropdown-icon">
+                            <EntryIcon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                          </span>
+                          <div className="topnav-dropdown-copy">
+                            <strong>{item.label}</strong>
+                            <div className="topnav-dropdown-desc">
+                              <span>{item.description}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <ul className="topnav-dropdown-points">
+                          {(dynamicPoints[item.href] ?? item.points).map((point) => (
+                            <li key={point}>{point}</li>
+                          ))}
+                        </ul>
+                      </Link>
+                    );
+                  })}
+                  {section.key === "workouts" &&
+                    [
+                      { label: "Log workout", href: nextWorkoutHref, Icon: ClipboardPlus },
+                      { label: "Log measurement", href: "/measurements", Icon: Ruler },
+                    ].map(({ label, href, Icon }) => (
+                      <Link
+                        key={label}
+                        href={href as Route}
+                        tabIndex={isActivePanel ? undefined : -1}
+                        onClick={(event) => handleNavClick(event, href)}
+                        className="topnav-dropdown-item min-[1281px]:!hidden"
+                      >
+                        <span className="topnav-dropdown-main">
+                          <span className="topnav-dropdown-icon">
+                            <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                          </span>
+                          <span className="topnav-dropdown-copy">
+                            <strong>{label}</strong>
+                          </span>
+                        </span>
+                      </Link>
+                    ))}
+                  {section.key === "settings" && user && (
+                    <button
+                      type="button"
+                      tabIndex={isActivePanel ? undefined : -1}
+                      onClick={() => {
+                        closeMenu();
+                        void signOut();
+                      }}
+                      className="topnav-dropdown-item text-left min-[1281px]:!hidden"
+                    >
+                      <span className="topnav-dropdown-main">
+                        <span className="topnav-dropdown-icon">
+                          <LogOut className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                        </span>
+                        <span className="topnav-dropdown-copy">
+                          <strong>Log out</strong>
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }

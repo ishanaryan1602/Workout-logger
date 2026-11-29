@@ -2,41 +2,41 @@
 
 import { useCallback } from "react";
 import { HistoryTimeline } from "@/components/history-timeline";
+import { deleteWorkout, listWorkouts } from "@/features/workouts/repository";
+import type { WorkoutSessionRecord } from "@/types";
 
-type Session = {
-  _id: string;
-  dayKey: string;
-  startedAt: string;
-  exercises: { sets: { weight: number; repetitions: number }[] }[];
-};
-
-export function WorkoutHistory() {
-  const getDate = useCallback((item: Session) => item.startedAt, []);
+export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void }) {
+  const getDate = useCallback((item: WorkoutSessionRecord) => item.startedAt, []);
   const getSummary = useCallback(
-    (item: Session) =>
+    (item: WorkoutSessionRecord) =>
       `${item.dayKey.replace("-", " ")} · ${item.exercises.length} exercises · ${item.exercises.reduce((total, exercise) => total + exercise.sets.length, 0)} sets`,
     []
   );
   const getAction = useCallback(
-    (item: Session) => ({
+    (item: WorkoutSessionRecord) => ({
       label: "View",
-      href: `/workouts/${item.dayKey}/history/${item._id}`,
+      href: `/workouts/${item.dayKey}/history/${item.id}`,
     }),
     []
   );
 
   return (
-    <HistoryTimeline<Session>
+    <HistoryTimeline<WorkoutSessionRecord>
       title="Workout history"
+      onViewCalendar={onViewCalendar}
       ctaLabel="Log workout"
       ctaHref="/workouts/push-a"
-      emptyMessage="No workouts logged yet. Completed sessions will appear here."
-      apiPath="/api/workouts"
+      emptyTitle="No workouts yet"
+      emptyMessage="Log your first workout to start building your training history."
+      emptyDesktopMessage="No workouts logged yet. Completed sessions will appear here."
+      loadItems={listWorkouts}
+      deleteItem={deleteWorkout}
       deleteConfirmMessage="Delete this workout?"
       monthNavAriaLabel="Workout history months"
       getDate={getDate}
       getSummary={getSummary}
       getAction={getAction}
+      getMobileEditHref={(item) => `/workouts/${item.dayKey}/history/${item.id}?edit=1`}
     />
   );
 }

@@ -1,0 +1,599 @@
+"use client";
+
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { cn } from "@/lib/utils";
+import { addMonths, endOfMonth, format, isAfter, startOfMonth, startOfToday, subMonths } from "date-fns";
+import { Calendar } from "./calendar";
+
+export const GLASS_CELL_INPUT_CLASS =
+  "w-full border-0 bg-transparent px-2 py-1 font-sans text-sm tabular-nums text-ink outline-none placeholder:text-muted/55 focus:placeholder:opacity-0";
+
+/**
+ * Keeps enough trailing scroll padding below the last card so jumping to any
+ * sidebar section can scroll that card cleanly to the top of the container.
+ */
+export function useScrollBottomSpace(
+  scrollTarget: RefObject<HTMLElement | null> | string,
+  itemSelector: string,
+  dependency?: unknown
+) {
+  const [bottomSpace, setBottomSpace] = useState(0);
+
+  useEffect(() => {
+    const scrollPane =
+      typeof scrollTarget === "string"
+        ? document.querySelector<HTMLElement>(scrollTarget)
+        : scrollTarget.current;
+    if (!scrollPane) return;
+
+    const updateBottomSpace = () => {
+      const lastItem = scrollPane.querySelector<HTMLElement>(itemSelector);
+      if (lastItem) {
+        setBottomSpace(Math.max(0, scrollPane.clientHeight - lastItem.offsetHeight));
+      }
+    };
+
+    updateBottomSpace();
+    const resizeObserver = new ResizeObserver(updateBottomSpace);
+    resizeObserver.observe(scrollPane);
+    return () => resizeObserver.disconnect();
+  }, [scrollTarget, itemSelector, dependency]);
+
+  return bottomSpace;
+}
+
+/**
+ * Snaps partially clipped cards cleanly back into view or past the top edge
+ * after scrolling settles, picking whichever boundary is closer.
+ */
+export function useCardScrollSnap(
+  scrollRef: RefObject<HTMLElement | null>,
+  cardSelector = ".workout-table-card",
+  dependency?: unknown
+) {
+  useEffect(() => {
+    const scrollPane = scrollRef.current;
+    if (!scrollPane) return;
+
+    let idleTimer: number | null = null;
+    let snapFrame: number | null = null;
+    let isAutoSnapping = false;
+    let isPointerDown = false;
+    let isTouchActive = false;
+    let lastScrollTop = scrollPane.scrollTop;
+    let lastWheelAt = 0;
+
+    const clearIdleTimer = () => {
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    };
+
+    const stopSnapAnimation = () => {
+      if (snapFrame !== null) {
+        window.cancelAnimationFrame(snapFrame);
+        snapFrame = null;
+      }
+      isAutoSnapping = false;
+    };
+
+    const animateSpringSnap = (targetTop: number, maxScroll: number) => {
+      stopSnapAnimation();
+      isAutoSnapping = true;
+
+      let position = scrollPane.scrollTop;
+      let velocity = 0;
+      let lastTime = performance.now();
+      const stiffness = 1400;
+      const damping = 28;
+
+      const step = (now: number) => {
+        if (!isAutoSnapping) return;
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        // Two substeps keep high-stiffness spring integration crisp on 60Hz displays.
+        const subDt = dt * 0.5;
+        for (let s = 0; s < 2; s++) {
+          const force = (targetTop - position) * stiffness;
+          const acceleration = force - velocity * damping;
+          velocity += acceleration * subDt;
+          position += velocity * subDt;
+        }
+
+        const clamped = Math.min(maxScroll, Math.max(0, position));
+        if (clamped !== position) {
+          position = clamped;
+          velocity = 0;
+        }
+        scrollPane.scrollTop = clamped;
+
+        if (Math.abs(targetTop - clamped) < 0.5 && Math.abs(velocity) < 14) {
+          scrollPane.scrollTop = targetTop;
+          lastScrollTop = targetTop;
+          snapFrame = null;
+          window.requestAnimationFrame(() => {
+            isAutoSnapping = false;
+          });
+          return;
+        }
+
+        snapFrame = window.requestAnimationFrame(step);
+      };
+
+      snapFrame = window.requestAnimationFrame(step);
+    };
+
+    const snapClosestCard = () => {
+      if (
+        scrollPane.dataset.programmaticScroll === "true" ||
+        isAutoSnapping ||
+        isPointerDown ||
+        isTouchActive
+      ) {
+        return;
+      }
+
+      const cards = Array.from(scrollPane.querySelectorAll<HTMLElement>(cardSelector)).filter(
+        (card) => !card.classList.contains("hidden")
+      );
+      if (cards.length === 0) return;
+
+      const paneTop = scrollPane.getBoundingClientRect().top;
+      const maxScroll = Math.max(0, scrollPane.scrollHeight - scrollPane.clientHeight);
+      let delta: number | null = null;
+
+      for (let i = 0; i < cards.length; i++) {
+        const rect = cards[i].getBoundingClientRect();
+        // Partially cut off at the top edge: snap this card to the top or finish passing it.
+        if (rect.top < paneTop - 2 && rect.bottom > paneTop + 2) {
+          const distToCardTop = paneTop - rect.top;
+          const nextRect = cards[i + 1]?.getBoundingClientRect();
+          const distToNextTop = nextRect ? nextRect.top - paneTop : rect.bottom - paneTop;
+          delta = distToCardTop <= distToNextTop ? -distToCardTop : distToNextTop;
+          break;
+        }
+      }
+
+      // If scrolling stopped in the inter-card gap right above the top visible card, align that card.
+      if (delta === null && scrollPane.scrollTop > 2) {
+        for (let i = 0; i < cards.length; i++) {
+          const rect = cards[i].getBoundingClientRect();
+          const prevRect = cards[i - 1]?.getBoundingClientRect();
+          if (rect.top > paneTop + 2 && prevRect && prevRect.bottom <= paneTop + 2) {
+            const distToPrevTop = paneTop - prevRect.top;
+            const distToCurrentTop = rect.top - paneTop;
+            delta = distToCurrentTop <= distToPrevTop ? distToCurrentTop : -distToPrevTop;
+            break;
+          }
+        }
+      }
+
+      if (delta === null || Math.abs(delta) < 2) return;
+
+      const targetTop = Math.min(maxScroll, Math.max(0, scrollPane.scrollTop + delta));
+      if (Math.abs(targetTop - scrollPane.scrollTop) < 2) return;
+
+      animateSpringSnap(targetTop, maxScroll);
+    };
+
+    const scheduleSnap = () => {
+      if (scrollPane.dataset.programmaticScroll === "true" || isAutoSnapping) return;
+
+      const currentTop = scrollPane.scrollTop;
+      const stepDelta = Math.abs(currentTop - lastScrollTop);
+      lastScrollTop = currentTop;
+
+      if (isPointerDown || isTouchActive) return;
+
+      // Don't wait out Chrome's slow momentum tail once wheel velocity has dropped off.
+      if (stepDelta > 0 && stepDelta <= 1.5 && performance.now() - lastWheelAt > 55) {
+        clearIdleTimer();
+        snapClosestCard();
+        return;
+      }
+
+      clearIdleTimer();
+      idleTimer = window.setTimeout(snapClosestCard, 20);
+    };
+
+    const handleWheel = () => {
+      lastWheelAt = performance.now();
+      stopSnapAnimation();
+      clearIdleTimer();
+    };
+
+    const handleTouchStart = () => {
+      isTouchActive = true;
+      stopSnapAnimation();
+      clearIdleTimer();
+    };
+
+    const handleTouchEnd = () => {
+      isTouchActive = false;
+      clearIdleTimer();
+      idleTimer = window.setTimeout(snapClosestCard, 20);
+    };
+
+    const handlePointerDown = () => {
+      isPointerDown = true;
+      stopSnapAnimation();
+      clearIdleTimer();
+    };
+
+    const handlePointerUp = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      clearIdleTimer();
+      idleTimer = window.setTimeout(snapClosestCard, 20);
+    };
+
+    const handleScrollEnd = () => {
+      if (scrollPane.dataset.programmaticScroll === "true" || isAutoSnapping) return;
+      clearIdleTimer();
+      snapClosestCard();
+    };
+
+    scrollPane.addEventListener("scroll", scheduleSnap, { passive: true });
+    scrollPane.addEventListener("scrollend", handleScrollEnd, { passive: true });
+    scrollPane.addEventListener("wheel", handleWheel, { passive: true });
+    scrollPane.addEventListener("touchstart", handleTouchStart, { passive: true });
+    scrollPane.addEventListener("touchend", handleTouchEnd, { passive: true });
+    scrollPane.addEventListener("touchcancel", handleTouchEnd, { passive: true });
+    scrollPane.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("pointercancel", handlePointerUp, { passive: true });
+
+    return () => {
+      clearIdleTimer();
+      stopSnapAnimation();
+      scrollPane.removeEventListener("scroll", scheduleSnap);
+      scrollPane.removeEventListener("scrollend", handleScrollEnd);
+      scrollPane.removeEventListener("wheel", handleWheel);
+      scrollPane.removeEventListener("touchstart", handleTouchStart);
+      scrollPane.removeEventListener("touchend", handleTouchEnd);
+      scrollPane.removeEventListener("touchcancel", handleTouchEnd);
+      scrollPane.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [scrollRef, cardSelector, dependency]);
+}
+
+/**
+ * Shared frosted glass table card used across workout logging, workout history
+ * detail, and body measurements.
+ */
+export function GlassTableCard({
+  id,
+  columns,
+  active = false,
+  onSelect,
+  className,
+  tableClassName,
+  style,
+  footer,
+  children,
+}: {
+  id?: string;
+  columns: number;
+  active?: boolean;
+  onSelect?: () => void;
+  className?: string;
+  tableClassName?: string;
+  style?: CSSProperties;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  const columnWidthFor = (index: number) => {
+    if (columns === 3) {
+      return index === 0 ? "w-[44%] min-[1281px]:w-1/3" : "w-[28%] min-[1281px]:w-1/3";
+    }
+    if (columns === 4) return index === 0 ? "w-[38%] min-[1281px]:w-1/4" : "w-[20.666%] min-[1281px]:w-1/4";
+    if (columns === 5) return "w-1/5";
+    return undefined;
+  };
+
+  return (
+    <section
+      id={id}
+      style={style}
+      onClick={onSelect}
+      onFocusCapture={onSelect}
+      className={cn(
+        "workout-table-card w-full overflow-hidden rounded-[1.5rem] transition duration-300 ease-out hover:border-purple/40",
+        active && "border-purple/50",
+        className
+      )}
+    >
+      <div className="w-full overflow-x-auto">
+        <table className={cn("w-full table-fixed border-collapse text-sm", tableClassName)}>
+          <colgroup>
+            {Array.from({ length: columns }, (_, index) => (
+              <col key={index} className={columnWidthFor(index)} />
+            ))}
+          </colgroup>
+          <tbody className="divide-y divide-line/55">{children}</tbody>
+        </table>
+      </div>
+      {footer}
+    </section>
+  );
+}
+
+/** Shared hairline-divided row with consistent hover reveal across glass tables. */
+export function GlassTableRow({
+  children,
+  comfortable = false,
+  className,
+}: {
+  children: ReactNode;
+  comfortable?: boolean;
+  className?: string;
+}) {
+  return (
+    <tr
+      className={cn(
+        "frost-table-row transition-colors duration-300 ease-out",
+        comfortable && "h-[58px]",
+        className
+      )}
+    >
+      {children}
+    </tr>
+  );
+}
+
+export function GlassExerciseLabel({ name, first, style }: { name: string; first: boolean; style: CSSProperties }) {
+  return (
+    <div className="workout-exercise-label sm:hidden [&>.workout-card-connector]:h-6" style={style}>
+      {!first && <GlassTableConnector />}
+      <div className="workout-exercise-pill flex justify-center px-3">
+        <span className="frost-pill rounded-full px-3 py-1 text-center text-xs font-medium text-ink">{name}</span>
+      </div>
+      <GlassTableConnector />
+    </div>
+  );
+}
+
+export function GlassDatePill({ date, title, actions, onDateSelect }: {
+  date: Date;
+  title: string;
+  actions: ReactNode;
+  onDateSelect?: (date: Date) => void;
+}) {
+  const [panel, setPanel] = useState<"actions" | "calendar">("actions");
+  const [open, setOpen] = useState(false);
+  const [returningFromCalendar, setReturningFromCalendar] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => startOfMonth(date));
+  const [calendarDirection, setCalendarDirection] = useState<"stack" | "next" | "previous">("stack");
+  const [labelWidth, setLabelWidth] = useState<number>();
+  const panelId = useId();
+  const dateControlRef = useRef<HTMLDivElement>(null);
+  const pillButtonRef = useRef<HTMLButtonElement>(null);
+  const labelMeasureRef = useRef<HTMLSpanElement>(null);
+
+  const showCalendarHeader = open && panel === "calendar";
+  const pillMode = !open ? "date" : panel === "calendar" ? "month" : "actions";
+  const dateLabel = format(date, "EEEE, d MMMM yyyy");
+  const monthLabel = format(calendarMonth, "MMMM yyyy");
+  const activeLabel = pillMode === "month" ? monthLabel : pillMode === "actions" ? "" : dateLabel;
+  const canGoForward = isAfter(startOfToday(), endOfMonth(calendarMonth));
+
+  useLayoutEffect(() => {
+    if (pillMode === "actions") {
+      setLabelWidth(30);
+      return;
+    }
+    const el = labelMeasureRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      const nextWidth = el.getBoundingClientRect().width;
+      if (nextWidth > 0) setLabelWidth(Math.ceil(nextWidth));
+    };
+    updateWidth();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activeLabel, pillMode]);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dateControlRef.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        pillButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <div className="sm:hidden">
+      <div ref={dateControlRef} data-date-actions-open={open} className="relative z-20 flex flex-col items-center">
+        <div className="relative z-10 flex items-center justify-center">
+          <div
+            aria-hidden={!showCalendarHeader}
+            inert={!showCalendarHeader}
+            className={cn("glass-date-nav-slot glass-date-nav-slot-prev", showCalendarHeader && "is-visible")}
+          >
+            <button
+              type="button"
+              aria-label="Previous month"
+              tabIndex={showCalendarHeader ? 0 : -1}
+              onClick={() => {
+                setCalendarDirection("previous");
+                setCalendarMonth((current) => subMonths(current, 1));
+              }}
+              className="frost-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
+            >
+              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+          </div>
+          <button
+            ref={pillButtonRef}
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={pillMode === "actions" ? title : undefined}
+            onClick={() => {
+              if (!open) {
+                setReturningFromCalendar(false);
+                setPanel("actions");
+                setCalendarMonth(startOfMonth(date));
+                setCalendarDirection("stack");
+                setOpen(true);
+              } else if (panel === "calendar") {
+                setReturningFromCalendar(true);
+                setPanel("actions");
+              } else {
+                setOpen(false);
+              }
+            }}
+            className="frost-pill relative inline-flex h-8 items-center justify-center rounded-full p-0 text-xs font-medium text-ink"
+          >
+            <span
+              ref={labelMeasureRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute left-0 top-0 w-max whitespace-nowrap px-4"
+            >
+              {activeLabel}
+            </span>
+            <span
+              className="glass-date-pill-track relative inline-flex h-[30px] items-center justify-center overflow-hidden align-middle"
+              style={labelWidth != null ? { width: `${labelWidth}px` } : undefined}
+            >
+              <time
+                dateTime={format(date, "yyyy-MM-dd")}
+                aria-hidden={pillMode !== "date"}
+                className={cn(
+                  "glass-date-pill-label whitespace-nowrap px-4",
+                  pillMode === "date" ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
+                )}
+              >
+                {dateLabel}
+              </time>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "glass-date-pill-label flex h-[30px] w-[30px] items-center justify-center",
+                  pillMode === "actions" ? "relative" : "is-hidden pointer-events-none absolute inset-0 mx-auto"
+                )}
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="6" cy="12" r="1.65" />
+                  <circle cx="12" cy="12" r="1.65" />
+                  <circle cx="18" cy="12" r="1.65" />
+                </svg>
+              </span>
+              <span
+                aria-hidden={pillMode !== "month"}
+                className={cn(
+                  "glass-date-pill-label whitespace-nowrap px-4",
+                  pillMode === "month" ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
+                )}
+              >
+                <span
+                  key={format(calendarMonth, "yyyy-MM")}
+                  className={cn(
+                    "inline-block",
+                    calendarDirection === "next" && "glass-date-month-next",
+                    calendarDirection === "previous" && "glass-date-month-previous"
+                  )}
+                >
+                  {monthLabel}
+                </span>
+              </span>
+            </span>
+          </button>
+          <div
+            aria-hidden={!showCalendarHeader}
+            inert={!showCalendarHeader}
+            className={cn("glass-date-nav-slot glass-date-nav-slot-next", showCalendarHeader && "is-visible")}
+          >
+            <button
+              type="button"
+              aria-label="Next month"
+              tabIndex={showCalendarHeader ? 0 : -1}
+              disabled={!canGoForward}
+              onClick={() => {
+                setCalendarDirection("next");
+                setCalendarMonth((current) => addMonths(current, 1));
+              }}
+              className="frost-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+            >
+              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id={panelId} aria-hidden={!open} inert={!open}
+          className={cn("glass-date-action-panel absolute left-1/2 top-full mt-2 max-w-full", panel === "calendar" ? "w-[25rem]" : "w-44")}>
+          {panel === "calendar" ? (
+            <div role="group" aria-label="Choose date" className="glass-date-calendar-panel max-h-[calc(100dvh-8rem)] overflow-y-auto">
+              <Calendar
+                month={calendarMonth}
+                selectedDate={date}
+                showMarkers={false}
+                hideHeader
+                monthTransition={calendarDirection}
+                onDateSelect={(nextDate) => {
+                  onDateSelect?.(nextDate);
+                  setOpen(false);
+                }}
+              />
+            </div>
+          ) : (
+            <div role="group" aria-label={title} className={cn("frost-card grid gap-2 rounded-2xl p-3 [&>a]:justify-center [&>a]:text-center", returningFromCalendar && "glass-date-actions-return")}
+              onClick={(event) => {
+                if (!(event.target instanceof Element)) return;
+                if (onDateSelect && event.target.closest("[data-open-date-picker]")) {
+                  setReturningFromCalendar(false);
+                  setCalendarMonth(startOfMonth(date));
+                  setCalendarDirection("stack");
+                  setPanel("calendar");
+                } else if (event.target.closest("button:enabled, a[href]")) {
+                  window.requestAnimationFrame(() => setOpen(false));
+                }
+              }}>
+              {actions}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>
+    </div>
+  );
+}
+
+
+/** Vertical dotted connector rendered between stacked glass exercise cards. */
+export function GlassTableConnector() {
+  return (
+    <div aria-hidden="true" className="workout-card-connector flex h-12 shrink-0 items-stretch justify-center">
+      <span
+        className="h-full w-1"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, hsl(var(--muted) / 0.5) 1px, transparent 1.25px)",
+          backgroundPosition: "center top",
+          backgroundRepeat: "repeat-y",
+          backgroundSize: "4px 5px",
+        }}
+      />
+    </div>
+  );
+}

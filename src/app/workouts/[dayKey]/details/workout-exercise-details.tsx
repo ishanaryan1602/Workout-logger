@@ -20,10 +20,33 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
   }, [exercises]);
 
   return <div className="flex min-h-0 flex-1 flex-col justify-center">
+    {selectedExercise && (
+      <div role="group" aria-label="Exercises" className="mb-[65px] flex flex-wrap gap-2 sm:hidden">
+        {exercises.map((exercise) => {
+          const isActive = exercise.id === selectedExercise.id;
+          return (
+            <button
+              type="button"
+              key={exercise.id}
+              aria-pressed={isActive}
+              onClick={() => {
+                setSelectedId(exercise.id);
+                window.dispatchEvent(new CustomEvent("workout:select", { detail: exercise.id }));
+              }}
+              className={"frost-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 " + (isActive
+                ? "border-purple/60 text-ink"
+                : "text-muted hover:border-purple/40 hover:text-ink")}
+            >
+              {exercise.name}
+            </button>
+          );
+        })}
+      </div>
+    )}
     <div className="workout-details-body-map mb-5"><WorkoutBodyMap exercises={selectedExercise ? [selectedExercise] : []} width={220} /></div>
     <ExerciseScroll>
       {selectedExercise && <section id={selectedExercise.id} key={selectedExercise.id} className="workout-exercise-item workout-selected overflow-hidden rounded-xl">
-        <div className="flex flex-col items-center gap-2 py-3 text-center"><div className="w-full min-w-0 lg:w-1/3 lg:min-w-[800px]"><p className="workout-description-copy text-sm leading-6 text-muted">{selectedPurpose}</p><div className="workout-target-pills mt-2 flex flex-wrap justify-center gap-1.5">{(targets[selectedExercise.id] ?? ["Full body"]).map((target) => <span key={target} className="rounded-full border border-line bg-paper/30 px-2 py-1 text-[10px] text-muted">{target}</span>)}</div></div>{selectedExercise.finisher && <span className="shrink-0 rounded-md bg-caution/10 px-2 py-1 text-[10px] text-caution">Finisher</span>}</div>
+        <div className="flex flex-col items-center gap-2 py-3 text-center"><div className="w-full min-w-0 max-w-3xl"><p className="workout-description-copy text-xs leading-5 text-muted min-[1281px]:text-sm min-[1281px]:leading-6">{selectedPurpose}</p><div className="workout-target-pills mt-2 flex flex-wrap justify-center gap-1.5">{(targets[selectedExercise.id] ?? ["Full body"]).map((target) => <span key={target} className="frost-pill rounded-full px-2 py-1 text-[10px] text-muted">{target}</span>)}</div></div>{selectedExercise.finisher && <span className="shrink-0 rounded-md bg-caution/10 px-2 py-1 text-[10px] text-caution">Finisher</span>}</div>
         {selectedExercise.finisher && <p className="pb-3 text-center text-xs leading-5 text-caution">{selectedExercise.finisher}</p>}
       </section>}
     </ExerciseScroll>

@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const fonts=[{id:"system",label:"System"},{id:"inter",label:"Inter"},{id:"mono",label:"Mono"}] as const;
+const fonts=[
+  {id:"poppins",label:"Poppins",family:'var(--font-poppins), "Poppins", ui-sans-serif, sans-serif'},
+  {id:"inter",label:"Inter",family:'var(--font-inter), "Inter", ui-sans-serif, sans-serif'},
+  {id:"roboto",label:"Roboto",family:'var(--font-roboto), "Roboto", ui-sans-serif, sans-serif'},
+] as const;
 type FontId=typeof fonts[number]["id"];
 const modes=["light","dark","system"] as const;
 type Mode=typeof modes[number];
@@ -10,9 +14,9 @@ function applyMode(mode:Mode){const light=mode==="light"||(mode==="system"&&wind
 
 export function ThemeSettings(){
   const [mode,setMode]=useState<Mode>("dark");
-  const [font,setFont]=useState<FontId>("system");
+  const [font,setFont]=useState<FontId>("poppins");
   const [hydrated,setHydrated]=useState(false);
-  useEffect(()=>{const savedMode=localStorage.getItem("form-mode");const nextMode=modes.includes(savedMode as Mode)?savedMode as Mode:"dark";const savedFont=localStorage.getItem("form-font");const nextFont=fonts.some((option)=>option.id===savedFont)?savedFont as FontId:"system";setMode(nextMode);setFont(nextFont);applyMode(nextMode);localStorage.setItem("form-accent","purple");document.documentElement.dataset.accent="purple";document.documentElement.dataset.font=nextFont;setHydrated(true);if(nextMode==="system"){const media=window.matchMedia("(prefers-color-scheme: light)");const sync=()=>applyMode("system");media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync)}},[]);
+  useEffect(()=>{const savedMode=localStorage.getItem("form-mode");const nextMode=modes.includes(savedMode as Mode)?savedMode as Mode:"dark";const savedFont=localStorage.getItem("form-font");const nextFont=fonts.some((option)=>option.id===savedFont)?savedFont as FontId:"poppins";setMode(nextMode);setFont(nextFont);applyMode(nextMode);localStorage.setItem("form-accent","red");document.documentElement.dataset.accent="red";document.documentElement.dataset.font=nextFont;setHydrated(true);if(nextMode==="system"){const media=window.matchMedia("(prefers-color-scheme: light)");const sync=()=>applyMode("system");media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync)}},[]);
   function chooseMode(next:Mode){setMode(next);localStorage.setItem("form-mode",next);applyMode(next)}
   function chooseFont(id:FontId){setFont(id);document.documentElement.dataset.font=id;localStorage.setItem("form-font",id)}
   const modeIndex=modes.indexOf(mode);
@@ -26,7 +30,7 @@ export function ThemeSettings(){
     </div></div>
     <div className="mt-8">
     <div className="relative mt-3 grid grid-cols-3 pb-2">
-      {fonts.map((option)=><button type="button" key={option.id} aria-pressed={font===option.id} onClick={()=>chooseFont(option.id)} className={`rounded-xl border-0 bg-transparent p-2 text-center transition ${font===option.id?"text-ink":"text-muted hover:text-ink"}`}><span className="block text-lg" style={{fontFamily:option.id==="mono"?"ui-monospace, SFMono-Regular, Menlo, monospace":option.id==="inter"?"Inter, ui-sans-serif, sans-serif":"ui-sans-serif, system-ui, sans-serif"}}>Aa</span><span className="mt-1 block text-xs">{option.label}</span></button>)}
+      {fonts.map((option)=><button type="button" key={option.id} aria-pressed={font===option.id} onClick={()=>chooseFont(option.id)} className={`rounded-xl border-0 bg-transparent p-2 text-center transition ${font===option.id?"text-ink":"text-muted hover:text-ink"}`}><span className="block text-lg" style={{fontFamily:option.family}}>Aa</span><span className="mt-1 block text-xs">{option.label}</span></button>)}
       <span aria-hidden="true" className="pointer-events-none absolute bottom-0 h-1 w-[13px] rounded-full bg-purple transition-[left] duration-300 ease-out" style={{left:`${(fonts.findIndex((option)=>option.id===font)+0.5)*33.333}%`,transform:"translateX(-50%)"}} />
     </div>
   </div></div>

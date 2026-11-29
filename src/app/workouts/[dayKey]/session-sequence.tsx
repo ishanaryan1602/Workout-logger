@@ -18,7 +18,10 @@ export function SessionSequence({ exercises }: { exercises: ExerciseTemplate[] }
   useEffect(() => {
     function syncSelection(event: Event) {
       const id = (event as CustomEvent<string>).detail;
-      if (exercises.some((exercise) => exercise.id === id)) setSelectedId(id);
+      if (exercises.some((exercise) => exercise.id === id)) {
+        lastPublishedId.current = id;
+        setSelectedId(id);
+      }
     }
     window.addEventListener("workout:select", syncSelection);
     return () => window.removeEventListener("workout:select", syncSelection);
@@ -34,7 +37,8 @@ export function SessionSequence({ exercises }: { exercises: ExerciseTemplate[] }
         const target = document.getElementById(id);
         const scrollPane = document.querySelector<HTMLElement>(".workout-exercise-scroll");
         if (!target || !scrollPane) return;
-        scrollPane.scrollTop = Math.max(0, scrollPane.scrollTop + target.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top);
+        const theadOffset = scrollPane.querySelector("thead")?.offsetHeight ?? 0;
+        scrollPane.scrollTop = Math.max(0, scrollPane.scrollTop + target.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top - theadOffset);
       }));
     };
     syncHash();
@@ -47,11 +51,11 @@ export function SessionSequence({ exercises }: { exercises: ExerciseTemplate[] }
     if (!scrollPane) return;
     const syncSelectionToScroll = () => {
       if (programmaticScroll.current) return;
-      const rootTop = scrollPane.getBoundingClientRect().top;
+      const rootTop = scrollPane.getBoundingClientRect().top + (scrollPane.querySelector("thead")?.offsetHeight ?? 0) + (parseFloat(getComputedStyle(scrollPane).paddingTop) || 0);
       let activeId = exercises[0]?.id ?? "";
       for (const exercise of exercises) {
         const element = document.getElementById(exercise.id);
-        if (element && !element.classList.contains("hidden") && element.getBoundingClientRect().top <= rootTop + 80) activeId = exercise.id;
+        if (element && !element.classList.contains("hidden") && element.getBoundingClientRect().top <= rootTop + 48) activeId = exercise.id;
       }
       if (activeId) { setSelectedId(activeId); publishSelection(activeId); }
     };
@@ -76,16 +80,24 @@ export function SessionSequence({ exercises }: { exercises: ExerciseTemplate[] }
     if (scrollPane) {
       if (scrollAnimation.current) cancelAnimationFrame(scrollAnimation.current);
       programmaticScroll.current = true;
+      scrollPane.dataset.programmaticScroll = "true";
+      const theadOffset = scrollPane.querySelector("thead")?.offsetHeight ?? 0;
+      const padTop = parseFloat(getComputedStyle(scrollPane).paddingTop) || 0;
       const start = scrollPane.scrollTop;
-      const destination = Math.max(0, scrollPane.scrollTop + target.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top);
+      const destination = Math.max(0, scrollPane.scrollTop + target.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top - theadOffset - padTop);
       const startedAt = performance.now();
-      const duration = 280;
+      const duration = 520;
       const animate = (now: number) => {
         const progress = Math.min(1, (now - startedAt) / duration);
         const eased = 1 - Math.pow(1 - progress, 3);
         scrollPane.scrollTop = start + (destination - start) * eased;
         if (progress < 1) scrollAnimation.current = requestAnimationFrame(animate);
-        else { scrollAnimation.current = null; programmaticScroll.current = false; publishSelection(id); }
+        else {
+          scrollAnimation.current = null;
+          programmaticScroll.current = false;
+          delete scrollPane.dataset.programmaticScroll;
+          publishSelection(id);
+        }
       };
       scrollAnimation.current = requestAnimationFrame(animate);
     } else publishSelection(id);

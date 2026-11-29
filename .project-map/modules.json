@@ -2,64 +2,6 @@
   "generatedAt": "deterministic",
   "nodes": [
     {
-      "id": "src\\app\\api\\ai\\workout\\route.ts",
-      "path": "src\\app\\api\\ai\\workout\\route.ts",
-      "type": "Service",
-      "symbols": [
-        "dynamic"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\api\\dashboard\\route.ts",
-      "path": "src\\app\\api\\dashboard\\route.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\api\\export\\route.ts",
-      "path": "src\\app\\api\\export\\route.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\api\\measurements\\route.ts",
-      "path": "src\\app\\api\\measurements\\route.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\api\\reports\\route.ts",
-      "path": "src\\app\\api\\reports\\route.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\api\\restore\\route.ts",
-      "path": "src\\app\\api\\restore\\route.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\api\\workouts\\route.ts",
-      "path": "src\\app\\api\\workouts\\route.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
       "id": "src\\app\\dashboard-activity.tsx",
       "path": "src\\app\\dashboard-activity.tsx",
       "type": "Service",
@@ -85,6 +27,16 @@
       "type": "Service",
       "symbols": [
         "DashboardNextSession"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\app\\dashboard-overview.tsx",
+      "path": "src\\app\\dashboard-overview.tsx",
+      "type": "Service",
+      "symbols": [
+        "DashboardOverview"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -146,6 +98,16 @@
       "type": "Service",
       "symbols": [
         "LogPage"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\app\\login\\page.tsx",
+      "path": "src\\app\\login\\page.tsx",
+      "type": "Service",
+      "symbols": [
+        "LoginPage"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -277,41 +239,11 @@
       "feature": "core"
     },
     {
-      "id": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\analysis-charts.tsx",
-      "path": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\analysis-charts.tsx",
-      "type": "Service",
-      "symbols": [
-        "AnalysisCharts"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "path": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "type": "Service",
-      "symbols": [
-        "WorkoutAnalysisPage"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
       "id": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
       "path": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
       "type": "Service",
       "symbols": [
         "WorkoutHistoryDetail"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\app\\workouts\\[dayKey]\\history\\[id]\\workout-ai-summary.tsx",
-      "path": "src\\app\\workouts\\[dayKey]\\history\\[id]\\workout-ai-summary.tsx",
-      "type": "Service",
-      "symbols": [
-        "WorkoutAiSummary"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -350,6 +282,27 @@
       "type": "Component",
       "symbols": [
         "ActiveLink"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\components\\app-shell.tsx",
+      "path": "src\\components\\app-shell.tsx",
+      "type": "Component",
+      "symbols": [
+        "AppShell"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\components\\auth-provider.tsx",
+      "path": "src\\components\\auth-provider.tsx",
+      "type": "Component",
+      "symbols": [
+        "useAuth",
+        "AuthProvider"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -399,6 +352,23 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\glass-table.tsx",
+      "path": "src\\components\\glass-table.tsx",
+      "type": "Component",
+      "symbols": [
+        "GLASS_CELL_INPUT_CLASS",
+        "useScrollBottomSpace",
+        "useCardScrollSnap",
+        "GlassTableCard",
+        "GlassTableRow",
+        "GlassExerciseLabel",
+        "GlassDatePill",
+        "GlassTableConnector"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\components\\history-timeline.tsx",
       "path": "src\\components\\history-timeline.tsx",
       "type": "Component",
@@ -437,6 +407,8 @@
       "type": "Component",
       "symbols": [
         "SectionSidebarItem",
+        "WORKSPACE_SIDEBAR_WIDTH_CLASS",
+        "SidebarGrid",
         "SectionSidebar"
       ],
       "purpose": "Project module",
@@ -463,6 +435,16 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\toaster.tsx",
+      "path": "src\\components\\toaster.tsx",
+      "type": "Component",
+      "symbols": [
+        "Toaster"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\components\\top-nav.tsx",
       "path": "src\\components\\top-nav.tsx",
       "type": "Component",
@@ -477,15 +459,59 @@
       "path": "src\\components\\ui.tsx",
       "type": "Component",
       "symbols": [
-        "PageHeaderIcon",
         "Button",
+        "CancelButton",
         "Input",
         "Textarea",
         "Card",
         "Badge",
+        "PageHeading",
+        "PageDescription",
         "PageHeader",
         "HeroSplit",
         "StatCard"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\components\\workout-aside-cards.tsx",
+      "path": "src\\components\\workout-aside-cards.tsx",
+      "type": "Component",
+      "symbols": [
+        "WorkoutCompletionCard",
+        "MuscleSetBreakdownCard"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\backup\\export-restore.test.ts",
+      "path": "src\\features\\backup\\export-restore.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\backup\\export-restore.ts",
+      "path": "src\\features\\backup\\export-restore.ts",
+      "type": "Service",
+      "symbols": [
+        "buildBackupJson",
+        "buildBackupCsv"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\measurements\\repository.ts",
+      "path": "src\\features\\measurements\\repository.ts",
+      "type": "Service",
+      "symbols": [
+        "MeasurementRow",
+        "SaveMeasurementInput",
+        "mapMeasurementRowToRecord"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -516,7 +542,9 @@
         "MuscleGroup",
         "MuscleTarget",
         "muscleGroupsForExercises",
-        "muscleHighlightsForExercises"
+        "muscleHighlightsForExercises",
+        "MuscleSetBreakdownItem",
+        "muscleSetBreakdown"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -535,9 +563,31 @@
       "type": "Service",
       "symbols": [
         "ExerciseTemplate",
+        "KELSO_SHRUGS_FINISHER",
         "WORKOUT_TEMPLATE",
         "prescribedSetTotal",
         "nextWorkoutKey"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\workouts\\repository.test.ts",
+      "path": "src\\features\\workouts\\repository.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\workouts\\repository.ts",
+      "path": "src\\features\\workouts\\repository.ts",
+      "type": "Service",
+      "symbols": [
+        "WorkoutSetRow",
+        "WorkoutSessionRow",
+        "SaveWorkoutInput",
+        "mapSessionRowToRecord"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -548,6 +598,7 @@
       "type": "Schema",
       "symbols": [
         "loggedSetSchema",
+        "workoutSessionSchema",
         "measurementSchema"
       ],
       "purpose": "Project module",
@@ -580,29 +631,8 @@
       "path": "src\\lib\\config.ts",
       "type": "Service",
       "symbols": [
-        "env"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\lib\\db.ts",
-      "path": "src\\lib\\db.ts",
-      "type": "Service",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\lib\\gemini-analysis.ts",
-      "path": "src\\lib\\gemini-analysis.ts",
-      "type": "Service",
-      "symbols": [
-        "workoutAnalysisSchema",
-        "WorkoutAnalysis",
-        "GeminiRequestError",
-        "hashSource",
-        "buildWorkoutAnalysisSource"
+        "env",
+        "isSupabaseConfigured"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -613,20 +643,6 @@
       "type": "Service",
       "symbols": [
         "logger"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\lib\\models.ts",
-      "path": "src\\lib\\models.ts",
-      "type": "DatabaseModel",
-      "symbols": [
-        "User",
-        "WorkoutTemplate",
-        "WorkoutSession",
-        "Measurement",
-        "AnalysisReport"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -645,8 +661,44 @@
       "type": "Service",
       "symbols": [
         "ROUTE_START_EVENT",
+        "scrollPageToTop",
         "notifyRouteNavigation",
         "isNavigableUrl"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\supabase\\client.ts",
+      "path": "src\\lib\\supabase\\client.ts",
+      "type": "Service",
+      "symbols": [
+        "SupabaseNotConfiguredError",
+        "AuthenticationRequiredError",
+        "getSupabaseClient"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\toast.test.ts",
+      "path": "src\\lib\\toast.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\toast.ts",
+      "path": "src\\lib\\toast.ts",
+      "type": "Service",
+      "symbols": [
+        "ToastVariant",
+        "ToastItem",
+        "getToastsSnapshot",
+        "subscribeToasts",
+        "dismissToast",
+        "toast"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -657,7 +709,8 @@
       "type": "Service",
       "symbols": [
         "cn",
-        "formatDate"
+        "formatDate",
+        "toRoman"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -669,7 +722,10 @@
       "symbols": [
         "DayKey",
         "Status",
-        "Measurement"
+        "LoggedSet",
+        "LoggedExercise",
+        "WorkoutSessionRecord",
+        "MeasurementRecord"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -677,98 +733,18 @@
   ],
   "edges": [
     {
-      "source": "src\\app\\api\\ai\\workout\\route.ts",
-      "target": "@/lib/gemini-analysis",
+      "source": "src\\app\\dashboard-activity.tsx",
+      "target": "@/features/measurements/repository",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\api\\ai\\workout\\route.ts",
-      "target": "@/lib/db",
+      "source": "src\\app\\dashboard-activity.tsx",
+      "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\api\\ai\\workout\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\ai\\workout\\route.ts",
-      "target": "@/lib/logger",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\dashboard\\route.ts",
-      "target": "@/lib/db",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\dashboard\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\export\\route.ts",
-      "target": "@/lib/db",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\export\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\measurements\\route.ts",
-      "target": "@/lib/db",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\measurements\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\measurements\\route.ts",
-      "target": "@/features/workouts/schemas",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\measurements\\route.ts",
-      "target": "@/lib/logger",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\reports\\route.ts",
-      "target": "@/lib/db",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\reports\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\restore\\route.ts",
-      "target": "@/lib/db",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\restore\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\workouts\\route.ts",
-      "target": "@/lib/db",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\workouts\\route.ts",
-      "target": "@/lib/models",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\api\\workouts\\route.ts",
-      "target": "@/lib/logger",
+      "source": "src\\app\\dashboard-focus.tsx",
+      "target": "@/features/measurements/repository",
       "type": "IMPORTS"
     },
     {
@@ -777,13 +753,83 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\app\\dashboard-focus.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-focus.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-next-session.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\app\\dashboard-next-session.tsx",
       "target": "@/features/workouts/data/template",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\dashboard-program-chart.tsx",
+      "source": "src\\app\\dashboard-next-session.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-next-session.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/components/calendar",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-program-chart.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-program-chart.tsx",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {
@@ -792,8 +838,18 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\app\\dashboard-stats.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-stats.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\app\\layout.tsx",
-      "target": "@/components/top-nav",
+      "target": "@/components/app-shell",
       "type": "IMPORTS"
     },
     {
@@ -807,8 +863,18 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\app\\layout.tsx",
+      "target": "@/components/toaster",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\app\\log\\page.tsx",
       "target": "@/components/calendar",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\log\\page.tsx",
+      "target": "@/features/workouts/data/template",
       "type": "IMPORTS"
     },
     {
@@ -833,12 +899,92 @@
     },
     {
       "source": "src\\app\\log\\page.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\log\\page.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\log\\page.tsx",
       "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\log\\page.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\login\\page.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\login\\page.tsx",
+      "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\login\\page.tsx",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\login\\page.tsx",
+      "target": "@/lib/toast",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\measurements\\history.tsx",
       "target": "@/components/history-timeline",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\history.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\history.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\measurement-form.tsx",
+      "target": "@/components/glass-table",
       "type": "IMPORTS"
     },
     {
@@ -862,28 +1008,33 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\page.tsx",
-      "target": "@/components/ui",
+      "source": "src\\app\\measurements\\page.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\page.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\measurements\\page.tsx",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\page.tsx",
-      "target": "./dashboard-stats",
+      "target": "./dashboard-overview",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\page.tsx",
-      "target": "./dashboard-focus",
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/auth-provider",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\page.tsx",
-      "target": "./dashboard-program-chart",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\page.tsx",
-      "target": "./dashboard-next-session",
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/section-page-layout",
       "type": "IMPORTS"
     },
     {
@@ -893,7 +1044,17 @@
     },
     {
       "source": "src\\app\\settings\\page.tsx",
-      "target": "@/components/section-page-layout",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/features/backup/export-restore",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/lib/toast",
       "type": "IMPORTS"
     },
     {
@@ -907,8 +1068,23 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\app\\workouts\\history.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\history.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\app\\workouts\\workout-list.tsx",
       "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\workout-list.tsx",
+      "target": "@/lib/route-loader",
       "type": "IMPORTS"
     },
     {
@@ -947,48 +1123,23 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\analysis-charts.tsx",
-      "target": "@/components/ui",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "target": "@/components/breadcrumbs",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "target": "@/components/ui",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "target": "../workout-ai-summary",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "target": "@/features/workouts/data/template",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\analysis\\page.tsx",
-      "target": "./analysis-charts",
-      "type": "IMPORTS"
-    },
-    {
       "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
       "target": "@/components/detail-layout",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
       "target": "@/features/workouts/data/template",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
-      "target": "@/features/workouts/body-map",
+      "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
     {
@@ -1002,8 +1153,33 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\workout-ai-summary.tsx",
-      "target": "@/components/ui",
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/components/glass-table",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/components/workout-aside-cards",
       "type": "IMPORTS"
     },
     {
@@ -1033,12 +1209,47 @@
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
-      "target": "@/features/workouts/body-map",
+      "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
       "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/components/glass-table",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/components/workout-aside-cards",
       "type": "IMPORTS"
     },
     {
@@ -1057,6 +1268,26 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\app-shell.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\app-shell.tsx",
+      "target": "@/components/top-nav",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\auth-provider.tsx",
+      "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\auth-provider.tsx",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\click-press.tsx",
       "target": "@/lib/click-press",
       "type": "IMPORTS"
@@ -1067,8 +1298,33 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\detail-layout.tsx",
+      "target": "@/components/section-sidebar",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\detail-layout.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\glass-table.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\glass-table.tsx",
+      "target": "./calendar",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\route-loader.tsx",
       "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\section-page-layout.tsx",
+      "target": "@/lib/utils",
       "type": "IMPORTS"
     },
     {
@@ -1082,8 +1338,108 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\section-sidebar.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\toaster.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\toaster.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\ui.tsx",
       "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-aside-cards.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-aside-cards.tsx",
+      "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\backup\\export-restore.test.ts",
+      "target": "./export-restore",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\backup\\export-restore.ts",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\backup\\export-restore.ts",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\backup\\export-restore.ts",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\backup\\export-restore.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\measurements\\repository.ts",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\measurements\\repository.ts",
+      "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\measurements\\repository.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\measurements\\repository.ts",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {
@@ -1102,6 +1458,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\workouts\\data\\muscles.test.ts",
+      "target": "./template",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\workouts\\data\\muscles.ts",
       "target": "./template",
       "type": "IMPORTS"
@@ -1117,28 +1478,58 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\workouts\\repository.test.ts",
+      "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.test.ts",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.ts",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.ts",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.ts",
+      "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\repository.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\lib\\click-press.test.ts",
       "target": "./click-press",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\lib\\db.ts",
-      "target": "./config",
+      "source": "src\\lib\\route-loader.test.ts",
+      "target": "./route-loader",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\lib\\db.ts",
-      "target": "./logger",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\lib\\gemini-analysis.ts",
+      "source": "src\\lib\\supabase\\client.ts",
       "target": "@/lib/config",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\lib\\route-loader.test.ts",
-      "target": "./route-loader",
+      "source": "src\\lib\\toast.test.ts",
+      "target": "./toast",
       "type": "IMPORTS"
     }
   ]

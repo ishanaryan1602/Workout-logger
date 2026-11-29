@@ -1,5 +1,11 @@
 export const ROUTE_START_EVENT = "form:route-start";
 
+export function scrollPageToTop(scrollPane?: HTMLElement | null): void {
+  const position = { top: 0, left: 0, behavior: "instant" } as const;
+  scrollPane?.scrollTo(position);
+  window.scrollTo(position);
+}
+
 /**
  * Notifies the global RouteLoader that a programmatic navigation is starting.
  */

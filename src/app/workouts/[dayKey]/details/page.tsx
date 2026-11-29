@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { WORKOUT_TEMPLATE, prescribedSetTotal } from "@/features/workouts/data/template";
 import { DetailLayout } from "@/components/detail-layout";
 import { SessionSequence } from "../session-sequence";
 import { WorkoutExerciseDetails } from "./workout-exercise-details";
 
 const purposes: Record<string, string> = {
+  "incline-db-press": "The inclined dumbbell press increases shoulder flexion and places a strong mechanical demand on the clavicular head of the pectoralis major. Independent dumbbells let each shoulder track naturally through a deep stretch and controlled press.",
+  "recline-biceps-curl": "Sitting back on an incline bench places the shoulder behind the torso, stretching the long head of the biceps before elbow flexion begins. Keeping the upper arms pinned at your sides prevents shoulder swing and maximizes tension.",
+  "wide-grip-lat-pulldown": "A wider pronated grip emphasizes shoulder adduction in the frontal plane to load the latissimus dorsi and upper-back musculature. Pulling the elbows toward the hips with controlled scapular depression keeps the stimulus on the lats.",
+  "lying-triceps-pushdown": "Performing cable triceps pushdowns while lying supported on a bench eliminates torso sway and stabilizes the shoulder joint. That added stability lets the triceps accumulate focused elbow-extension volume close to failure.",
   "smith-incline-press": "The inclined pressing angle increases shoulder flexion and places a strong mechanical demand on the clavicular head of the pectoralis major. The guided bar path reduces balance requirements, allowing controlled repetitions and consistent proximity to muscular failure.",
   "lateral-raise": "Shoulder abduction is performed primarily by the middle deltoid, with the load kept away from the torso to maintain a challenging resistance curve. Controlled tempo and a brief pause near peak elevation increase effective time under tension without relying on momentum.",
   "single-arm-lat-pulldown": "This unilateral vertical pull combines shoulder adduction with elbow flexion to train the latissimus dorsi through a long range of motion. Working one side at a time also gives the lifter more control over scapular depression and left-to-right balance.",
@@ -36,6 +41,10 @@ const purposes: Record<string, string> = {
 };
 
 const targets: Record<string, string[]> = {
+  "incline-db-press": ["Upper chest", "Front delts", "Triceps"],
+  "recline-biceps-curl": ["Biceps"],
+  "wide-grip-lat-pulldown": ["Lats", "Upper back", "Biceps"],
+  "lying-triceps-pushdown": ["Triceps"],
   "smith-incline-press": ["Chest", "Shoulders", "Triceps"],
   "lateral-raise": ["Shoulders"],
   "single-arm-lat-pulldown": ["Lats", "Biceps"],
@@ -70,8 +79,18 @@ export default async function WorkoutDetails({ params }: { params: Promise<{ day
   const day = WORKOUT_TEMPLATE[dayKey as keyof typeof WORKOUT_TEMPLATE];
   if (!day) notFound();
 
-  return <DetailLayout backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
+  const totalSets = prescribedSetTotal(dayKey as keyof typeof WORKOUT_TEMPLATE);
+
+  return <DetailLayout backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} showMobileTitle description={`${day.exercises.length} exercises and ${totalSets} prescribed sets for a focused ${day.label.toLowerCase()} session.`} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
+    <Link href={`/workouts/${dayKey}`} className="ml-[6px] inline-flex min-h-11 self-start items-center gap-2 text-sm font-medium text-ink no-underline sm:hidden">
+      Log this workout
+      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+    </Link>
     <WorkoutExerciseDetails exercises={day.exercises} purposes={purposes} targets={targets} />
-    <div className="workout-action-bar flex justify-end"><Link href={`/workouts/${dayKey}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-purple px-4 text-sm font-semibold text-white transition hover:brightness-110">Log this workout</Link></div>
+    <div className="workout-action-bar hidden justify-center sm:flex min-[1281px]:justify-end">
+      <Link href={`/workouts/${dayKey}`} className="card-btn hidden h-10 items-center justify-center rounded-xl px-5 text-sm font-medium sm:inline-flex">
+        Log this workout
+      </Link>
+    </div>
   </DetailLayout>;
 }

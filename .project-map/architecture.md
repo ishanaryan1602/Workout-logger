@@ -1,3 +1,3 @@
 # FORM architecture
 
-Generated from 66 source modules. Use modules.json for targeted navigation; treat this map as an index, not a substitute for source.
+Generated from 68 source modules. Use modules.json for targeted navigation; treat this map as an index, not a substitute for source.

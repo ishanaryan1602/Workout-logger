@@ -1,54 +1,214 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { CalendarDays } from "lucide-react";
+import { CancelButton } from "@/components/ui";
+import { updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
+import { scrollPageToTop } from "@/lib/route-loader";
+import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import type { MeasurementRecord } from "@/types";
+import {
+  GLASS_CELL_INPUT_CLASS,
+  GlassExerciseLabel,
+  GlassTableCard,
+  GlassTableConnector,
+  GlassDatePill,
+  GlassTableRow,
+  useCardScrollSnap,
+  useScrollBottomSpace,
+} from "@/components/glass-table";
 
-const fields=["bodyWeightKg","leftArmCm","rightArmCm","chestCm","waistCm","shouldersCm","leftThighCm","rightThighCm"] as const;
-const labels:Record<typeof fields[number],string>={bodyWeightKg:"Body weight (kg)",leftArmCm:"Left arm (cm)",rightArmCm:"Right arm (cm)",chestCm:"Chest (cm)",waistCm:"Waist (cm)",shouldersCm:"Shoulders (cm)",leftThighCm:"Left thigh (cm)",rightThighCm:"Right thigh (cm)"};
-type ExistingMeasurement={_id:string;bodyWeightKg?:number;leftArmCm?:number;rightArmCm?:number;chestCm?:number;waistCm?:number;shouldersCm?:number;leftThighCm?:number;rightThighCm?:number};
+const fields = [
+  "bodyWeightKg",
+  "leftArmCm",
+  "rightArmCm",
+  "chestCm",
+  "waistCm",
+  "shouldersCm",
+  "leftThighCm",
+  "rightThighCm",
+] as const;
 
-export function MeasurementForm({ date, existing, onSaved }: { date: Date; existing?: ExistingMeasurement; onSaved: () => void }) {
+type MeasurementField = (typeof fields)[number];
+
+const fieldMeta: Record<MeasurementField, { label: string; unit: "kg" | "cm" }> = {
+  bodyWeightKg: { label: "Body weight", unit: "kg" },
+  leftArmCm: { label: "Left arm", unit: "cm" },
+  rightArmCm: { label: "Right arm", unit: "cm" },
+  chestCm: { label: "Chest", unit: "cm" },
+  waistCm: { label: "Waist", unit: "cm" },
+  shouldersCm: { label: "Shoulders", unit: "cm" },
+  leftThighCm: { label: "Left thigh", unit: "cm" },
+  rightThighCm: { label: "Right thigh", unit: "cm" },
+};
+
+export function MeasurementForm({ date, existing, readOnly = false, onSaved }: { date: Date; existing?: MeasurementRecord; readOnly?: boolean; onSaved: () => void }) {
+  const router = useRouter();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    scrollPageToTop(scrollRef.current);
+  }, [readOnly]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [bottomSpace, setBottomSpace] = useState(0);
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((field) => [field, existing?.[field]?.toString() ?? ""])));
+  const [activeField, setActiveField] = useState<MeasurementField>(fields[0]);
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(fields.map((field) => [field, existing?.[field]?.toString() ?? ""]))
+  );
+  const bottomSpace = useScrollBottomSpace(scrollRef, ".measurement-section:last-of-type", fields.length);
+  useCardScrollSnap(scrollRef, ".measurement-section", fields.length);
 
   useEffect(() => {
-    const scrollPane = document.querySelector<HTMLElement>(".measurement-scroll");
-    if (!scrollPane) return;
-    const updateBottomSpace = () => {
-      const lastSection = scrollPane.querySelector<HTMLElement>(".measurement-section:last-of-type");
-      if (lastSection) setBottomSpace(Math.max(0, scrollPane.clientHeight - lastSection.offsetHeight));
+    const syncSelection = (event: Event) => {
+      const detail = (event as CustomEvent<MeasurementField>).detail;
+      if (fields.includes(detail)) setActiveField(detail);
     };
-    updateBottomSpace();
-    const resizeObserver = new ResizeObserver(updateBottomSpace);
-    resizeObserver.observe(scrollPane);
-    return () => resizeObserver.disconnect();
+    window.addEventListener("measurement:select", syncSelection);
+    return () => window.removeEventListener("measurement:select", syncSelection);
   }, []);
 
+  function selectField(field: MeasurementField) {
+    setActiveField(field);
+    window.dispatchEvent(new CustomEvent("measurement:select", { detail: field }));
+  }
+
   async function submit(form: FormData) {
+    if (readOnly) return;
     setLoading(true);
     setMessage("");
-    const payload: Record<string, unknown> = { measuredAt: format(date, "yyyy-MM-dd") };
+    const payload: {
+      measuredAt: string;
+      bodyWeightKg?: number;
+      leftArmCm?: number;
+      rightArmCm?: number;
+      chestCm?: number;
+      waistCm?: number;
+      shouldersCm?: number;
+      leftThighCm?: number;
+      rightThighCm?: number;
+    } = { measuredAt: format(date, "yyyy-MM-dd") };
     for (const field of fields) {
       const value = form.get(field);
       if (value) payload[field] = Number(value);
     }
-    const response = await fetch(existing ? `/api/measurements?id=${existing._id}` : "/api/measurements", { method: existing ? "PUT" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-    if (response.ok) onSaved(); else setMessage("Add at least one measurement before saving.");
-    setLoading(false);
+    try {
+      if (existing) {
+        await updateMeasurement(existing.id, payload);
+      } else {
+        await upsertMeasurement(payload);
+      }
+      toast.success(
+        existing ? "Measurements updated" : "Measurements saved",
+        existing ? "Check-in updated in measurement history." : "Added to measurement history."
+      );
+      scrollPageToTop(scrollRef.current);
+      onSaved();
+      return;
+    } catch {
+      toast.error("Measurements not saved", "Add at least one measurement before saving.");
+      setMessage("Add at least one measurement before saving.");
+      setLoading(false);
+    }
   }
 
-  return <form action={submit} className="flex min-h-0 flex-1 flex-col pb-0">
-    <div className="mb-6 shrink-0"><p className="text-sm text-muted">Body measurements</p><h2 className="mt-2 text-2xl font-medium tracking-tight">{format(date, "EEEE, d MMMM yyyy")}</h2></div>
-    <div className="measurement-scroll min-h-0 flex-1 space-y-4" style={{ paddingBottom: bottomSpace }}>
-      {fields.map((field) => <section id={field} key={field} className="measurement-section workout-exercise-item overflow-hidden">
-        <div className="flex items-center justify-between gap-4 px-4 py-2.5 md:px-5"><h3 className="text-base font-semibold tracking-tight">{labels[field]}</h3></div>
-        <div className="px-4 py-2.5 md:px-5"><label className="block text-sm"><span className="sr-only">{labels[field]}</span><input id={`measurement-${field}`} name={field} type="number" step="0.1" value={values[field]} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} placeholder="Enter measurement" className="workout-input" /></label></div>
-      </section>)}
-    </div>
-    <div className="mt-6 flex shrink-0 flex-wrap items-center justify-end gap-3"><Link href="/training?section=calendar&measurement=1" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-purple px-4 text-sm font-medium text-purple transition hover:bg-purple/10">Choose date in Training calendar</Link><button disabled={loading} type="submit" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-purple px-5 text-sm font-semibold text-white shadow-[0_0_24px_hsl(var(--purple)/.2)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">{loading ? (existing ? "Updating…" : "Saving…") : (existing ? "Update measurement" : "Save measurement")}</button></div>
-    {message && <p className="mt-2 text-right text-xs text-negative">{message}</p>}
-  </form>;
+  const actions = readOnly ? (
+    <>
+      <CancelButton fallbackHref="/training?section=measurement-history" />
+      <Link href={`/measurements?date=${format(date, "yyyy-MM-dd")}`} className="card-btn inline-flex min-h-10 items-center rounded-xl px-4 text-sm font-medium">
+        Edit
+      </Link>
+    </>
+  ) : (
+    <>
+      <CancelButton fallbackHref={existing ? "/training?section=measurement-history" : "/training?section=calendar"} disabled={loading} />
+      <button type="button" data-open-date-picker className="card-btn-secondary h-10 rounded-xl px-3 text-sm font-medium sm:hidden">
+        Choose date
+      </button>
+      <Link
+        href="/training?section=calendar&measurement=1"
+        className="card-btn-secondary hidden min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium sm:inline-flex"
+      >
+        <CalendarDays className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+        Choose date in Training calendar
+      </Link>
+      <button
+        disabled={loading}
+        type="submit"
+        className="card-btn inline-flex min-h-10 items-center justify-center rounded-xl px-3 text-sm font-medium sm:px-5 disabled:cursor-wait disabled:opacity-60"
+      >
+        {loading ? <span data-mobile-route-loading="true" className="hidden sm:inline">{existing ? "Updating…" : "Saving…"}</span> : existing ? "Update" : "Save"}
+      </button>
+    </>
+  );
+
+  return (
+    <form action={submit} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
+      <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
+        <div ref={scrollRef} className="measurement-scroll measurement-page-fields max-sm:-mx-[22px] -mt-4 min-h-0 overflow-y-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
+          <GlassDatePill date={date} title="Measurement actions" actions={actions}
+            onDateSelect={readOnly ? undefined : (nextDate) => router.replace(`/measurements?date=${format(nextDate, "yyyy-MM-dd")}`)} />
+          {fields.map((field, index) => {
+            const { label, unit } = fieldMeta[field];
+            const revealStyle = { "--exercise-reveal-delay": `${index * 180}ms` } as CSSProperties;
+            return (
+              <Fragment key={field}>
+                <GlassExerciseLabel name={label} first={index === 0} style={revealStyle} />
+                {index > 0 && (
+                  <div className="hidden sm:block"><GlassTableConnector /></div>
+                )}
+                <GlassTableCard
+                  id={field}
+                  style={revealStyle}
+                  tableClassName="measurement-field-table"
+                  columns={3}
+                  active={field === activeField}
+                  onSelect={() => selectField(field)}
+                  className="measurement-section"
+                >
+                  <GlassTableRow comfortable>
+                    <td className="hidden px-3 py-3 text-xs sm:table-cell font-light text-ink sm:whitespace-nowrap sm:px-4 min-[1281px]:text-sm min-[1281px]:font-normal">{label}</td>
+                    <td className="hidden px-2 py-3 text-xs sm:table-cell font-medium text-muted sm:px-4">{unit}</td>
+                    <td className="px-1.5 py-2 max-sm:py-3 sm:px-2">
+                      <label className="relative block text-sm">
+                        <span className="sr-only">
+                          {label} ({unit})
+                        </span>
+                        <input
+                          id={`measurement-${field}`}
+                          name={field}
+                          type="number"
+                          readOnly={readOnly}
+                          min="0"
+                          step="0.1"
+                          inputMode="decimal"
+                          value={values[field]}
+                          onChange={(event) =>
+                            setValues((current) => ({ ...current, [field]: event.target.value }))
+                          }
+                          placeholder={unit}
+                          className={`${GLASS_CELL_INPUT_CLASS} text-center sm:text-right`}
+                        />
+                        {values[field] && (
+                          <span aria-hidden="true" className="pointer-events-none absolute left-[calc(50%+2rem)] top-1/2 -translate-y-1/2 text-xs text-muted sm:hidden">
+                            {unit}
+                          </span>
+                        )}
+                      </label>
+                    </td>
+                  </GlassTableRow>
+                </GlassTableCard>
+              </Fragment>
+            );
+          })}
+        </div>
+      </div>
+      <div className={cn("workout-action-bar flex flex-col items-end", !message && "max-sm:hidden")}>
+        <div className="hidden flex-wrap items-center justify-end gap-3 sm:flex">{actions}</div>
+        {message && <p className="mt-2 text-right text-xs text-negative">{message}</p>}
+      </div>
+    </form>
+  );
 }

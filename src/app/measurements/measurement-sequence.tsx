@@ -32,14 +32,20 @@ export function MeasurementSequence() {
     const scrollPane = document.querySelector<HTMLElement>(".measurement-scroll");
     if (target && scrollPane) {
       if (scrollAnimation.current) cancelAnimationFrame(scrollAnimation.current);
+      scrollPane.dataset.programmaticScroll = "true";
+      const padTop = parseFloat(getComputedStyle(scrollPane).paddingTop) || 0;
       const start = scrollPane.scrollTop;
-      const destination = Math.max(0, target.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top + start);
+      const destination = Math.max(0, target.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top + start - padTop);
       const startedAt = performance.now();
       const animate = (now: number) => {
         const progress = Math.min(1, (now - startedAt) / 520);
         const eased = 1 - Math.pow(1 - progress, 3);
         scrollPane.scrollTop = start + (destination - start) * eased;
-        if (progress < 1) scrollAnimation.current = requestAnimationFrame(animate); else scrollAnimation.current = null;
+        if (progress < 1) scrollAnimation.current = requestAnimationFrame(animate);
+        else {
+          scrollAnimation.current = null;
+          delete scrollPane.dataset.programmaticScroll;
+        }
       };
       scrollAnimation.current = requestAnimationFrame(animate);
       target.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });

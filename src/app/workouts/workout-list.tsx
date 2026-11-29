@@ -1,7 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { Route } from "next";
-import { ArrowUpRight, Dumbbell } from "lucide-react";
+import { format } from "date-fns";
+import { ArrowUpRight, Dumbbell, Plus } from "lucide-react";
 import { WORKOUT_TEMPLATE, prescribedSetTotal } from "@/features/workouts/data/template";
+import { notifyRouteNavigation } from "@/lib/route-loader";
 
 const workoutCards = [
   { key: "push-a" as const, label: "Push workout" },
@@ -10,16 +14,30 @@ const workoutCards = [
   { key: "legs-b" as const, label: "Leg B workout" },
 ];
 
-export function WorkoutList() {
-  return <div className="workout-list-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-    {workoutCards.map(({ key, label }, index) => { const day = WORKOUT_TEMPLATE[key]; return <Link href={`/workouts/${key}/details` as Route} key={key} style={{ animationDelay: `${index * 70}ms` }} className="group relative flex min-h-48 flex-col justify-between overflow-hidden rounded-2xl border border-line/70 bg-panel/35 p-5 transition duration-300 hover:-translate-y-1 hover:border-purple/40 hover:bg-panel/60 hover:shadow-[0_16px_40px_hsl(var(--purple)/.08)]">
-      <span aria-hidden="true" className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-purple/10 blur-2xl transition duration-300 group-hover:bg-purple/20" />
-      <div className="relative">
-        <div className="flex items-center justify-between gap-3 text-xs text-muted"><span className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple/10 text-purple"><Dumbbell className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" /></span>Workout {String(index + 1).padStart(2, "0")}</span><ArrowUpRight className="h-4 w-4 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-purple" aria-hidden="true" /></div>
-        <h2 className="mt-7 text-xl font-medium tracking-tight text-ink">{label}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{day.exercises.length} exercises for a focused {label.toLowerCase()} session.</p>
-      </div>
-      <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><div className="min-w-0"><div className="flex min-w-0 flex-nowrap gap-1.5">{day.exercises.slice(0, 3).map((exercise) => <span key={exercise.id} title={exercise.name} className="w-fit max-w-[9rem] shrink truncate rounded-full border border-line bg-paper/30 px-2 py-1 text-[11px] text-muted">{exercise.name}</span>)}</div>{day.exercises.length > 3 && <div className="mt-1.5 flex"><span className="w-fit max-w-[9rem] truncate rounded-full border border-line bg-paper/30 px-2 py-1 text-[11px] text-muted">+{day.exercises.length - 3} more</span></div>}</div><span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted">{prescribedSetTotal(key)} sets</span></div>
-    </Link>; })}
+export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
+  const todayKey = format(new Date(), "yyyy-MM-dd");
+
+  return <div className="workout-list-stagger grid gap-4 md:grid-cols-2 min-[1281px]:grid-cols-3">
+    {workoutCards.map(({ key, label }, index) => {
+      const day = WORKOUT_TEMPLATE[key];
+      const href = (logMode ? `/workouts/${key}?date=${todayKey}` : `/workouts/${key}/details`) as Route;
+      return <Link href={href} onClick={notifyRouteNavigation} key={key} style={{ animationDelay: `${index * 70}ms` }} className="frost-card group relative flex min-h-48 flex-col justify-between overflow-hidden rounded-[1.5rem] p-6 transition duration-300 ease-out hover:-translate-y-0.5 hover:border-purple/50">
+        <div className="relative">
+          <div className="flex items-center justify-between gap-3 text-xs text-muted">
+            <span className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple/10 text-purple"><Dumbbell className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" /></span>Workout {String(index + 1).padStart(2, "0")}</span>
+            {logMode ? (
+              <span className="frost-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition group-hover:border-purple/50 group-hover:text-purple" aria-hidden="true">
+                <Plus className="h-4 w-4" strokeWidth={2} />
+              </span>
+            ) : (
+              <ArrowUpRight className="h-4 w-4 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-purple" aria-hidden="true" />
+            )}
+          </div>
+          <h2 className="mt-7 text-xl font-medium tracking-tight text-ink">{label}</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">{day.exercises.length} exercises for a focused {label.toLowerCase()} session.</p>
+        </div>
+        <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><div className="min-w-0"><div className="flex min-w-0 flex-wrap items-center gap-1.5">{day.exercises.slice(0, 3).map((exercise) => <span key={exercise.id} title={exercise.name} className="frost-pill w-fit max-w-[6.75rem] shrink truncate rounded-full px-2 py-1 text-[11px] text-muted min-[420px]:max-w-[8rem] md:max-w-[7.25rem] min-[1281px]:max-w-[9rem]">{exercise.name}</span>)}{day.exercises.length > 3 && <span className="frost-pill w-fit shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[11px] text-muted">+{day.exercises.length - 3} more</span>}</div></div><span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted">{prescribedSetTotal(key)} sets</span></div>
+      </Link>;
+    })}
   </div>;
 }

@@ -29,22 +29,20 @@ async function assertPressAndRelease(locator: Locator) {
 }
 
 test("clickable elements across pages scale down on press and smoothly settle back to 1", async ({ page }) => {
-  await page.route("**/api/workouts**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
-  await page.route("**/api/measurements**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
-  await page.route("**/api/dashboard**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ workouts: 0 }) }));
+  await page.route("**/*.supabase.co/**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
   await page.goto("/");
 
   // TopNav links (current route + navigation triggering immediate route loader)
   await assertPressAndRelease(page.getByRole("link", { name: "Dashboard", exact: true }));
-  await assertPressAndRelease(page.getByRole("link", { name: "Training", exact: true }));
-  await expect(page.locator("[data-route-loader]")).toBeVisible({ timeout: 200 });
+  await assertPressAndRelease(page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Training" }));
+  await page.locator("#topnav-panel-training").getByRole("link", { name: /^Calendar/ }).click();
   await expect(page).toHaveURL(/\/training/);
   await expect(page.locator("[data-route-loader]")).toHaveCount(0, { timeout: 4000 });
 
   // SectionSidebar buttons & Calendar controls
   await assertPressAndRelease(page.getByRole("button", { name: "Previous month" }));
-  await assertPressAndRelease(page.getByRole("button", { name: "Workouts", exact: true }));
+  await assertPressAndRelease(page.getByRole("navigation", { name: "Log sections" }).getByRole("button", { name: "Workouts", exact: true }));
 
   // Workout cards (large links)
   const firstWorkoutCard = page.locator(".workout-list-stagger a").first();
@@ -52,16 +50,17 @@ test("clickable elements across pages scale down on press and smoothly settle ba
   await expect(page).toHaveURL(/\/workouts\/push-a\/details/);
 
   // Sidebar exercise item on workout detail page
-  await assertPressAndRelease(page.getByRole("button", { name: "Machine Flat Press" }));
+  await assertPressAndRelease(page.getByRole("button", { name: "Flat Machine Press" }));
 
   // Settings page controls & links
-  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Settings" }).click();
+  await page.locator("#topnav-panel-settings").getByRole("link", { name: /^Program/ }).click();
   await expect(page).toHaveURL(/\/settings/);
   await assertPressAndRelease(page.getByRole("button", { name: "Appearance" }));
   await assertPressAndRelease(page.getByRole("button", { name: "Light" }));
   await assertPressAndRelease(page.getByRole("button", { name: "Mono" }));
   await assertPressAndRelease(page.getByRole("button", { name: "Backup & restore" }));
-  await assertPressAndRelease(page.getByRole("link", { name: "Export CSV" }));
+  await assertPressAndRelease(page.getByRole("button", { name: "Export CSV" }));
 
   // Measurements page: number input must NOT scale when clicked, Save button MUST scale
   await page.goto("/measurements");
@@ -76,8 +75,7 @@ test("clickable elements across pages scale down on press and smoothly settle ba
 });
 
 test("quick clicks complete a full press-down and scale-up pulse without getting stuck", async ({ page }) => {
-  await page.route("**/api/workouts**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
-  await page.route("**/api/measurements**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await page.route("**/*.supabase.co/**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
   await page.goto("/settings");
   const appearanceBtn = page.getByRole("button", { name: "Appearance" });

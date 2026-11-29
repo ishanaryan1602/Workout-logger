@@ -1,0 +1,247 @@
+import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import { workoutSessionSchema } from "@/features/workouts/schemas";
+import { isSupabaseConfigured } from "@/lib/config";
+import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
+import type { DayKey, LoggedExercise, LoggedSet, WorkoutSessionRecord } from "@/types";
+
+export type WorkoutSetRow = {
+  exercise_id: string;
+  exercise_name: string;
+  prescribed_sets: number;
+  set_number: number;
+  weight: number | string;
+  repetitions: number;
+  actual_rir: number | string | null;
+  completed: boolean;
+};
+
+export type WorkoutSessionRow = {
+  id: string;
+  day_key: DayKey;
+  template_version: number;
+  started_at: string;
+  completed_at: string | null;
+  status: string;
+  notes: string | null;
+  workout_sets?: WorkoutSetRow[] | null;
+};
+
+export type SaveWorkoutInput = {
+  dayKey: DayKey;
+  startedAt: string;
+  completedAt?: string;
+  notes?: string;
+  exercises: Array<{
+    exerciseId: string;
+    sets: LoggedSet[];
+  }>;
+};
+
+const SESSION_SELECT =
+  "id, day_key, template_version, started_at, completed_at, status, notes, workout_sets(exercise_id, exercise_name, prescribed_sets, set_number, weight, repetitions, actual_rir, completed)";
+
+export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRecord {
+  const grouped = new Map<string, LoggedExercise>();
+  const sortedSets = [...(row.workout_sets ?? [])].sort((a, b) => a.set_number - b.set_number);
+
+  for (const setRow of sortedSets) {
+    const existing = grouped.get(setRow.exercise_id) ?? {
+      exerciseId: setRow.exercise_id,
+      exerciseName: setRow.exercise_name,
+      prescribedSets: setRow.prescribed_sets,
+      sets: [],
+    };
+    existing.sets.push({
+      setNumber: setRow.set_number,
+      weight: Number(setRow.weight),
+      repetitions: Number(setRow.repetitions),
+      actualRIR: setRow.actual_rir != null ? Number(setRow.actual_rir) : undefined,
+      completed: setRow.completed,
+    });
+    grouped.set(setRow.exercise_id, existing);
+  }
+
+  const templateOrder = (WORKOUT_TEMPLATE[row.day_key]?.exercises ?? []).map((e) => e.id);
+  const exercises = Array.from(grouped.values()).sort((a, b) => {
+    const idxA = templateOrder.indexOf(a.exerciseId);
+    const idxB = templateOrder.indexOf(b.exerciseId);
+    if (idxA === -1 && idxB === -1) return 0;
+    if (idxA === -1) return 1;
+    if (idxB === -1) return -1;
+    return idxA - idxB;
+  });
+
+  return {
+    id: row.id,
+    dayKey: row.day_key,
+    templateVersion: row.template_version,
+    startedAt: row.started_at,
+    completedAt: row.completed_at ?? undefined,
+    status: row.status,
+    notes: row.notes ?? undefined,
+    exercises,
+  };
+}
+
+export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
+  if (!isSupabaseConfigured()) return [];
+  const supabase = getSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from("workout_sessions")
+    .select(SESSION_SELECT)
+    .order("started_at", { ascending: false });
+
+  if (error) throw error;
+  return (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
+}
+
+export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord | null> {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("workout_sessions")
+    .select(SESSION_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? mapSessionRowToRecord(data as WorkoutSessionRow) : null;
+}
+
+export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSessionRecord> {
+  const payload = workoutSessionSchema.parse(input);
+  const user = await requireAuthenticatedUser();
+  const supabase = getSupabaseClient();
+  const day = WORKOUT_TEMPLATE[payload.dayKey];
+
+  const { data: session, error: sessionError } = await supabase
+    .from("workout_sessions")
+    .insert({
+      user_id: user.id,
+      day_key: payload.dayKey,
+      template_version: 1,
+      started_at: payload.startedAt.toISOString(),
+      completed_at: (payload.completedAt ?? new Date()).toISOString(),
+      status: "completed",
+      notes: payload.notes ?? null,
+    })
+    .select("id, day_key, template_version, started_at, completed_at, status, notes")
+    .single();
+
+  if (sessionError || !session) {
+    throw sessionError ?? new Error("Failed to create workout session");
+  }
+
+  const setRows = day.exercises.flatMap((exercise) => {
+    const sets =
+      payload.exercises.find((entry) => entry.exerciseId === exercise.id)?.sets ?? [];
+    return sets.map((set) => ({
+      session_id: session.id,
+      user_id: user.id,
+      exercise_id: exercise.id,
+      exercise_name: exercise.name,
+      prescribed_sets: exercise.sets,
+      set_number: set.setNumber,
+      weight: set.weight,
+      repetitions: set.repetitions,
+      actual_rir: set.actualRIR ?? null,
+      completed: set.completed,
+    }));
+  });
+
+  if (setRows.length > 0) {
+    const { error: setsError } = await supabase.from("workout_sets").insert(setRows);
+    if (setsError) {
+      await supabase.from("workout_sessions").delete().eq("id", session.id);
+      throw setsError;
+    }
+  }
+
+  const created = await getWorkoutById(session.id);
+  if (!created) throw new Error("Workout session created but could not be reloaded");
+  return created;
+}
+
+export async function updateWorkout(
+  id: string,
+  input: SaveWorkoutInput
+): Promise<WorkoutSessionRecord> {
+  const payload = workoutSessionSchema.parse(input);
+  const user = await requireAuthenticatedUser();
+  const supabase = getSupabaseClient();
+
+  const existing = await getWorkoutById(id);
+  if (!existing) throw new Error("Workout not found");
+
+  const { error: sessionError } = await supabase
+    .from("workout_sessions")
+    .update({
+      started_at: payload.startedAt.toISOString(),
+      completed_at: (payload.completedAt ?? new Date()).toISOString(),
+      notes: payload.notes ?? null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  if (sessionError) throw sessionError;
+
+  const existingMeta = new Map(
+    existing.exercises.map((exercise) => [
+      exercise.exerciseId,
+      { name: exercise.exerciseName, prescribedSets: exercise.prescribedSets },
+    ])
+  );
+  const templateMeta = new Map(
+    WORKOUT_TEMPLATE[existing.dayKey].exercises.map((exercise) => [
+      exercise.id,
+      { name: exercise.name, prescribedSets: exercise.sets },
+    ])
+  );
+
+  const setRows = payload.exercises.flatMap((entry) => {
+    const meta = existingMeta.get(entry.exerciseId) ??
+      templateMeta.get(entry.exerciseId) ?? {
+        name: entry.exerciseId,
+        prescribedSets: entry.sets.length || 1,
+      };
+    return entry.sets.map((set) => ({
+      session_id: id,
+      user_id: user.id,
+      exercise_id: entry.exerciseId,
+      exercise_name: meta.name,
+      prescribed_sets: meta.prescribedSets,
+      set_number: set.setNumber,
+      weight: set.weight,
+      repetitions: set.repetitions,
+      actual_rir: set.actualRIR ?? null,
+      completed: set.completed,
+    }));
+  });
+
+  const { error: deleteSetsError } = await supabase
+    .from("workout_sets")
+    .delete()
+    .eq("session_id", id);
+  if (deleteSetsError) throw deleteSetsError;
+
+  if (setRows.length > 0) {
+    const { error: insertSetsError } = await supabase.from("workout_sets").insert(setRows);
+    if (insertSetsError) throw insertSetsError;
+  }
+
+  const updated = await getWorkoutById(id);
+  if (!updated) throw new Error("Workout not found after update");
+  return updated;
+}
+
+export async function deleteWorkout(id: string): Promise<void> {
+  await requireAuthenticatedUser();
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.from("workout_sessions").delete().eq("id", id);
+  if (error) throw error;
+}

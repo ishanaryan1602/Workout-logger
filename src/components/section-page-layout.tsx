@@ -1,13 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { PageHeader, type PageHeaderIcon } from "@/components/ui";
-import { SectionSidebar, type SectionSidebarItem } from "@/components/section-sidebar";
+import { useLayoutEffect, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/ui";
+import {
+  SectionSidebar,
+  SidebarGrid,
+  WORKSPACE_SIDEBAR_WIDTH_CLASS,
+  type SectionSidebarItem,
+} from "@/components/section-sidebar";
 
 export type SectionPageLayoutProps = {
   eyebrow: string;
   title: ReactNode;
-  icon?: PageHeaderIcon;
   description?: string;
   items: readonly SectionSidebarItem[];
   activeId: string;
@@ -27,7 +32,6 @@ export type SectionPageLayoutProps = {
 export function SectionPageLayout({
   eyebrow,
   title,
-  icon,
   description,
   items,
   activeId,
@@ -35,39 +39,46 @@ export function SectionPageLayout({
   sidebarAriaLabel,
   contentAriaLabel,
   fixedViewport = false,
-  sidebarWidthClass = "md:grid-cols-[14rem_minmax(0,1fr)]",
+  sidebarWidthClass = WORKSPACE_SIDEBAR_WIDTH_CLASS,
   contentClassName = "min-h-64",
   children,
 }: SectionPageLayoutProps) {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [activeId]);
+
   const layout = (
     <>
-      <PageHeader eyebrow={eyebrow} title={title} icon={icon} description={description} />
-      <div
-        className={`${fixedViewport ? "training-layout min-h-0 flex-1 " : ""}grid gap-8 ${sidebarWidthClass} md:items-start`}
+      <PageHeader eyebrow={eyebrow} title={title} description={description} />
+      <SidebarGrid
+        className={fixedViewport ? "training-layout min-h-0 flex-1" : undefined}
+        sidebarWidthClass={sidebarWidthClass}
+        sidebar={
+          <SectionSidebar
+            items={items}
+            activeId={activeId}
+            onSelect={onSelect}
+            ariaLabel={sidebarAriaLabel}
+          />
+        }
       >
-        <SectionSidebar
-          items={items}
-          activeId={activeId}
-          onSelect={onSelect}
-          ariaLabel={sidebarAriaLabel}
-        />
         {fixedViewport ? (
           <section aria-label={contentAriaLabel} className="training-content min-w-0">
-            <div key={activeId} className={contentClassName}>
+            <div key={activeId} className={cn(contentClassName, "min-[1281px]:flex min-[1281px]:min-h-0 min-[1281px]:flex-1 min-[1281px]:flex-col min-[1281px]:overflow-y-auto")}>
               {children}
             </div>
           </section>
         ) : (
-          <div key={activeId} className={contentClassName}>
+          <div key={activeId} className={cn(contentClassName, "max-sm:px-[6px]")}>
             {children}
           </div>
         )}
-      </div>
+      </SidebarGrid>
     </>
   );
 
   if (fixedViewport) {
-    return <div className="training-page flex min-h-0 flex-col">{layout}</div>;
+    return <div className="training-page flex min-h-0 flex-col max-sm:px-[6px]">{layout}</div>;
   }
 
   return layout;
