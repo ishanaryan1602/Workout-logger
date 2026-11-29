@@ -38,12 +38,10 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
                 : "text-muted hover:border-purple/40 hover:text-ink")}
             >
               <span>{exercise.name}</span>
-              {isActive && (
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-muted">
-                  <span aria-hidden="true">·</span>
-                  <span>{exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</span>
-                </span>
-              )}
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-muted">
+                <span aria-hidden="true">·</span>
+                <span>{exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</span>
+              </span>
             </button>
           );
         })}
