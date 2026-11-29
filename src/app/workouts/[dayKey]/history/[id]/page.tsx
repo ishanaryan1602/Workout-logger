@@ -353,7 +353,14 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                             {savedSet && <>{savedSet.weight} <span className="text-xs text-muted">kg</span></>}
                           </td>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet && <>{savedSet.repetitions} <span className="text-xs text-muted">reps</span></>}
+                            {savedSet ? (
+                              <>{savedSet.repetitions} <span className="text-xs text-muted">reps</span></>
+                            ) : (
+                              <span className="block text-[11px] leading-4 text-muted">
+                                <span className="block">Set {index + 1}</span>
+                                <span className="block">Not logged</span>
+                              </span>
+                            )}
                           </td>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
                             {savedSet?.actualRIR != null && <>{savedSet.actualRIR} <span className="text-xs text-muted">RIR</span></>}
