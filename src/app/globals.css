@@ -1053,3 +1053,45 @@ html.light .history-mobile-glass {
   .dashboard-page section[aria-label="Training summary metrics"] .frost-card { min-height: 120px; padding: 12px; }
   .dashboard-page section[aria-label="Training summary metrics"] .frost-card p { overflow-wrap: anywhere; }
 }
+
+@media (max-width:1280px){
+.original-dashboard,.site-header .topnav-shell{display:none}
+.redesign-dashboard{display:grid;gap:22px;max-width:1000px;margin:auto;font-size:14px}
+.rd-hero p,.rd-heading p,.rd-action p{color:hsl(var(--muted));margin:4px 0 0;font-size:12px}
+.rd-hero h1{font-size:24px;margin:4px 0;font-weight:600}
+.rd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rd-card{background:hsl(var(--panel));border:1px solid hsl(var(--line));border-radius:12px;padding:14px;min-width:0}
+.rd-stats .rd-card{display:flex;flex-direction:column;gap:5px}
+.rd-stats strong{font-size:24px;font-weight:600;margin-top:4px;line-height:1.2}
+.rd-stats span{font-size:11px;color:hsl(var(--muted))}
+.rd-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.redesign-dashboard h2{font-size:16px;font-weight:600;margin:0 0 8px}
+.rd-heading h2{margin:0}
+.rd-heading>a{font-size:12px;color:hsl(var(--muted))}
+.rd-period{display:flex;background:hsl(var(--line)/.5);border-radius:8px;padding:2px;flex-shrink:0}
+.rd-period button{font-size:11px;padding:6px 9px;border-radius:6px}
+.rd-period button[aria-pressed=true]{background:hsl(var(--ink));color:hsl(var(--paper))}
+.rd-chart{display:flex;gap:8px;margin-top:18px;height:110px}
+.rd-bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px}
+.rd-bar-track{height:100%;width:100%;display:flex;align-items:flex-end;border-bottom:1px solid hsl(var(--line));background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),hsl(var(--line)) 25%)}
+.rd-bar{width:80%;margin-inline:auto;border-radius:5px 5px 0 0;background:linear-gradient(to top,hsl(var(--muted)),hsl(var(--ink)));transition:height 200ms ease}
+.rd-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rd-action{display:flex;align-items:center;gap:9px;font-size:12px;padding:12px;text-decoration:none;color:hsl(var(--ink))}
+.rd-action svg{flex-shrink:0}.rd-action svg:last-child{margin-left:auto;color:hsl(var(--muted))}
+.rd-action h3{font-size:14px;margin:0;font-weight:500}
+.rd-nav{display:block;width:100%;position:relative;pointer-events:auto}
+.rd-nav-bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:hsl(var(--paper));height:64px}
+.rd-nav-bar a{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.rd-logo{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid hsl(var(--ink))}
+.rd-nav-bar button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:hsl(var(--panel));border:1px solid hsl(var(--line))}
+.rd-nav-backdrop{position:fixed;inset:0;background:hsl(var(--paper)/.55);backdrop-filter:blur(7px);z-index:0}
+.rd-mega{position:absolute;z-index:1;top:64px;left:16px;right:16px;max-height:calc(100dvh - 88px);overflow:auto;padding:8px;background:hsl(var(--panel));border:1px solid hsl(var(--line));border-radius:14px;animation:rd-menu-in 200ms ease-out}
+.rd-menu-row{display:flex;align-items:center;gap:14px;padding:12px;width:100%;text-align:left;border-radius:8px;font-size:14px;min-height:44px}
+.rd-menu-row span{flex:1}.rd-menu-row[aria-expanded=true]{background:hsl(var(--line));}.rd-menu-row[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.rd-submenu{display:grid;padding-left:46px;animation:rd-menu-in 180ms ease-out}.rd-submenu a{padding:12px 0;font-size:13px}
+.responsive-bottom-nav{inset:auto 10px max(8px,env(safe-area-inset-bottom));border:1px solid hsl(var(--line));border-radius:20px;padding:8px}
+.page-content{padding-top:84px}
+}
+@keyframes rd-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:380px){.rd-actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rd-mega,.rd-submenu{animation:none}}
