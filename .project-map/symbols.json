@@ -342,6 +342,14 @@
       ]
     },
     {
+      "id": "src.components.sync-status.tsx",
+      "path": "src/components/sync-status.tsx",
+      "type": "Component",
+      "symbols": [
+        "SyncStatus"
+      ]
+    },
+    {
       "id": "src.components.theme-settings.tsx",
       "path": "src/components/theme-settings.tsx",
       "type": "Component",

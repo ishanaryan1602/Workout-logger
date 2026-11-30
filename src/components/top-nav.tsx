@@ -27,6 +27,7 @@ import {
 import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
+import { SyncStatus } from "@/components/sync-status";
 
 type DropdownEntry = {
   label: string;
@@ -610,6 +611,7 @@ export function TopNav() {
           </div>
 
           <div className="topnav-actions">
+            <SyncStatus />
             <Link
               href={nextWorkoutHref as Route}
               onClick={(event) => handleNavClick(event, nextWorkoutHref)}

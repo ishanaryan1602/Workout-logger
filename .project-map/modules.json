@@ -425,6 +425,16 @@
       "feature": "section-sidebar.tsx"
     },
     {
+      "id": "src.components.sync-status.tsx",
+      "path": "src/components/sync-status.tsx",
+      "type": "Component",
+      "symbols": [
+        "SyncStatus"
+      ],
+      "purpose": "Project module",
+      "feature": "sync-status.tsx"
+    },
+    {
       "id": "src.components.theme-settings.tsx",
       "path": "src/components/theme-settings.tsx",
       "type": "Component",
@@ -1417,6 +1427,21 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.sync-status.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.sync-status.tsx",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.sync-status.tsx",
+      "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.toaster.tsx",
       "target": "@/lib/utils",
       "type": "IMPORTS"
@@ -1454,6 +1479,11 @@
     {
       "source": "src.components.top-nav.tsx",
       "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.top-nav.tsx",
+      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
