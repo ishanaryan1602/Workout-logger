@@ -1192,3 +1192,57 @@ html.light .history-mobile-glass {
 .rd-workout-history .history-entry-stagger>div.grid{margin-top:0}
 .rd-workout-history .history-scroll{padding-bottom:24px}
 }
+
+.rd-detail-dialog,.rd-detail-overlay{display:none}
+@media(max-width:1280px){
+.rd-original-workout-detail,.rd-original-log{display:none!important}
+.rd-workout-detail,.rd-log-sheet{display:flex;flex-direction:column;gap:14px;width:100%;max-width:850px;margin:0 auto;padding-bottom:24px;min-width:0}
+.rd-detail-top,.rd-detail-hero{display:flex;align-items:center;gap:12px}
+.rd-detail-top strong,.rd-detail-top h1{flex:1}
+.rd-detail-top button,.rd-detail-top a,.rd-sheet-close{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:hsl(var(--line));flex-shrink:0}
+.rd-detail-hero{padding:12px 0}
+.rd-detail-hero>svg{box-sizing:content-box;padding:12px;border-radius:10px;background:hsl(var(--line))}
+.rd-detail-hero h1{font-size:22px;margin:0}
+.rd-detail-hero p,.rd-detail-stats p,.rd-exercise p,.rd-detail-dialog>p,.rd-log-sheet>p{font-size:12px;color:hsl(var(--muted));margin:4px 0}
+.rd-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rd-detail-stats .rd-card{padding:10px 8px;display:grid;gap:5px}
+.rd-detail-stats strong{font-size:14px;overflow-wrap:anywhere}
+.rd-detail-stats p{font-size:10px}
+.rd-exercise{padding:12px;min-width:0}
+.rd-exercise summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:14px}
+.rd-exercise summary::-webkit-details-marker{display:none}
+.rd-exercise summary>span{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:hsl(var(--line))}
+.rd-exercise summary>div{flex:1}
+.rd-exercise summary>svg{margin-left:auto;transform:rotate(90deg)}
+.rd-exercise[open] summary>svg{transform:rotate(-90deg)}
+.rd-exercise table{width:100%;table-layout:fixed;border-spacing:0 5px;border-collapse:separate;margin-top:10px;font-size:12px;text-align:center}
+.rd-exercise th{font-weight:400;color:hsl(var(--muted));padding:5px}
+.rd-exercise td{padding:7px 3px;background:hsl(var(--line)/.45)}
+.rd-exercise td:first-child{border-radius:6px 0 0 6px}
+.rd-exercise td:last-child{border-radius:0 6px 6px 0}
+.rd-detail-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.rd-detail-actions>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:64px;border:1px solid hsl(var(--line));border-radius:10px;font-size:12px}
+.rd-detail-actions>a{background:hsl(var(--ink));color:hsl(var(--paper))}
+.rd-detail-overlay{display:block;position:fixed;inset:0;z-index:90;background:#0009;backdrop-filter:blur(4px)}
+.rd-detail-dialog{display:flex;flex-direction:column;gap:12px;position:fixed;z-index:91;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,650px);max-height:88dvh;overflow:auto;background:hsl(var(--paper));border:1px solid hsl(var(--line));border-radius:22px 22px 0 0;padding:28px 18px max(24px,env(safe-area-inset-bottom));outline:none}
+.rd-detail-dialog:before{content:"";width:36px;height:4px;border-radius:4px;background:hsl(var(--muted));position:absolute;top:8px;left:calc(50% - 18px)}
+.rd-detail-dialog h2{font-size:18px;font-weight:600;padding-right:40px}
+.rd-sheet-close{position:absolute;right:16px;top:20px}
+.rd-sheet-options{display:grid;gap:8px}
+.rd-sheet-options>*{display:flex;align-items:center;gap:12px;border:1px solid hsl(var(--line));border-radius:10px;padding:14px;text-align:left;font-size:14px}
+.rd-sheet-options>* svg:last-child{margin-left:auto;width:16px}
+.rd-sheet-options>button:last-child{color:hsl(var(--negative))}
+.rd-sheet-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rd-sheet-buttons button{min-height:44px;border:1px solid hsl(var(--line));border-radius:9px;font-size:14px}
+.rd-sheet-buttons button:last-child{background:hsl(var(--ink));color:hsl(var(--paper))}
+.rd-delete-dialog{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 32px),400px);border-radius:16px;text-align:center;padding:28px 18px}
+.rd-delete-dialog:before{display:none}
+.rd-delete-dialog h2{padding:0}
+.rd-delete-dialog .rd-sheet-close{display:none}
+.rd-log-sheet label,.rd-detail-dialog label{display:grid;gap:8px;font-size:13px}
+.rd-log-sheet input,.rd-log-sheet textarea,.rd-detail-dialog input{min-width:0;width:100%;border:1px solid hsl(var(--line));border-radius:7px;background:transparent;padding:8px;color:inherit;font-size:14px}
+.rd-log-sheet textarea{min-height:80px}
+.rd-exercise td input{text-align:center;padding:6px 2px}
+.rd-add-set{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:36px;border:1px solid hsl(var(--line));border-radius:8px;margin-top:8px;font-size:12px}
+.rd-log-submit{min-height:44px;width:100%}
+}
