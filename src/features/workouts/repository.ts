@@ -44,6 +44,8 @@ export type SaveWorkoutInput = {
 
 const SESSION_SELECT =
   "id, day_key, template_version, started_at, completed_at, status, notes, workout_sets(exercise_id, exercise_name, prescribed_sets, set_number, weight, repetitions, actual_rir, completed)";
+const SESSION_META_SELECT = "id, day_key, template_version, started_at, completed_at, status, notes";
+const SET_SELECT = "session_id, exercise_id, exercise_name, prescribed_sets, set_number, weight, repetitions, actual_rir, completed";
 
 export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRecord {
   const grouped = new Map<string, LoggedExercise>();
@@ -118,9 +120,28 @@ async function refreshWorkouts(userId: string): Promise<WorkoutSessionRecord[]> 
   const supabase = getSupabaseClient();
   if (listCache?.userId === userId && listCache.expires > Date.now()) return listCache.promise;
   const promise = (async () => {
-    const { data, error } = await supabase.from("workout_sessions").select(SESSION_SELECT).eq("user_id", userId).order("started_at", { ascending: false });
-    if (error) throw error;
-    const records = (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
+    const nested = await supabase.from("workout_sessions").select(SESSION_SELECT).eq("user_id", userId).order("started_at", { ascending: false });
+    let rows: WorkoutSessionRow[];
+    if (!nested.error) {
+      rows = nested.data as WorkoutSessionRow[];
+    } else {
+      const sessions = await supabase.from("workout_sessions").select(SESSION_META_SELECT).eq("user_id", userId).order("started_at", { ascending: false });
+      if (sessions.error) throw sessions.error;
+      const sessionRows = sessions.data as Omit<WorkoutSessionRow, "workout_sets">[];
+      const ids = sessionRows.map((session) => session.id);
+      const sets = ids.length
+        ? await supabase.from("workout_sets").select(SET_SELECT).eq("user_id", userId).in("session_id", ids)
+        : { data: [], error: null };
+      if (sets.error) throw nested.error;
+      const grouped = new Map<string, WorkoutSetRow[]>();
+      for (const set of (sets.data ?? []) as Array<WorkoutSetRow & { session_id: string }>) {
+        const current = grouped.get(set.session_id) ?? [];
+        current.push(set);
+        grouped.set(set.session_id, current);
+      }
+      rows = sessionRows.map((session) => ({ ...session, workout_sets: grouped.get(session.id) ?? [] }));
+    }
+    const records = rows.map(mapSessionRowToRecord);
     await writeLocalWorkouts(userId, records);
     const current = await readLocalWorkouts(userId);
     queryClient.setQueryData(queryKeys.workouts(userId), current);
