@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { format, parseISO } from "date-fns";
-import { Clipboard, Dumbbell, RulerDimensionLine } from "lucide-react";
+import { Clipboard, Dumbbell, RulerDimensionLine, X } from "lucide-react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
@@ -60,26 +59,12 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const deletedIdRef = useRef<string | null>(null);
   const [menuItem, setMenuItem] = useState<T | null>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  const [menuTop, setMenuTop] = useState(160);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuConfirm, setMenuConfirm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  function closeMenu() {
-    if (deleting) return;
-    setMenuOpen(false);
-  }
-  useEffect(() => {
-    if (!menuItem) return;
-    if (!menuOpen) {
-      const timer = window.setTimeout(() => { setMenuItem(null); setMenuConfirm(false); menuTriggerRef.current?.focus(); }, 260);
-      return () => window.clearTimeout(timer);
-    }
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape" && !deleting) setMenuOpen(false); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [menuItem, menuOpen, deleting]);
+  function closeMenu() { if (!deleting) setMenuOpen(false); }
   const monthNavRef = useRef<HTMLElement>(null);
   const centeredScrollLeft = useRef(0);
   const [monthStripAway, setMonthStripAway] = useState(false);
@@ -367,45 +352,51 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      {menuItem && createPortal(
-        <div className="fixed inset-0 z-[70] sm:hidden" style={{ pointerEvents: menuOpen ? "auto" : "none" }}>
-          <button type="button" aria-label="Close actions" tabIndex={-1} className="absolute inset-0 h-full w-full bg-paper/20 backdrop-blur-[11px] transition-opacity duration-[260ms] motion-reduce:transition-none" style={{ opacity: menuOpen ? 1 : 0 }} onClick={closeMenu} />
-          <div data-date-actions-open={menuOpen} className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center" style={{ top: menuTop }}>
-            <button type="button" aria-label="Close actions" aria-expanded={menuOpen} onClick={closeMenu} className="frost-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition-opacity duration-200" style={{ opacity: menuOpen ? 1 : 0 }}>•••</button>
-            <div aria-hidden={!menuOpen} inert={!menuOpen} className={"glass-date-action-panel absolute left-1/2 top-full mt-2 " + (menuConfirm ? "w-60" : "w-44")}>
-              <div key={menuConfirm ? "confirm" : "actions"} role="group" aria-label={menuConfirm ? deleteConfirmMessage : "History entry actions"} className="frost-card glass-date-actions-return grid gap-2 rounded-2xl p-3 !shadow-none">
-                {(() => {
-                  const action = getAction(menuItem);
-                  const view = getViewHref?.(menuItem) ?? (action.label === "View" ? action.href : undefined);
-                  const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
-                  const buttonClass = "card-btn-secondary flex h-10 w-full items-center justify-center rounded-xl px-3 text-sm font-medium disabled:opacity-60";
-                  return menuConfirm ? <>
-                    <p className="px-1 py-2 text-center text-sm text-ink">{deleteConfirmMessage}</p>
-                    {deleteError && <p role="alert" className="text-center text-xs text-negative">{deleteError}</p>}
-                    <button type="button" disabled={deleting} className={buttonClass + " text-negative"} onClick={async () => {
-                      setDeleting(true);
-                      setDeleteError("");
-                      try {
-                        await deleteItem(menuItem.id);
-                        setItems((current) => current.filter((item) => item.id !== menuItem.id));
-                        setMenuOpen(false);
-                      } catch {
-                        setDeleteError("Could not delete this entry. Please try again.");
-                      } finally { setDeleting(false); }
-                    }}>{deleting ? "Deleting…" : "Confirm delete"}</button>
-                    <button type="button" disabled={deleting} className={buttonClass} onClick={() => { setDeleteError(""); setMenuConfirm(false); }}>Cancel</button>
-                  </> : <>
-                    {view && <Link href={view as Route} className={buttonClass} onClick={closeMenu}>View</Link>}
-                    {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
-                    <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
-                    <button type="button" className={buttonClass} onClick={closeMenu}>Cancel</button>
-                  </>;
-                })()}
-              </div>
-            </div>
-          </div>
-        </div>, document.body
-      )}
+      <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] bg-paper/20 backdrop-blur-[8px] sm:hidden" />
+          <Dialog.Content className="history-mobile-modal frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
+            onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}>
+            <Dialog.Title className="pr-8 text-sm font-medium text-ink">History actions</Dialog.Title>
+            <Dialog.Description className="sr-only">View, edit or delete this entry.</Dialog.Description>
+            <Dialog.Close asChild><button type="button" aria-label="Close" className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-muted"><X className="size-4" /></button></Dialog.Close>
+            {menuItem && (() => {
+              const action = getAction(menuItem);
+              const view = getViewHref?.(menuItem) ?? (action.label === "View" ? action.href : undefined);
+              const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
+              const buttonClass = "card-btn-secondary flex h-11 w-full items-center justify-center rounded-xl px-3 text-sm font-medium";
+              return <div className="mt-4 grid gap-2">
+                {view && <Link href={view as Route} className={buttonClass} onClick={closeMenu}>View</Link>}
+                {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
+                <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
+              </div>;
+            })()}
+            <Dialog.Root open={menuConfirm} onOpenChange={(open) => { if (!deleting) setMenuConfirm(open); }}>
+              <Dialog.Portal>
+                <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[72] bg-black/20 sm:hidden" />
+                <Dialog.Content className="history-mobile-modal frost-card fixed left-1/2 top-1/2 z-[73] w-[calc(100%-4rem)] max-w-[18rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden">
+                  <Dialog.Title className="pr-8 text-sm font-medium text-ink">{deleteConfirmMessage}</Dialog.Title>
+                  <Dialog.Description className="mt-2 text-xs text-muted">This removes the entry from your history.</Dialog.Description>
+                  <Dialog.Close asChild><button type="button" disabled={deleting} aria-label="Close confirmation" className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-muted"><X className="size-4" /></button></Dialog.Close>
+                  {deleteError && <p role="alert" className="mt-3 text-xs text-negative">{deleteError}</p>}
+                  <button type="button" disabled={deleting} className="card-btn-secondary mt-4 flex h-11 w-full items-center justify-center rounded-xl text-sm text-negative disabled:opacity-60" onClick={async () => {
+                    if (!menuItem || deleting) return;
+                    setDeleting(true);
+                    setDeleteError("");
+                    try {
+                      await deleteItem(menuItem.id);
+                      setItems((current) => current.filter((item) => item.id !== menuItem.id));
+                      setMenuConfirm(false);
+                      setMenuOpen(false);
+                    } catch { setDeleteError("Could not delete this entry. Please try again."); }
+                    finally { setDeleting(false); }
+                  }}>{deleting ? "Deleting…" : "Confirm delete"}</button>
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       {header}
       <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
         {monthFilters.map((filter) => {
@@ -461,7 +452,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:text-center sm:contents">
-                        <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple outline-none shadow-none sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuTop(Math.max(100, Math.min(event.currentTarget.getBoundingClientRect().top + 12, window.innerHeight - 300))); setMenuConfirm(false); setDeleteError(""); setMenuItem(item); window.requestAnimationFrame(() => window.requestAnimationFrame(() => setMenuOpen(true))); }} />
+                        <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple outline-none shadow-none sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true); }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
                             {itemIcon === "measurement" ? (
