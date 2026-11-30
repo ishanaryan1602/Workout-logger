@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { addMonths, endOfMonth, format, isAfter, startOfMonth, startOfToday, subMonths } from "date-fns";
 import { Calendar } from "./calendar";
@@ -447,7 +448,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
-            aria-label={pillMode === "actions" ? title : undefined}
+            aria-label={pillMode === "actions" ? "Close actions" : undefined}
             onClick={() => {
               if (!open) {
                 setReturningFromCalendar(false);
@@ -492,11 +493,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
                   pillMode === "actions" ? "relative" : "is-hidden pointer-events-none absolute inset-0 mx-auto"
                 )}
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="6" cy="12" r="1.65" />
-                  <circle cx="12" cy="12" r="1.65" />
-                  <circle cx="18" cy="12" r="1.65" />
-                </svg>
+                <X className="h-4 w-4" aria-hidden="true" />
               </span>
               <span
                 aria-hidden={pillMode !== "month"}
