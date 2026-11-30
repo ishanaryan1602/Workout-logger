@@ -62,12 +62,24 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const [inlineDeleting, setInlineDeleting] = useState(false);
   const [inlineError, setInlineError] = useState("");
   const expandedPanelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!expandedId) return;
-    const timer = window.setTimeout(() => {
-      expandedPanelRef.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    }, 320);
-    return () => window.clearTimeout(timer);
+  useLayoutEffect(() => {
+    const panel = expandedPanelRef.current;
+    if (!expandedId || !panel) return;
+    const scroller = panel.closest<HTMLElement>(".history-scroll");
+    if (!scroller) return;
+    let frame = 0;
+    const follow = () => {
+      const bounds = scroller.getBoundingClientRect();
+      const bottom = Math.min(bounds.bottom, window.visualViewport?.height ?? window.innerHeight);
+      const overflow = panel.getBoundingClientRect().bottom + 16 - bottom;
+      if (overflow > 0) scroller.scrollTop += overflow;
+    };
+    const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(follow); });
+    observer.observe(panel);
+    const wrapper = panel.parentElement;
+    if (wrapper) observer.observe(wrapper);
+    follow();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [expandedId, inlineConfirm]);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -472,7 +484,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           </div>
                         </div>
                         <div className="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden">
-                          <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill inline-flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
+                          <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill history-expand-toggle inline-flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
                             {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-300 ${expandedId === item.id ? "rotate-180" : ""}`} />
                           </button>
                         </div>
@@ -481,8 +493,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                         <div className="min-h-0 overflow-hidden">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
                           <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card rounded-2xl p-4 text-left scroll-mb-4">
-                            {inlineConfirm !== item.id && <><p className="text-sm text-ink">{format(parseISO(getDate(item)), "d MMMM yyyy")}</p>
-                            <p className="mt-2 text-sm text-muted">{getSummary(item)}</p></>}
                             {inlineConfirm === item.id ? <>
                               <p className="text-sm text-ink">{deleteConfirmMessage}</p>
                               <p className="mt-2 text-sm leading-5 text-muted">This will permanently delete this {itemIcon === "measurement" ? "logged measurement" : "logged workout"}. This action cannot be undone.</p>
