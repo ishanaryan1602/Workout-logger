@@ -330,9 +330,17 @@ export function TopNav() {
     };
   }, []);
   useEffect(() => {
-    for (const section of navSections) {
-      if (section.href && !section.href.includes("#")) router.prefetch(section.href as Route);
-    }
+    // Warm common routes after initial rendering, not during the critical load.
+    const routes = ["/", "/training", "/settings"] as Route[];
+    let index = 0;
+    let timer: number;
+    const warm = () => {
+      const route = routes[index++];
+      if (route && route !== window.location.pathname) router.prefetch(route);
+      if (index < routes.length) timer = window.setTimeout(warm, 350);
+    };
+    timer = window.setTimeout(warm, 1000);
+    return () => window.clearTimeout(timer);
   }, [router]);
 
   useEffect(() => {
