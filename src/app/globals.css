@@ -1010,3 +1010,10 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .dashboard-mobile-actions[data-docked="true"]::before { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .dashboard-mobile-actions::before { transition: none; } }
 }
+
+@media (width < 640px) {
+  .topnav-shell { transition: transform 180ms ease; }
+  .topnav-shell.is-scroll-hidden { transform: translateY(-110%); pointer-events: none; }
+  .topnav-shell.is-scroll-hidden:focus-within { transform: translateY(0); pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .topnav-shell { transition: none; } }
+}
