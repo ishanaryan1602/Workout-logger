@@ -71,7 +71,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     const started = performance.now();
     const follow = () => {
       const viewportBottom = (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight);
-      const bottom = Math.min(scroller.getBoundingClientRect().bottom, viewportBottom);
+      const bottom = Math.min(scroller.getBoundingClientRect().bottom, viewportBottom - 96);
       const delta = panel.getBoundingClientRect().bottom + 12 - bottom;
       if (delta > 1) scroller.scrollTop += delta;
       if (performance.now() - started < 500) frame = requestAnimationFrame(follow);
@@ -391,7 +391,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           );
         })}
       </nav>
-      <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
+      <div className="history-scroll max-sm:pb-28 max-sm:scroll-pb-28 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
         <div
           key={displayedMonth ?? "all"}
           className={`history-timeline history-filter-${filterPhase} relative sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
@@ -487,7 +487,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           </button>
                         </div>
                       </div>
-                      <div className={`grid transition-[grid-template-rows,opacity,margin-top] duration-300 ease-in-out motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "mt-4 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
+                      <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
                         <div className="min-h-0 overflow-hidden">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
                           <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card rounded-2xl p-4 text-left scroll-mb-4">
