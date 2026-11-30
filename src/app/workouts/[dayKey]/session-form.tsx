@@ -289,6 +289,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                               name={`${exercise.id}-reps-${index}`}
                               type="number"
                               min="0"
+                              inputMode="decimal"
                               placeholder="reps"
                               value={row.reps}
                               onChange={(event) => updateSet(exercise.id, index, { reps: event.target.value })}
@@ -304,6 +305,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                               type="number"
                               min="0"
                               max="5"
+                              inputMode="decimal"
                               placeholder="RIR"
                               value={row.rir}
                               onChange={(event) => updateSet(exercise.id, index, { rir: event.target.value })}
