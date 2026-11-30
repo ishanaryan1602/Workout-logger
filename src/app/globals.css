@@ -989,3 +989,13 @@ html body .frost-pill.history-expand-toggle {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* Shadow gutters: preserve scroll clipping while leaving room for card elevation. */
+.history-month-nav { padding-block: 8px; margin-block: -8px; }
+.history-scroll { padding-top: 8px; }
+.history-entry-stagger > .grid > .overflow-hidden { padding-inline: 10px; margin-inline: -10px; }
+.history-entry-stagger > .grid:not([inert]) > .overflow-hidden { padding-bottom: 10px; margin-bottom: -10px; }
+.glass-date-calendar-panel { padding: 24px; margin: -24px; }
+@media (width < 640px) {
+  .mobile-calendar-card { overflow: visible; }
+}
