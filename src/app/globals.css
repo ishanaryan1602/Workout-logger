@@ -1112,3 +1112,49 @@ html.light .history-mobile-glass {
   .history-scroll { scroll-padding-bottom: 24px; }
 }
 @media (max-width: 639px) { .history-scroll { padding-bottom: 24px; } }
+
+.rd-training{display:contents}
+@media(max-width:1280px){
+.rd-training{display:block;max-width:1000px;margin:auto}
+.rd-section-title{display:block;margin-bottom:22px}
+.rd-section-title p{font-size:13px;color:hsl(var(--muted));margin:4px 0}
+.rd-section-title h1{margin:4px 0}
+.rd-training .training-page>header,.rd-training .training-calendar-summary,.rd-training .workout-list-stagger{display:none}
+.rd-calendar-summary,.rd-routines,.rd-history-overview{display:grid;gap:14px}
+.rd-calendar-summary{margin-top:20px}
+.rd-calendar-summary h2,.rd-history-overview h2{margin:0;font-size:16px}
+.rd-calendar-summary .rd-card p,.rd-history-stats p{font-size:12px;color:hsl(var(--muted))}
+.rd-filter{display:flex;gap:4px;overflow-x:auto;border:1px solid hsl(var(--line));border-radius:10px;padding:4px;scrollbar-width:none}
+.rd-filter button{flex:1;white-space:nowrap;padding:9px 12px;border-radius:7px;font-size:12px}
+.rd-filter button[aria-pressed=true]{background:hsl(var(--ink));color:hsl(var(--paper))}
+.rd-add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.rd-history-overview{margin-bottom:18px}
+.rd-history-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:10px}
+.rd-history-stats strong{font-size:16px;overflow-wrap:anywhere}
+.rd-history-stats p{margin-top:5px}
+.rd-filtered-out{display:none}
+.rd-training .history-header{display:none}
+.rd-training .history-timeline{padding-left:0}
+.rd-training .history-timeline:before,.rd-training .history-timeline>section:before{display:none}
+.rd-training .history-entry-stagger{margin-top:10px}
+.rd-training .history-entry-stagger>.frost-card{display:block;padding:14px;text-align:left}
+.rd-training .rd-history-row{flex-direction:row;align-items:center}
+.rd-training .rd-history-row>div:nth-child(2){flex:1;width:auto}
+.rd-training .rd-history-chevron{display:block;flex-shrink:0;color:hsl(var(--muted))}
+.rd-training .history-month-heading{justify-content:flex-start;margin-top:16px}
+.rd-training .history-month-heading>span{border:0!important;background:transparent!important;padding:0;font-size:16px}
+.rd-training .history-entry-stagger>div[aria-hidden=true],.rd-training .history-entry-stagger .history-expand-toggle{display:none}
+.rd-training .history-entry-stagger>div.grid{margin-top:0}
+.rd-training .history-entry-stagger>div.grid>div>div[aria-hidden=true]{display:none}
+.rd-training .calendar-grid-cell button{border-radius:8px}
+.rd-training .calendar-grid-cell [aria-label="Workout logged"]{background:hsl(var(--ink))}
+.rd-training .calendar-grid-cell [aria-label="Measurement logged"]{background:hsl(var(--muted))}
+.rd-training .training-content>div{min-width:0}
+}
+@media(max-width:639px){
+.rd-training .mobile-calendar-card{padding:10px;--calendar-row-height:36px}
+.rd-training .mobile-calendar-card [role=grid]{--calendar-row-height:36px;--calendar-header-height:30px}
+.rd-training .history-scroll{margin:0;padding:0 0 24px}
+.rd-training .history-month-nav{margin-bottom:12px}
+.rd-training .history-entry-stagger>.frost-card{padding-bottom:14px}
+}
