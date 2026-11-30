@@ -40,9 +40,7 @@ export function DashboardOverview() {
   useEffect(() => {
     const end = footerEndRef.current;
     if (!end) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setFooterDocked(!entry.isIntersecting);
-    }, { threshold: 1 });
+    const observer = new IntersectionObserver(([entry]) => setFooterDocked(!entry.isIntersecting), { threshold: 1 });
     observer.observe(end);
     return () => observer.disconnect();
   }, []);
@@ -294,7 +292,7 @@ export function DashboardOverview() {
           href={nextWorkoutHref}
           onClick={notifyRouteNavigation}
           className="dashboard-mobile-today block sm:hidden max-sm:order-1"
-
+        >
           <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -315,7 +313,7 @@ export function DashboardOverview() {
         <section
           aria-label="Training summary metrics"
           className="grid gap-4 max-sm:hidden sm:grid-cols-2 min-[1281px]:grid-cols-4"
-
+        >
           <Link href="/training?section=workout-history" onClick={notifyRouteNavigation} className="block">
             <Card className="flex h-full min-h-[11rem] flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-2">
@@ -453,7 +451,7 @@ export function DashboardOverview() {
         <section
           aria-label="Volume progress and next session"
           className="grid gap-4 max-sm:contents min-[1281px]:grid-cols-[1.35fr_.95fr]"
-
+        >
           <Link href="/training?section=workout-history" onClick={notifyRouteNavigation} className="block h-full max-sm:order-3">
             <Card className="flex h-full min-h-[22rem] flex-col justify-between p-5">
               <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center sm:gap-3">
@@ -484,7 +482,7 @@ export function DashboardOverview() {
                     className="h-full w-full overflow-visible"
                     role="img"
                     aria-label="Weekly workouts completed curve"
-
+                  >
                     <defs>
                       <linearGradient
                         id="dashboard-volume-fill"
@@ -493,7 +491,7 @@ export function DashboardOverview() {
                         y1="24"
                         x2="0"
                         y2="196"
-
+                      >
                         <stop offset="0%" stopColor="hsl(var(--purple))" stopOpacity="0.16" />
                         <stop offset="50%" stopColor="hsl(var(--purple))" stopOpacity="0.06" />
                         <stop offset="85%" stopColor="hsl(var(--purple))" stopOpacity="0.015" />
@@ -558,7 +556,7 @@ export function DashboardOverview() {
                         onMouseLeave={() => setActiveChartIndex(null)}
                         className="absolute -translate-x-1/2 -translate-y-1/2 p-1.5"
                         style={{ left: `${leftPercent}%`, top: `${topPercent}%` }}
-
+                      >
                         <span
                           className={`block rounded-full border-2 transition-transform ${
                             point.isFuture
@@ -583,7 +581,7 @@ export function DashboardOverview() {
                             ? "opacity-45"
                             : undefined
                       }
-
+                    >
                       {point.label}
                     </span>
                   ))}
@@ -603,6 +601,8 @@ export function DashboardOverview() {
           </Link>
         </section>
 
+
+
         <section aria-label="Program splits" className="pt-5 max-sm:hidden">
           <h2 className="mb-2.5 text-base font-medium tracking-tight text-ink">Workout splits</h2>
           <div className="grid gap-4 sm:grid-cols-2 min-[1281px]:grid-cols-4">
@@ -619,14 +619,14 @@ export function DashboardOverview() {
                   href={`/workouts/${key}/details` as Route}
                   onClick={notifyRouteNavigation}
                   className="block"
-
+                >
                   <Card
                     className={`flex h-full flex-col justify-between p-4 ${
                       isNext
                         ? "border-purple/50 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]"
                         : ""
                     }`}
-
+                  >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <Badge tone={isNext ? "positive" : "neutral"}>
@@ -714,7 +714,7 @@ export function DashboardOverview() {
             }
           }}
           className="cursor-pointer max-sm:hidden"
-
+        >
           <Card className="p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-base font-medium tracking-tight text-ink">Recent sessions</h2>
@@ -722,7 +722,7 @@ export function DashboardOverview() {
                 href="/training?section=workout-history"
                 onClick={notifyRouteNavigation}
                 className="text-xs font-medium text-muted transition hover:text-ink"
-
+              >
                 View all
               </Link>
             </div>
@@ -740,7 +740,7 @@ export function DashboardOverview() {
                       href={`/workouts/${item.dayKey}/history/${item.id}` as Route}
                       onClick={notifyRouteNavigation}
                       className="group -mx-2 flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition hover:bg-white/[0.04]"
-
+                    >
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple/15 text-purple">
                           <Dumbbell className="h-4 w-4" aria-hidden="true" />
