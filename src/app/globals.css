@@ -1158,3 +1158,5 @@ html.light .history-mobile-glass {
 .rd-training .history-month-nav{margin-bottom:12px}
 .rd-training .history-entry-stagger>.frost-card{padding-bottom:14px}
 }
+
+@media(max-width:1280px){.rd-submenu a{display:flex;align-items:center;gap:12px;min-height:44px}.rd-submenu a svg{flex-shrink:0}.rd-submenu{padding-left:24px}}
