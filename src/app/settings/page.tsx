@@ -92,21 +92,21 @@ export default function Settings() {
           </p>
           <div className="mt-8 grid max-w-xl grid-cols-[repeat(3,auto)] justify-start gap-x-4 sm:grid-cols-3 sm:justify-normal sm:gap-6 sm:py-6">
             <div>
-              <p className="text-xs uppercase tracking-[.16em] text-muted">Program</p>
-              <p className="mt-2 font-medium max-sm:text-sm">PPL Hypertrophy</p>
+              <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Program</p>
+              <p className="mt-0 font-medium max-sm:text-sm sm:mt-2">PPL Hypertrophy</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[.16em] text-muted">Version</p>
-              <p className="mt-2 font-medium">Version 1</p>
+              <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Version</p>
+              <p className="mt-0 font-medium sm:mt-2">Version 1</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[.16em] text-muted">Duration</p>
-              <p className="mt-2 font-medium">16 weeks</p>
+              <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Duration</p>
+              <p className="mt-0 font-medium sm:mt-2">16 weeks</p>
             </div>
           </div>
           <div className="mt-8 sm:mt-7">
-            <p className="text-xs uppercase tracking-[.16em] text-muted">Active block</p>
-            <p className="mt-2 text-2xl font-medium">
+            <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Active block</p>
+            <p className="mt-0 text-2xl font-medium sm:mt-2">
               Week 01 <span className="text-sm font-normal text-muted">of 16</span>
             </p>
           </div>
