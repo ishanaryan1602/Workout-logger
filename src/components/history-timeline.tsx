@@ -138,7 +138,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
 
   const groups = useMemo(() => {
     const sorted = [...items].sort(
-      (a, b) => new Date(getDate(a)).getTime() - new Date(getDate(b)).getTime()
+      (a, b) => new Date(getDate(b)).getTime() - new Date(getDate(a)).getTime()
     );
     return Array.from(
       sorted
