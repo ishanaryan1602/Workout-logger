@@ -1,7 +1,7 @@
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import { workoutSessionSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
-import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
+import { AuthenticationRequiredError, getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalWorkout, readLocalWorkouts, writeLocalWorkouts } from "@/lib/local-cache";
 import { deleteLocalWorkout, saveLocalWorkout } from "@/lib/local-mutations";
 import { isLocalStorageAvailable, newMutationId } from "@/lib/local-db";
@@ -97,8 +97,12 @@ function invalidateList() { listCache = undefined; }
 export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
   if (!isSupabaseConfigured()) return [];
   const supabase = getSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) { invalidateList(); return []; }
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session) {
+    invalidateList();
+    throw new AuthenticationRequiredError();
+  }
   const userId = session.user.id;
   const cached = queryClient.getQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(userId));
   const cacheAge = queryClient.getQueryState(queryKeys.workouts(userId))?.dataUpdatedAt ?? 0;
@@ -154,8 +158,9 @@ async function refreshWorkouts(userId: string): Promise<WorkoutSessionRecord[]> 
 export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = getSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return null;
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session) throw new AuthenticationRequiredError();
   const local = await readLocalWorkout(session.user.id, id);
   if (local) {
     queryClient.setQueryData(queryKeys.workout(session.user.id, id), local);

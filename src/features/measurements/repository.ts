@@ -1,6 +1,6 @@
 import { measurementSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
-import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
+import { AuthenticationRequiredError, getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalMeasurements, writeLocalMeasurements } from "@/lib/local-cache";
 import { deleteLocalMeasurement, saveLocalMeasurement } from "@/lib/local-mutations";
 import { isLocalStorageAvailable, newMutationId } from "@/lib/local-db";
@@ -79,8 +79,12 @@ function invalidateList() { listCache = undefined; }
 export async function listMeasurements(): Promise<MeasurementRecord[]> {
   if (!isSupabaseConfigured()) return [];
   const supabase = getSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) { invalidateList(); return []; }
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session) {
+    invalidateList();
+    throw new AuthenticationRequiredError();
+  }
   const userId = session.user.id;
   const cached = queryClient.getQueryData<MeasurementRecord[]>(queryKeys.measurements(userId));
   const cacheAge = queryClient.getQueryState(queryKeys.measurements(userId))?.dataUpdatedAt ?? 0;
