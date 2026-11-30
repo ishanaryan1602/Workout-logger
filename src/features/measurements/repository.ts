@@ -3,7 +3,7 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalMeasurements, writeLocalMeasurements } from "@/lib/local-cache";
 import { deleteLocalMeasurement, saveLocalMeasurement } from "@/lib/local-mutations";
-import { newMutationId } from "@/lib/local-db";
+import { isLocalStorageAvailable, newMutationId } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
 import { queryClient, queryKeys } from "@/lib/query-client";
 import type { MeasurementRecord } from "@/types";
@@ -84,9 +84,11 @@ export async function listMeasurements(): Promise<MeasurementRecord[]> {
   const userId = session.user.id;
   const cached = queryClient.getQueryData<MeasurementRecord[]>(queryKeys.measurements(userId));
   const cacheAge = queryClient.getQueryState(queryKeys.measurements(userId))?.dataUpdatedAt ?? 0;
-  if (cached && Date.now() - cacheAge < 30_000) return cached;
-  if (cached) void refreshMeasurements(userId);
-  if (cached) return cached;
+  if (!isLocalStorageAvailable() && cached && Date.now() - cacheAge < 30_000) return cached;
+  if (!isLocalStorageAvailable() && cached) {
+    void refreshMeasurements(userId);
+    return cached;
+  }
   const local = await readLocalMeasurements(userId);
   if (local.length > 0) {
     queryClient.setQueryData(queryKeys.measurements(userId), local);

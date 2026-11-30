@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalWorkout, readLocalWorkouts, writeLocalWorkouts } from "@/lib/local-cache";
 import { deleteLocalWorkout, saveLocalWorkout } from "@/lib/local-mutations";
-import { newMutationId } from "@/lib/local-db";
+import { isLocalStorageAvailable, newMutationId } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
 import { queryClient, queryKeys } from "@/lib/query-client";
 import type { DayKey, LoggedExercise, LoggedSet, WorkoutSessionRecord } from "@/types";
@@ -100,9 +100,11 @@ export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
   const userId = session.user.id;
   const cached = queryClient.getQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(userId));
   const cacheAge = queryClient.getQueryState(queryKeys.workouts(userId))?.dataUpdatedAt ?? 0;
-  if (cached && Date.now() - cacheAge < 30_000) return cached;
-  if (cached) void refreshWorkouts(userId);
-  if (cached) return cached;
+  if (!isLocalStorageAvailable() && cached && Date.now() - cacheAge < 30_000) return cached;
+  if (!isLocalStorageAvailable() && cached) {
+    void refreshWorkouts(userId);
+    return cached;
+  }
   const local = await readLocalWorkouts(userId);
   if (local.length > 0) {
     queryClient.setQueryData(queryKeys.workouts(userId), local);
