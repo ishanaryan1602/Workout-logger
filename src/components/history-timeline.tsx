@@ -405,7 +405,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       className="history-entry-stagger relative"
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
-                      <div className="frost-card relative rounded-2xl p-4 max-sm:text-center sm:contents">
+                      <div className="frost-card relative rounded-2xl p-4 max-sm:pb-7 max-sm:text-center sm:contents">
                         <Link href={(viewHref ?? action.href) as Route} aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy")} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
@@ -463,17 +463,16 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                             </div>
                           </div>
                         </div>
-                        <div className="relative z-20 mt-4 flex items-center gap-0 sm:hidden">
-                          <span className="h-px flex-1 bg-line" />
-                          <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
+                        <div className="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden">
+                          <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill inline-flex items-center gap-1 whitespace-nowrap rounded-full !bg-paper px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
                             {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-300 ${expandedId === item.id ? "rotate-180" : ""}`} />
                           </button>
-                          <span className="h-px flex-1 bg-line" />
                         </div>
                       </div>
-                      <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
+                      <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
                         <div className="min-h-0 overflow-hidden">
-                          <div className="frost-card mt-2 rounded-2xl p-4 text-left">
+                          <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
+                          <div className="frost-card rounded-2xl p-4 text-left">
                             <p className="text-sm text-ink">{format(parseISO(getDate(item)), "d MMMM yyyy")}</p>
                             <p className="mt-2 text-sm text-muted">{getSummary(item)}</p>
                             {inlineConfirm === item.id ? <>
