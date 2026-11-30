@@ -880,3 +880,23 @@ html.light .glass-toast-error {
     backdrop-filter: none;
   }
 }
+
+
+/* Mobile history dialog stack */
+.history-mobile-modal { transform: translate(-50%, -50%); }
+@media (prefers-reduced-motion: no-preference) {
+  .history-mobile-overlay[data-state="open"] { animation: history-overlay-in 220ms ease-out both; }
+  .history-mobile-overlay[data-state="closed"] { animation: history-overlay-out 180ms ease-in both; }
+  .history-mobile-modal[data-state="open"] { animation: history-modal-in 260ms cubic-bezier(.22,1,.36,1) both; }
+  .history-mobile-modal[data-state="closed"] { animation: history-modal-out 190ms cubic-bezier(.4,0,.7,.2) both; }
+}
+@keyframes history-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes history-overlay-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes history-modal-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)) scale(.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes history-modal-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.96); }
+}
