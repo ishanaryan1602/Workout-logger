@@ -1,4 +1,5 @@
 import { measurementSchema, workoutSessionSchema } from "@/features/workouts/schemas";
+import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { getLocalDatabase, type PendingMutation } from "@/lib/local-db";
 
@@ -9,19 +10,22 @@ function retryDelay(attempts: number): number {
 }
 
 function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof workoutSessionSchema.parse>) {
-  const template = input.exercises;
-  return template.flatMap((exercise) => exercise.sets.map((set) => ({
+  const template = WORKOUT_TEMPLATE[input.dayKey];
+  return input.exercises.flatMap((exercise) => exercise.sets.map((set) => {
+    const metadata = template.exercises.find((item) => item.id === exercise.exerciseId);
+    return {
     session_id: id,
     user_id: userId,
     exercise_id: exercise.exerciseId,
-    exercise_name: exercise.exerciseId,
-    prescribed_sets: set.setNumber,
+    exercise_name: metadata?.name ?? exercise.exerciseId,
+    prescribed_sets: metadata?.sets ?? exercise.sets.length,
     set_number: set.setNumber,
     weight: set.weight,
     repetitions: set.repetitions,
     actual_rir: set.actualRIR ?? null,
     completed: set.completed,
-  })));
+    };
+  }));
 }
 
 async function processMutation(mutation: PendingMutation): Promise<void> {

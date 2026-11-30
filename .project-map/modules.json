@@ -1708,6 +1708,11 @@
     },
     {
       "source": "src.lib.sync-engine.ts",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.ts",
       "target": "@/lib/supabase/client",
       "type": "IMPORTS"
     },
