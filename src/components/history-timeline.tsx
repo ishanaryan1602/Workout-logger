@@ -354,7 +354,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       </Dialog.Root>
       <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
         <Dialog.Portal>
-          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] backdrop-blur-[5px] sm:hidden" />
+          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] backdrop-blur-[3px] sm:hidden" />
           <Dialog.Content className="history-mobile-modal history-mobile-transform history-mobile-glass fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
             onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}
             onEscapeKeyDown={(event) => { if (menuConfirm) { event.preventDefault(); if (!deleting) setMenuConfirm(false); } }}>
