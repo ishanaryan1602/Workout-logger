@@ -355,7 +355,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] backdrop-blur-[5px] sm:hidden" />
-          <Dialog.Content className="history-mobile-modal history-mobile-transform frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
+          <Dialog.Content className="history-mobile-modal history-mobile-transform history-mobile-glass fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
             onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}
             onEscapeKeyDown={(event) => { if (menuConfirm) { event.preventDefault(); if (!deleting) setMenuConfirm(false); } }}>
             <span className="frost-pill mx-auto mb-3 flex size-12 items-center justify-center rounded-full text-ink" aria-hidden="true">
@@ -363,7 +363,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
             </span>
             {menuItem && (() => {
               const action = getAction(menuItem);
-              const view = getViewHref?.(menuItem) ?? (action.label === "View" ? action.href : undefined);
               const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
               const buttonClass = "card-btn-secondary flex h-11 w-full items-center justify-center rounded-xl px-3 text-sm font-medium disabled:opacity-60";
               return <div key={menuConfirm ? "delete" : "actions"} className="history-mobile-panel grid gap-2 text-center">
@@ -383,8 +382,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     finally { setDeleting(false); }
                   }}>{deleting ? "Deleting…" : "Confirm delete"}</button>
                   <button type="button" disabled={deleting} className={buttonClass} onClick={() => { setDeleteError(""); setMenuConfirm(false); }}>Cancel</button>
-                </> : <div className="grid grid-cols-3 gap-2">
-                  {view && <Link href={view as Route} className="card-btn flex h-11 w-full items-center justify-center rounded-xl text-sm font-medium" onClick={closeMenu}>View</Link>}
+                </> : <div className="grid gap-2">
                   {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
                   <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
                 </div>}
@@ -448,8 +446,10 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:text-center sm:contents">
-                        <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple outline-none shadow-none sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true); }} />
+                        <Link href={(viewHref ?? action.href) as Route} aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy")} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
+                          <div className="relative shrink-0">
+                            <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-haspopup="dialog" aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute -inset-2 z-20 rounded-full sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true); }} />
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
                             {itemIcon === "measurement" ? (
                               <RulerDimensionLine
@@ -465,6 +465,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                               />
                             )}
                           </span>
+                          </div>
                           <div className="min-w-0 max-sm:w-full">
                             <p className="text-sm font-medium text-ink">
                               {format(parseISO(getDate(item)), "d MMMM yyyy")}
