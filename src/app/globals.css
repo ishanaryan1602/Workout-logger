@@ -982,3 +982,10 @@ html.light :is(.card-btn, .card-btn-secondary, .topnav-action-primary):is(:hover
 .topnav-surface:is(.is-scrolled, .is-mega-open) { background-color: hsl(var(--paper) / .98) !important; }
 .calendar-popover, .glass-toast { background-color: hsl(var(--paper) / .98); }
 .ll-modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Keep the floating history toggle fully opaque in both themes. */
+html body .frost-pill.history-expand-toggle {
+  background: hsl(var(--paper)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
