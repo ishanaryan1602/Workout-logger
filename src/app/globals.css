@@ -931,3 +931,7 @@ html.light .history-mobile-glass {
   -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
   backdrop-filter: blur(36px) saturate(180%) !important;
 }
+
+@media (max-width: 1280px) {
+  .topnav-dropdown-points { display: none; }
+}
