@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
 import type { WorkoutSessionRecord, MeasurementRecord } from "@/types";
-import { ChevronRight, Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
+import { Clock, Layers, TrendingUp, CheckCircle2, ChevronRight, Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
@@ -266,7 +266,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
 
   const workoutRows = itemIcon === "workout" ? items as unknown as WorkoutSessionRecord[] : [];
   const volume = (w: WorkoutSessionRecord) => w.exercises.reduce((n,e)=>n+e.sets.reduce((s,x)=>s+(x.completed?x.weight*x.repetitions:0),0),0);
-  const duration = (w: WorkoutSessionRecord) => w.completedAt ? Math.max(0,Math.round((Date.parse(w.completedAt)-Date.parse(w.startedAt))/60000)) : 0;
+  const duration = (w: WorkoutSessionRecord) => { const m = Math.round((Date.parse(w.completedAt ?? "")-Date.parse(w.startedAt))/60000); return Number.isFinite(m)&&m>0&&m<=360?m:0; };
   const selectedRows = workoutRows.filter(w=>split==="All"||w.dayKey.startsWith(split));
   const minutes = selectedRows.reduce((n,w)=>n+duration(w),0);
   const points = (itemIcon==="measurement" ? items as unknown as MeasurementRecord[] : []).filter(m=>m[metric]!=null&&Date.parse(m.measuredAt)>=Date.now()-range*86400000).sort((a,b)=>Date.parse(a.measuredAt)-Date.parse(b.measuredAt));
@@ -340,7 +340,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   }
 
   return (
-    <div className="history-view pt-2 text-left">
+    <div className={"history-view pt-2 text-left "+(itemIcon==="workout"?"rd-workout-history":"")}>
       <Dialog.Root open={pendingDelete !== null} onOpenChange={(open) => {
         if (!open && !deleting) setPendingDelete(null);
       }}>
@@ -385,7 +385,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       </Dialog.Root>
       {header}
       <div className="rd-history-overview hidden">
-      {itemIcon==="workout"?<><div className="rd-filter">{["All","push","pull","legs-a","legs-b"].map(s=><button key={s} aria-pressed={split===s} onClick={()=>setSplit(s)}>{s==="All"?s:s.replace("-"," ").replace(/\\b\\w/g,x=>x.toUpperCase())}</button>)}</div><div className="rd-card rd-history-stats">{[[selectedRows.length,"Total Workouts"],[Math.floor(minutes/60)+"h "+minutes%60+"m","Total Duration"],[selectedRows.reduce((n,w)=>n+volume(w),0).toLocaleString()+" kg","Total Volume"]].map(([v,l])=><div key={l}><strong>{v}</strong><p>{l}</p></div>)}</div></>:<><div className="rd-filter">{([["bodyWeightKg","Weight"],["chestCm","Chest"],["waistCm","Waist"],["leftArmCm","L Arm"],["rightArmCm","R Arm"],["shouldersCm","Shoulders"]] as const).map(([k,l])=><button key={k} aria-pressed={metric===k} onClick={()=>setMetric(k)}>{l}</button>)}</div><div className="rd-card"><div className="rd-heading"><h2>Trend over time</h2><select value={range} onChange={e=>setRange(Number(e.target.value))}><option value={30}>1M</option><option value={90}>3M</option><option value={365}>1Y</option></select></div>{values.length?<><svg viewBox="0 0 320 130" width="100%" role="img" aria-label="Measurement trend">{[12,37,62,87,112].map(y=><line key={y} x1="12" x2="308" y1={y} y2={y} stroke="currentColor" opacity=".15" strokeDasharray="3 3"/>)}<polyline points={coords.map(p=>p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="2"/>{coords.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="3" fill="currentColor"/>)}</svg><div className="rd-history-stats"><div><strong>{values[values.length-1]} {metric==="bodyWeightKg"?"kg":"cm"}</strong><p>Latest</p></div><div><strong>{delta===null?"—":delta.toFixed(1)}</strong><p>Change</p></div></div></>:<p>No measurements in this period.</p>}</div><h2>Entries</h2></>}
+      {itemIcon==="workout"?<><div className="rd-filter">{["All","push","pull","legs-a","legs-b"].map(s=><button key={s} aria-pressed={split===s} onClick={()=>setSplit(s)}>{s==="All"?s:({"push":"Push","pull":"Pull","legs-a":"Legs A","legs-b":"Legs B"} as Record<string,string>)[s]}</button>)}</div><div className="rd-card rd-history-stats">{[{Icon:Dumbbell,v:selectedRows.length,l:"Total Workouts"},{Icon:Clock,v:minutes?Math.floor(minutes/60)+"h "+minutes%60+"m":"—",l:"Total Duration"},{Icon:Layers,v:selectedRows.reduce((n,w)=>n+volume(w),0).toLocaleString()+" kg",l:"Total Volume"}].map(({Icon,v,l})=><div key={l}><Icon size={18}/><strong>{v}</strong><p>{l}</p></div>)}</div></>:<><div className="rd-filter">{([["bodyWeightKg","Weight"],["chestCm","Chest"],["waistCm","Waist"],["leftArmCm","L Arm"],["rightArmCm","R Arm"],["shouldersCm","Shoulders"]] as const).map(([k,l])=><button key={k} aria-pressed={metric===k} onClick={()=>setMetric(k)}>{l}</button>)}</div><div className="rd-card"><div className="rd-heading"><h2>Trend over time</h2><select value={range} onChange={e=>setRange(Number(e.target.value))}><option value={30}>1M</option><option value={90}>3M</option><option value={365}>1Y</option></select></div>{values.length?<><svg viewBox="0 0 320 130" width="100%" role="img" aria-label="Measurement trend">{[12,37,62,87,112].map(y=><line key={y} x1="12" x2="308" y1={y} y2={y} stroke="currentColor" opacity=".15" strokeDasharray="3 3"/>)}<polyline points={coords.map(p=>p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="2"/>{coords.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="3" fill="currentColor"/>)}</svg><div className="rd-history-stats"><div><strong>{values[values.length-1]} {metric==="bodyWeightKg"?"kg":"cm"}</strong><p>Latest</p></div><div><strong>{delta===null?"—":delta.toFixed(1)}</strong><p>Change</p></div></div></>:<p>No measurements in this period.</p>}</div><h2>Entries</h2></>}
       </div>
       <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
         {monthFilters.map((filter) => {
@@ -424,10 +424,13 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
               <h3 className={`history-month-heading text-2xl font-medium tracking-tight ${displayedMonth === null ? "max-sm:flex max-sm:justify-center" : "max-sm:sr-only"}`}>
                 <span className="frost-pill rounded-full max-sm:px-3.5 max-sm:py-1.5 max-sm:text-xs max-sm:tracking-normal sm:contents">
                   {group.label}
-                </span>
+                </span>{itemIcon==="workout"&&<span className="rd-month-count hidden">{group.items.filter(x=>split==="All"||(x as unknown as WorkoutSessionRecord).dayKey.startsWith(split)).length} Workouts</span>}
               </h3>
               <div className="sm:mt-6 sm:space-y-6">
                 {group.items.map((item, index) => {
+                  const w = itemIcon==="workout" ? item as unknown as WorkoutSessionRecord : null;
+                  const previous = w ? workoutRows.filter(x=>x.dayKey===w.dayKey&&Date.parse(x.startedAt)<Date.parse(w.startedAt)).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0] : undefined;
+                  const change = w&&previous&&volume(previous)>0 ? (volume(w)/volume(previous)-1)*100 : null;
                   const action = getAction(item);
                   const viewHref = getViewHref?.(item);
                   const mobileEditHref = getMobileEditHref?.(item);
@@ -461,10 +464,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           </span>
                           </div>
                           <div className="min-w-0 max-sm:w-full">
-                            <p className="text-sm font-medium text-ink">
+                            {w&&<div className="rd-workout-name hidden"><strong>{w.dayKey.startsWith("push")?"Push Day":w.dayKey.startsWith("pull")?"Pull Day":w.dayKey==="legs-a"?"Legs A":"Legs B"}</strong><p>{format(parseISO(getDate(item)), "EEE, MMM d, yyyy")}{duration(w)>0?` · ${duration(w)} min`:""}</p></div>}
+                            <p className="rd-original-date text-sm font-medium text-ink">
                               {format(parseISO(getDate(item)), "d MMMM yyyy")}
                             </p>
-                            <p className="mt-2 text-sm leading-6 text-muted">
+                            <p className="rd-original-summary mt-2 text-sm leading-6 text-muted">
                               {getSummary(item)}
                             </p>
                             <div className="mt-3 hidden items-center gap-4 sm:flex">
@@ -499,6 +503,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           </div>
                           <ChevronRight className="rd-history-chevron hidden" size={18}/>
                         </div>
+                        {w&&<div className="rd-workout-metrics hidden"><div><CheckCircle2 size={15}/>{w.exercises.length} Exercises</div><div><Layers size={15}/>{volume(w).toLocaleString()} kg</div><div><TrendingUp size={15}/>{change===null?"—":`${change>=0?"+":""}${change.toFixed(1)}%`}</div><div className="rd-completion">{w.exercises.flatMap(e=>e.sets).map((s,i)=><span key={i} data-done={s.completed}/>)}</div></div>}
                         <div className="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden">
                           <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill history-expand-toggle inline-flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
                             {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-300 ${expandedId === item.id ? "rotate-180" : ""}`} />
