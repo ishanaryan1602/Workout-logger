@@ -68,24 +68,27 @@ function toDbColumns(payload: ReturnType<typeof measurementSchema.parse>) {
   };
 }
 
+let listCache: { userId: string; expires: number; promise: Promise<MeasurementRecord[]> } | undefined;
+function invalidateList() { listCache = undefined; }
+
 export async function listMeasurements(): Promise<MeasurementRecord[]> {
   if (!isSupabaseConfigured()) return [];
   const supabase = getSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return [];
-
-  const { data, error } = await supabase
-    .from("measurements")
-    .select("*")
-    .order("measured_at", { ascending: false });
-
-  if (error) throw error;
-  return (data as MeasurementRow[]).map(mapMeasurementRowToRecord);
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { invalidateList(); return []; }
+  const userId = session.user.id;
+  if (listCache?.userId === userId && listCache.expires > Date.now()) return listCache.promise;
+  const promise = (async () => {
+    const { data, error } = await supabase.from("measurements").select("*").eq("user_id", userId).order("measured_at", { ascending: false });
+    if (error) throw error;
+    return (data as MeasurementRow[]).map(mapMeasurementRowToRecord);
+  })();
+  listCache = { userId, expires: Date.now() + 30000, promise };
+  try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
 }
 
 export async function upsertMeasurement(input: SaveMeasurementInput): Promise<MeasurementRecord> {
+  invalidateList();
   const payload = measurementSchema.parse(input);
   const user = await requireAuthenticatedUser();
   const supabase = getSupabaseClient();
@@ -103,6 +106,7 @@ export async function upsertMeasurement(input: SaveMeasurementInput): Promise<Me
     .single();
 
   if (error || !data) throw error ?? new Error("Failed to save measurement");
+  invalidateList();
   return mapMeasurementRowToRecord(data as MeasurementRow);
 }
 
@@ -110,6 +114,7 @@ export async function updateMeasurement(
   id: string,
   input: SaveMeasurementInput
 ): Promise<MeasurementRecord> {
+  invalidateList();
   const payload = measurementSchema.parse(input);
   await requireAuthenticatedUser();
   const supabase = getSupabaseClient();
@@ -122,12 +127,15 @@ export async function updateMeasurement(
     .single();
 
   if (error || !data) throw error ?? new Error("Measurement not found");
+  invalidateList();
   return mapMeasurementRowToRecord(data as MeasurementRow);
 }
 
 export async function deleteMeasurement(id: string): Promise<void> {
+  invalidateList();
   await requireAuthenticatedUser();
   const supabase = getSupabaseClient();
   const { error } = await supabase.from("measurements").delete().eq("id", id);
   if (error) throw error;
+  invalidateList();
 }
