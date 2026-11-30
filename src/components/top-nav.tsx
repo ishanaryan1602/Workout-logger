@@ -663,7 +663,7 @@ export function TopNav() {
                   })}
                   {section.key === "workouts" &&
                     [
-                      { label: "Log workout", href: nextWorkoutHref, Icon: ClipboardPlus },
+                      { label: "Log workout", href: "/training?section=workouts&mode=log", Icon: ClipboardPlus },
                       { label: "Log measurement", href: "/measurements", Icon: Ruler },
                     ].map(({ label, href, Icon }) => (
                       <Link
