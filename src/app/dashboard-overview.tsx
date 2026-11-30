@@ -8,7 +8,6 @@ import { addDays, endOfDay, format, isAfter, isSameDay, parseISO, startOfDay, st
 import {
   Activity,
   ArrowUpRight,
-  ChevronRight,
   CalendarCheck,
   Dumbbell,
   Flame,
@@ -270,30 +269,7 @@ export function DashboardOverview() {
   const highlightedPoint =
     activeChartIndex !== null ? svgSeries.coords[activeChartIndex] : todaySummaryPoint;
 
-  const [period, setPeriod] = useState<"7D" | "4W" | "3M">("7D");
-  const monthCount = workouts.filter(w => format(parseISO(w.startedAt), "yyyy-MM") === format(today, "yyyy-MM")).length;
-  const loggedDays = new Set(workouts.map(w => format(parseISO(w.startedAt), "yyyy-MM-dd")));
-  let streak = 0;
-  let cursor = loggedDays.has(todayLogDate) ? today : addDays(today, -1);
-  while (loggedDays.has(format(cursor, "yyyy-MM-dd"))) { streak++; cursor = addDays(cursor, -1); }
-  const bars = Array.from({length: period === "7D" ? 7 : period === "4W" ? 4 : 3}, (_, i) => {
-    const size = period === "7D" ? 1 : period === "4W" ? 7 : 30;
-    const count = period === "7D" ? 7 : period === "4W" ? 4 : 3;
-    const end = endOfDay(addDays(today, -(count - 1 - i) * size));
-    const start = startOfDay(addDays(end, 1-size));
-    return { label: period === "7D" ? format(end,"EEE") : format(start,"d MMM"), value: workouts.filter(w => {const d = parseISO(w.startedAt); return d >= start && d <= end;}).length };
-  });
-  const barMax = Math.max(4, ...bars.map(b => b.value));
   return (
-    <>
-    <div className="redesign-dashboard hidden">
-      <div className="rd-hero"><p>Dashboard</p><h1>Your Training Overview</h1><p>Track your workouts, progress and consistency.</p></div>
-      <div className="rd-stats">{[{Icon:Dumbbell,value:workouts.length,label:"Total Workouts"},{Icon:CalendarCheck,value:monthCount,label:"This Month"},{Icon:Flame,value:streak,label:"Day Streak"}].map(({Icon,value,label})=><div className="rd-card" key={label}><Icon size={20}/><strong>{dataReady ? value : "—"}</strong><span>{label}</span></div>)}</div>
-      <section className="rd-card rd-activity"><div className="rd-heading"><div><h2>Workout Activity</h2><p>Workouts completed over time</p></div><div className="rd-period">{(["7D","4W","3M"] as const).map(p=><button key={p} aria-pressed={period===p} onClick={()=>setPeriod(p)}>{p}</button>)}</div></div><div className="rd-chart">{bars.map(b=><div key={b.label} className="rd-bar-col"><div className="rd-bar-track"><div title={String(b.value)} style={{height: (b.value/barMax*100)+"%"}} className="rd-bar"/></div><span>{b.label}</span></div>)}</div></section>
-      <section><h2>Quick Actions</h2><div className="rd-actions">{[{href:nextWorkoutHref,label:"Log Workout",Icon:Dumbbell},{href:"/measurements",label:"Log Measurement",Icon:Scale},{href:"/training?section=calendar",label:"Training Calendar",Icon:CalendarCheck},{href:"/training?section=measurement-history",label:"View Progress",Icon:Activity}].map(({href,label,Icon})=><Link key={label} href={href as Route} className="rd-card rd-action"><Icon size={19}/><span>{label}</span><ChevronRight size={15}/></Link>)}</div></section>
-      <section><div className="rd-heading"><h2>Recent Workouts</h2><Link href="/training?section=workout-history">View All →</Link></div>{sortedWorkouts.slice(0,1).map(w=><Link key={w.id} href={("/workouts/"+w.dayKey+"/history/"+w.id) as Route} className="rd-card rd-action"><Dumbbell size={22}/><div><h3>{WORKOUT_TEMPLATE[w.dayKey]?.label ?? w.dayKey}</h3><p>{format(parseISO(w.startedAt),"EEE, MMM d, yyyy")}</p></div><ChevronRight size={16}/></Link>)}{dataReady&&!sortedWorkouts.length&&<p>No workouts logged yet.</p>}</section>
-    </div>
-    <div className="original-dashboard">
     <div className={dataReady ? "dashboard-page max-sm:px-[6px]" : "dashboard-page max-sm:invisible max-sm:px-[6px]"}>
       {!dataReady && <span data-mobile-route-loading="true" hidden />}
       <PageHeader
@@ -789,7 +765,5 @@ export function DashboardOverview() {
       </aside>
       </div>
     </div>
-    </div>
-    </>
   );
 }

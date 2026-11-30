@@ -4,10 +4,9 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import * as Dialog from "@radix-ui/react-dialog";
-import { CalendarDays, Ruler, Scale, BicepsFlexed, ChevronLeft, Trash2, Pencil, MoreHorizontal } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { CancelButton } from "@/components/ui";
-import { deleteMeasurement, updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
+import { updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
 import { scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -53,7 +52,6 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
   useLayoutEffect(() => {
     scrollPageToTop(scrollRef.current);
   }, [readOnly]);
-  const [confirmDelete,setConfirmDelete]=useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeField, setActiveField] = useState<MeasurementField>(fields[0]);
@@ -77,7 +75,7 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
     window.dispatchEvent(new CustomEvent("measurement:select", { detail: field }));
   }
 
-  async function submit(_form: FormData) {
+  async function submit(form: FormData) {
     if (readOnly) return;
     setLoading(true);
     setMessage("");
@@ -93,7 +91,7 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
       rightThighCm?: number;
     } = { measuredAt: format(date, "yyyy-MM-dd") };
     for (const field of fields) {
-      const value = values[field];
+      const value = form.get(field);
       if (value) payload[field] = Number(value);
     }
     try {
@@ -148,14 +146,7 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
 
   return (
     <form action={submit} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
-      <div className="rd-measurement hidden">
-        <div className="rd-detail-top"><Link href="/training?section=measurement-history" aria-label="Back"><ChevronLeft/></Link><strong>{readOnly?"Measurement Details":existing?"Edit Measurement":"Log Measurement"}</strong>{readOnly&&<button type="button" aria-label="Delete measurement" onClick={()=>setConfirmDelete(true)}><MoreHorizontal/></button>}</div>
-        <div className="rd-card rd-detail-hero"><Ruler size={24}/><div><h1>{readOnly?format(date,"EEE, MMM d, yyyy"):"Body Measurements"}</h1><p>{readOnly?"Full body measurements":existing?"Update your latest measurements":"Track your physique progress over time."}</p></div></div>
-        {!readOnly&&<label className="rd-card rd-measure-date"><CalendarDays size={20}/>Date<input type="date" value={format(date,"yyyy-MM-dd")} onChange={e=>{if(e.target.value)router.replace("/measurements?date="+e.target.value)}}/></label>}
-        {(readOnly?[{title:"Measurements",keys:fields}]:[{title:"Body Metrics",keys:["bodyWeightKg"] as const},{title:"Body Measurements",keys:fields.filter(f=>f!=="bodyWeightKg")}]).map(group=><section key={group.title}><h2>{group.title}</h2>{!readOnly&&<p>{group.title==="Body Metrics"?"Overall body information":"Circumference in centimeters (cm)"}</p>}<div className="rd-card rd-measure-rows">{group.keys.map(field=>{const {label,unit}=fieldMeta[field];const Icon=field==="bodyWeightKg"?Scale:field.includes("Arm")?BicepsFlexed:Ruler;return <label key={field}><Icon size={20}/><span>{label}</span>{readOnly?<strong>{values[field]||"—"} {values[field]?unit:""}</strong>:<div className="rd-measure-input"><input aria-label={label} type="number" min="0" step="0.1" inputMode="decimal" value={values[field]} onChange={e=>setValues(v=>({...v,[field]:e.target.value}))}/><small>{unit}</small></div>}</label>})}</div></section>)}
-        <div className="rd-sheet-buttons">{readOnly?<><Link href={"/measurements?date="+format(date,"yyyy-MM-dd")}><Pencil size={16}/>Edit Measurement</Link><button type="button" onClick={()=>setConfirmDelete(true)}><Trash2 size={16}/>Delete</button></>:<><Link href="/training?section=measurement-history">Cancel</Link><button type="submit" disabled={loading}>{loading?"Saving…":existing?"Save Changes":"Save Measurement"}</button></>}</div>{message&&<p role="alert">{message}</p>}
-        <Dialog.Root open={confirmDelete} onOpenChange={setConfirmDelete}><Dialog.Portal><Dialog.Overlay className="rd-detail-overlay"/><Dialog.Content className="rd-detail-dialog rd-measure-delete"><div className="rd-delete-icon"><Trash2 size={24}/></div><Dialog.Title>Delete this measurement?</Dialog.Title><Dialog.Description>This will permanently remove the measurement and its data. This action cannot be undone.</Dialog.Description><div className="rd-sheet-buttons"><button type="button" disabled={loading} onClick={()=>setConfirmDelete(false)}>Cancel</button><button type="button" disabled={loading} onClick={async()=>{if(!existing)return;setLoading(true);try{await deleteMeasurement(existing.id);setConfirmDelete(false);onSaved()}catch{setMessage("Could not delete measurement.");setLoading(false)}}}>Delete</button></div>{message&&<p role="alert">{message}</p>}</Dialog.Content></Dialog.Portal></Dialog.Root>
-      </div><div className="rd-original-measurement grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={scrollRef} className="measurement-scroll measurement-page-fields max-sm:-mx-[22px] -mt-4 min-h-0 overflow-y-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
           <GlassDatePill date={date} title="Measurement actions" actions={actions}
             onDateSelect={readOnly ? undefined : (nextDate) => router.replace(`/measurements?date=${format(nextDate, "yyyy-MM-dd")}`)} />
@@ -214,7 +205,7 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
           })}
         </div>
       </div>
-      <div className={cn("rd-original-measurement workout-action-bar flex flex-col items-end", !message && "max-sm:hidden")}>
+      <div className={cn("workout-action-bar flex flex-col items-end", !message && "max-sm:hidden")}>
         <div className="hidden flex-wrap items-center justify-end gap-3 sm:flex">{actions}</div>
         {message && <p className="mt-2 text-right text-xs text-negative">{message}</p>}
       </div>

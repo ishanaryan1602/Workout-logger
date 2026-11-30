@@ -1,16 +1,13 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import Link from "next/link";
-import * as Dialog from "@radix-ui/react-dialog";
-import { Dumbbell, Clock, Layers, ChartNoAxesColumn, ChevronRight, MoreHorizontal, Eye, Pencil, Plus, Trash2, X, ChevronLeft } from "lucide-react";
 import { format } from "date-fns";
 import { notFound, useRouter } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
-import { getWorkoutById, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
+import { getWorkoutById, updateWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -78,7 +75,6 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const [hasToggledEdit, setHasToggledEdit] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, DraftSet[]>>({});
   const [draftDate, setDraftDate] = useState("");
-  const [sheet,setSheet]=useState<"actions"|"delete"|null>(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", `${workout?.id}-${isEditing}`);
@@ -244,9 +240,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
     </>
   );
 
-  const elapsed=Math.round((Date.parse(workout.completedAt ?? "")-Date.parse(workout.startedAt))/60000);
-  const volume=workout.exercises.reduce((n,e)=>n+e.sets.reduce((s,x)=>s+(x.completed?x.weight*x.repetitions:0),0),0);
-  return <><div className="rd-workout-detail hidden"><div className="rd-detail-top"><Link href="/training?section=workout-history" aria-label="Back"><ChevronLeft/></Link><strong>Workout Details</strong><button aria-label="Workout actions" onClick={()=>setSheet("actions")}><MoreHorizontal/></button></div><div className="rd-detail-hero"><Dumbbell size={28}/><div><h1>{label}</h1><p>{format(workoutDate,"EEE, MMM d, yyyy")}</p></div></div><div className="rd-detail-stats">{[{Icon:Clock,v:elapsed>0&&elapsed<=360?elapsed+"m":"—",l:"Duration"},{Icon:Layers,v:workout.exercises.length,l:"Exercises"},{Icon:Dumbbell,v:completedSets,l:"Total Sets"},{Icon:ChartNoAxesColumn,v:volume.toLocaleString()+" kg",l:"Total Volume"}].map(({Icon,v,l})=><div className="rd-card" key={l}><Icon size={18}/><strong>{v}</strong><p>{l}</p></div>)}</div><div className="rd-heading"><h2>Exercises</h2><span>{workout.exercises.length} exercises · {completedSets} sets</span></div>{workout.exercises.map((e,i)=><details className="rd-card rd-exercise" key={e.exerciseId} open={i===0?true:undefined}><summary><span>{i+1}</span><div><strong>{e.exerciseName}</strong><p>{e.sets.filter(s=>s.completed).length} sets</p></div><ChevronRight size={18}/></summary><table><thead><tr>{["Set","Weight","Reps","RIR"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{e.sets.filter(s=>s.completed).map(s=><tr key={s.setNumber}><td>{s.setNumber}</td><td>{s.weight} kg</td><td>{s.repetitions}</td><td>{s.actualRIR??"—"}</td></tr>)}</tbody></table></details>)}<div className="rd-detail-actions"><button onClick={()=>setSheet(null)}><Eye/>View</button><button onClick={enterEditMode}><Pencil/>Edit</button><Link href={`/workouts/${route.dayKey}`}><Plus/>Log</Link><button onClick={()=>setSheet("delete")}><Trash2/>Delete</button></div><Dialog.Root open={sheet!==null||isEditing} onOpenChange={open=>{if(!open&&!saving){setSheet(null);setIsEditing(false);}}}><Dialog.Portal><Dialog.Overlay className="rd-detail-overlay"/><Dialog.Content className={`rd-detail-dialog ${sheet==="delete"?"rd-delete-dialog":isEditing?"rd-edit-dialog":"rd-actions-dialog"}`}><>{sheet==="delete"&&!isEditing&&<div className="rd-delete-icon"><Trash2 size={24}/></div>}</><Dialog.Title>{isEditing?"Edit Workout":sheet==="delete"?"Delete this workout?":"Workout Actions"}</Dialog.Title><Dialog.Description>{isEditing?"Modify logged sets, weight, reps and RIR.":sheet==="delete"?"This permanently removes the workout and its exercise data. This action cannot be undone.":"Choose an action for this workout."}</Dialog.Description>{isEditing?<><label>Date<input type="date" value={draftDate} onChange={e=>setDraftDate(e.target.value)}/></label>{workout.exercises.map(e=><details key={e.exerciseId} className="rd-card rd-exercise" open><summary>{e.exerciseName}<ChevronRight size={16}/></summary><table><thead><tr>{["Set","Weight","Reps","RIR"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{(drafts[e.exerciseId]??[]).map((s,i)=><tr key={i}><td>{i+1}</td>{(["weight","reps","rir"] as const).map(k=><td key={k}><input aria-label={`${e.exerciseName} set ${i+1} ${k}`} type="number" min="0" step={k==="weight"?"0.5":"1"} value={s[k]} onChange={ev=>updateDraftSet(e.exerciseId,i,{[k]:ev.target.value})}/></td>)}</tr>)}</tbody></table></details>)}<div className="rd-sheet-buttons"><button disabled={saving} onClick={()=>setIsEditing(false)}>Cancel</button><button disabled={saving} onClick={()=>void saveEdits()}>Save Changes</button></div></>:sheet==="delete"?<div className="rd-sheet-buttons"><button disabled={saving} onClick={()=>setSheet(null)}>Cancel</button><button disabled={saving} onClick={async()=>{setSaving(true);try{await deleteWorkout(workout.id);router.push("/training?section=workout-history");}catch{setStatusMessage("Could not delete workout.");setSaving(false);}}}>Delete</button></div>:<div className="rd-sheet-options"><button onClick={()=>setSheet(null)}><Eye/><span><strong>View Workout</strong><small>See full workout details</small></span><ChevronRight/></button><button onClick={()=>{setSheet(null);enterEditMode();}}><Pencil/><span><strong>Edit Workout</strong><small>Modify exercises, sets and reps</small></span><ChevronRight/></button><Link href={`/workouts/${route.dayKey}`}><Plus/><span><strong>Log Workout</strong><small>Use this workout as a template</small></span><ChevronRight/></Link><button onClick={()=>setSheet("delete")}><Trash2/><span><strong>Delete Workout</strong><small>Permanently remove this workout</small></span><ChevronRight/></button></div>}{statusMessage&&<p role="alert">{statusMessage}</p>}<Dialog.Close className="rd-sheet-close" aria-label="Close" disabled={saving}><X size={18}/></Dialog.Close></Dialog.Content></Dialog.Portal></Dialog.Root></div><div className="rd-original-workout-detail contents"><DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} description={<span key={isEditing ? "edit-desc" : "view-desc"} className={`${swapClass} inline-block`}>{isEditing ? `Edit logged weight, reps, and effort (${liveCompletedSets} of ${setTarget} sets entered).` : `${completedSets} of ${setTarget} prescribed sets logged.`}</span>} breadcrumbTail={date} scrollable sidebar={<SessionSequence exercises={templateExercises} />}>
+  return <DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} description={<span key={isEditing ? "edit-desc" : "view-desc"} className={`${swapClass} inline-block`}>{isEditing ? `Edit logged weight, reps, and effort (${liveCompletedSets} of ${setTarget} sets entered).` : `${completedSets} of ${setTarget} prescribed sets logged.`}</span>} breadcrumbTail={date} scrollable sidebar={<SessionSequence exercises={templateExercises} />}>
     <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
       <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
         <GlassDatePill
@@ -400,5 +394,5 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         </p>
       )}
     </div>
-  </DetailLayout></div></>;
+  </DetailLayout>;
 }

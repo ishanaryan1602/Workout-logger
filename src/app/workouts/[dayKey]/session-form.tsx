@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import type { ExerciseTemplate } from "@/features/workouts/data/template";
 import Link from "next/link";
-import { CalendarDays, X, Plus } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { createWorkout, getWorkoutById, updateWorkout } from "@/features/workouts/repository";
@@ -137,7 +137,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
     setSaving(true);
     const payloadExercises = exercises.map((exercise) => ({
       exerciseId: exercise.id,
-      sets: Array.from({ length: entries[exercise.id]?.length ?? exercise.sets }, (_, index) => {
+      sets: Array.from({ length: exercise.sets }, (_, index) => {
         const entry = entries[exercise.id]?.[index];
         return {
           setNumber: index + 1,
@@ -152,7 +152,6 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
     const payload = {
       dayKey: dayKey as DayKey,
       startedAt: new Date(`${workoutDate}T12:00:00`).toISOString(),
-      notes: String(form.get("notes") ?? ""),
       exercises: payloadExercises,
     };
     try {
@@ -217,7 +216,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
     <form action={submit} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
       <input type="hidden" name="startedAt" value={selectedDate || format(new Date(), "yyyy-MM-dd")} />
 
-      <div className="rd-log-sheet hidden"><div className="rd-detail-top"><h1>{editId?"Edit Workout":"Log Workout"}</h1><Link href="/training?section=workouts" aria-label="Close"><X/></Link></div><p>Add a workout entry with your sets and notes.</p><label>Date<input type="date" value={format(workoutDate,"yyyy-MM-dd")} onChange={e=>{if(e.target.value)router.replace(`/workouts/${dayKey}?date=${e.target.value}${editId?`&edit=${editId}`:""}`);}}/></label><h2>Exercises</h2>{exercises.map(e=><div className="rd-card rd-exercise" key={e.id}><strong>{e.name}</strong><table><thead><tr>{["Set","Weight","Reps","RIR"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{(entries[e.id]??[]).map((s,i)=><tr key={i}><td>{i+1}</td>{(["weight","reps","rir"] as const).map(k=><td key={k}><input aria-label={`${e.name} set ${i+1} ${k}`} type="number" min="0" step={k==="weight"?"0.5":"1"} value={s[k]} onChange={ev=>updateSet(e.id,i,{[k]:ev.target.value})}/></td>)}</tr>)}</tbody></table><button type="button" className="rd-add-set" onClick={()=>setEntries(prev=>({...prev,[e.id]:[...(prev[e.id]??[]),{weight:"",reps:"",rir:""}]}))}><Plus size={16}/> Add Set</button></div>)}<label>Notes (optional)<textarea name="notes" placeholder="Add any notes about the workout…"/></label><button className="card-btn rd-log-submit" disabled={saving} type="submit">{saving?"Saving…":editId?"Save Changes":"Log Workout"}</button>{message&&<p role="alert">{message}</p>}</div><div className="rd-original-log grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
           <GlassDatePill date={workoutDate} title="Workout actions" actions={actions} onDateSelect={(date) => {
             const params = new URLSearchParams({ date: format(date, "yyyy-MM-dd") });
@@ -326,7 +325,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
         </aside>
       </div>
 
-      <div className={cn("rd-original-log workout-action-bar mt-5 shrink-0", !message && "max-sm:hidden")}>
+      <div className={cn("workout-action-bar mt-5 shrink-0", !message && "max-sm:hidden")}>
         <div className="hidden flex-wrap items-center justify-end gap-3 sm:flex">{actions}</div>
         {message && (
           <p role="status" className="mt-2 text-right text-xs text-positive">
