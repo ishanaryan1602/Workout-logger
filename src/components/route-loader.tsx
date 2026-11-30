@@ -6,11 +6,11 @@ import { isNavigableUrl, ROUTE_START_EVENT } from "@/lib/route-loader";
 
 type LoaderPhase = "idle" | "visible" | "exiting";
 
-const MIN_VISIBLE_MS = 60;
+const MIN_VISIBLE_MS = 0;
 const COMPLETE_HOLD_MS = 0;
-const EXIT_DURATION_MS = 150;
-const REVEAL_LEAD_MS = 150;
-const MAX_WAIT_MS = 6000;
+const EXIT_DURATION_MS = 100;
+const REVEAL_LEAD_MS = 100;
+const MAX_WAIT_MS = 1800;
 
 function hasBlockingDataBoundary() {
   if (document.querySelector('[data-session-loading="true"]')) return true;
@@ -160,7 +160,7 @@ export function RouteLoader() {
           const urlChanged = currentUrl !== initialUrlRef.current;
           if (urlChanged || sawLoadingBoundaryRef.current) {
             readyFramesRef.current += 1;
-            if (readyFramesRef.current >= 2) {
+            if (readyFramesRef.current >= 1) {
               pageReadyRef.current = true;
             }
           }
