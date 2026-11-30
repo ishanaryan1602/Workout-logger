@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
+  Menu, X, Home, ChevronDown, Settings, Activity,
   CalendarDays,
   ClipboardPlus,
   DatabaseBackup,
@@ -197,6 +198,8 @@ const dropdownIcons = {
 } as const;
 
 export function TopNav() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const { user, signOut } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -312,6 +315,8 @@ export function TopNav() {
 
   useEffect(() => {
     closeMenu();
+    setMobileOpen(false);
+    setMobileGroup(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -499,6 +504,8 @@ export function TopNav() {
   }
 
   return (
+    <>
+    <div className="rd-nav hidden"><div className="rd-nav-bar"><Link href="/" onClick={()=>setMobileOpen(false)}><span className="rd-logo" />Workout Logger</Link><button aria-label={mobileOpen?"Close menu":"Open menu"} aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}>{mobileOpen?<X size={20}/>:<Menu size={20}/>}</button></div>{mobileOpen&&<><div className="rd-nav-backdrop" onClick={()=>setMobileOpen(false)}/><nav className="rd-mega" aria-label="Responsive navigation">{[{label:"Dashboard",Icon:Home,href:"/"},{label:"Workouts",Icon:Dumbbell,children:[["Log Workout",nextWorkoutHref],["Workout History","/training?section=workout-history"],["Workout Templates","/training?section=workouts"]]},{label:"Measurements",Icon:Ruler,children:[["Log Measurement","/measurements"],["Measurement History","/training?section=measurement-history"]]},{label:"Training Calendar",Icon:CalendarDays,href:"/training?section=calendar"},{label:"Progress",Icon:Activity,href:"/training?section=measurement-history"},{label:"Settings",Icon:Settings,href:"/settings"}].map(({label,Icon,href,children})=><div key={label}>{children?<><button className="rd-menu-row" aria-expanded={mobileGroup===label} onClick={()=>setMobileGroup(v=>v===label?null:label)}><Icon size={20}/><span>{label}</span><ChevronDown size={16}/></button>{mobileGroup===label&&<div className="rd-submenu">{children.map(([name,url])=><Link key={name} href={url as Route} onClick={e=>{handleNavClick(e,url);setMobileOpen(false);}}>{name}</Link>)}</div>}</>:<Link className="rd-menu-row" href={href as Route} onClick={e=>{handleNavClick(e,href!);setMobileOpen(false);}}><Icon size={20}/><span>{label}</span></Link>}</div>)}{user&&<button className="rd-menu-row" onClick={()=>{setMobileOpen(false);void signOut();}}><LogOut size={20}/><span>Sign out</span></button>}</nav></>}</div>
     <div className="topnav-shell" onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
       <div
         aria-hidden="true"
@@ -703,5 +710,6 @@ export function TopNav() {
 
       </div>
     </div>
+    </>
   );
 }
