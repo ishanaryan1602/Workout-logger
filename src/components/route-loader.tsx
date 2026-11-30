@@ -7,6 +7,7 @@ import { isNavigableUrl, ROUTE_START_EVENT } from "@/lib/route-loader";
 type LoaderPhase = "idle" | "visible" | "exiting";
 
 const MIN_VISIBLE_MS = 0;
+const SHOW_DELAY_MS = 150;
 const COMPLETE_HOLD_MS = 0;
 const EXIT_DURATION_MS = 100;
 const REVEAL_LEAD_MS = 100;
@@ -33,6 +34,9 @@ const DUMBBELL_OUTLINE_PATH =
 export function RouteLoader() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<LoaderPhase>("idle");
+  const [overlayShown, setOverlayShown] = useState(false);
+  const overlayShownRef = useRef(false);
+  const showTimerRef = useRef<number | null>(null);
 
   const phaseRef = useRef<LoaderPhase>("idle");
   const initialUrlRef = useRef("");
@@ -65,9 +69,9 @@ export function RouteLoader() {
     (next: LoaderPhase) => {
       phaseRef.current = next;
       if (next === "idle") {
+        overlayShownRef.current = false;
+        setOverlayShown(false);
         setRouteTransitionActive(false);
-      } else if (next === "visible") {
-        setRouteTransitionActive(true);
       }
       setPhase(next);
     },
@@ -75,6 +79,10 @@ export function RouteLoader() {
   );
 
   const clearTimers = useCallback(() => {
+    if (showTimerRef.current != null) {
+      window.clearTimeout(showTimerRef.current);
+      showTimerRef.current = null;
+    }
     if (exitTimerRef.current != null) {
       window.clearTimeout(exitTimerRef.current);
       exitTimerRef.current = null;
@@ -114,10 +122,20 @@ export function RouteLoader() {
   const startExitSequence = useCallback(() => {
     if (phaseRef.current !== "visible" || exitScheduledRef.current) return;
     exitScheduledRef.current = true;
+    if (showTimerRef.current != null) {
+      window.clearTimeout(showTimerRef.current);
+      showTimerRef.current = null;
+    }
 
     if (safetyTimerRef.current != null) {
       window.clearTimeout(safetyTimerRef.current);
       safetyTimerRef.current = null;
+    }
+
+    if (!overlayShownRef.current) {
+      lastSettledUrlRef.current = window.location.pathname + window.location.search;
+      setPhaseSync("idle");
+      return;
     }
 
     exitTimerRef.current = window.setTimeout(() => {
@@ -206,6 +224,16 @@ export function RouteLoader() {
       readyFramesRef.current = 0;
       exitScheduledRef.current = false;
       setPhaseSync("visible");
+      overlayShownRef.current = false;
+      setOverlayShown(false);
+      setRouteTransitionActive(false);
+      showTimerRef.current = window.setTimeout(() => {
+        showTimerRef.current = null;
+        if (phaseRef.current !== "visible" || exitScheduledRef.current) return;
+        overlayShownRef.current = true;
+        setOverlayShown(true);
+        setRouteTransitionActive(true);
+      }, SHOW_DELAY_MS);
 
       revealRafRef.current = window.requestAnimationFrame(() => {
         revealRafRef.current = null;
@@ -221,7 +249,7 @@ export function RouteLoader() {
         startExitSequence();
       }, MAX_WAIT_MS);
     },
-    [applyProgressVisuals, clearTimers, runProgressLoop, setPhaseSync, startExitSequence]
+    [applyProgressVisuals, clearTimers, runProgressLoop, setPhaseSync, setRouteTransitionActive, startExitSequence]
   );
 
   useLayoutEffect(() => {
@@ -306,7 +334,7 @@ export function RouteLoader() {
     };
   }, [clearTimers, startNavigation]);
 
-  if (phase === "idle") return null;
+  if (phase === "idle" || !overlayShown) return null;
 
   const transitionStyle = {
     transitionDuration: phase === "exiting" ? `${EXIT_DURATION_MS}ms` : "200ms",
