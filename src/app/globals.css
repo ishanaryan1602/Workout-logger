@@ -1106,3 +1106,9 @@ html.light .history-mobile-glass {
   .rd-stats .rd-card:last-child strong { grid-column: 3; grid-row: 1; margin: 0; }
   .rd-stats .rd-card:last-child span { grid-column: 2; grid-row: 1; font-size: 12px; }
 }
+
+@media (max-width: 1280px) {
+  .page-content { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .history-scroll { scroll-padding-bottom: 24px; }
+}
+@media (max-width: 639px) { .history-scroll { padding-bottom: 24px; } }
