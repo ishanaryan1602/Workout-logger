@@ -91,6 +91,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const [items, setItems] = useState<T[]>([]);
   const [retryCount, setRetryCount] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
   const [requestedMonth, setActiveMonth] = useState<string | null>(null);
   const [transitionMonth, setDisplayedMonth] = useState<string | null>(null);
@@ -100,12 +101,13 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     let cancelled = false;
     let revealTimer: number | undefined;
     const started = Date.now();
-    const finish = (next: T[], failed = false) => {
+    const finish = (next: T[], failed = false, errorMessage = "") => {
       const wait = Math.max(0, 650 - (Date.now() - started));
       revealTimer = window.setTimeout(() => {
         if (!cancelled) {
           setItems(next);
           setLoadFailed(failed);
+          setLoadError(errorMessage);
           setLoading(false);
         }
       }, wait);
@@ -113,8 +115,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
 
     setLoading(true);
     loadItems()
-      .then(finish)
-      .catch(() => finish([], true));
+      .then((next) => finish(next))
+      .catch((error: unknown) => {
+        console.error("[FORM] history load failed", error);
+        finish([], true, error instanceof Error ? error.message : "Unknown history load error");
+      });
 
     return () => {
       cancelled = true;
@@ -296,7 +301,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
             {loadFailed ? "Could not load history" : emptyTitle}
           </h2>
           <p className="mt-3 max-w-[18rem] text-[13px] leading-5 text-muted" role={loadFailed ? "alert" : undefined}>
-            {loadFailed ? "We couldn’t reach your history. Check your connection and try again." : emptyMessage}
+            {loadFailed ? `We couldn’t reach your history. ${loadError || "Check your connection and try again."}` : emptyMessage}
           </p>
           {loadFailed ? (
             <button type="button" className={`card-btn mt-6 ${actionClassName}`} onClick={() => setRetryCount((count) => count + 1)}>
@@ -318,7 +323,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         <div className="hidden pt-2 text-left sm:block">
           {header}
           <p className="mt-3 text-sm leading-6 text-muted" role={loadFailed ? "alert" : undefined}>
-            {loadFailed ? "Could not load history. Refresh to try again." : emptyDesktopMessage}
+            {loadFailed ? `Could not load history${loadError ? `: ${loadError}` : ". Refresh to try again."}` : emptyDesktopMessage}
           </p>
         </div>
       </>
