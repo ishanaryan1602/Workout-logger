@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { format, parseISO } from "date-fns";
 import { Clipboard, Dumbbell, RulerDimensionLine } from "lucide-react";
 import Link from "next/link";
@@ -59,6 +60,13 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const deletedIdRef = useRef<string | null>(null);
   const [menuItem, setMenuItem] = useState<T | null>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const [menuTop, setMenuTop] = useState(160);
+  useEffect(() => {
+    if (!menuItem) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMenuItem(null); menuTriggerRef.current?.focus(); } };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menuItem]);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -349,35 +357,35 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <Dialog.Root open={menuItem !== null} onOpenChange={(open) => { if (!open) setMenuItem(null); }}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="glass-action-overlay fixed inset-0 z-[70] bg-paper/50 backdrop-blur-lg" />
-          <Dialog.Content
-            className="glass-action-dialog fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[18rem] -translate-x-1/2 -translate-y-1/2 rounded-3xl p-4 outline-none"
-            onCloseAutoFocus={(event) => { event.preventDefault(); if (!pendingDelete) menuTriggerRef.current?.focus(); }}
-          >
-            <Dialog.Title className="sr-only">History entry actions</Dialog.Title>
-            <Dialog.Description className="sr-only">View, edit or delete this entry.</Dialog.Description>
-            {menuItem && (() => {
-              const action = getAction(menuItem);
-              const view = getViewHref?.(menuItem) ?? (action.label === "View" ? action.href : undefined);
-              const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
-              const buttonClass = "card-btn-secondary flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-medium";
-              return <div className="grid gap-2">
-                {view && <Link href={view as Route} className={buttonClass} onClick={() => setMenuItem(null)}>View</Link>}
-                {edit && <Link href={edit as Route} className={buttonClass} onClick={() => setMenuItem(null)}>Edit</Link>}
-                <button type="button" className={buttonClass + " text-negative"} onClick={() => {
-                  deleteTriggerRef.current = menuTriggerRef.current;
-                  setDeleteError("");
-                  setPendingDelete(menuItem.id);
-                  setMenuItem(null);
-                }}>Delete</button>
-                <Dialog.Close asChild><button type="button" className={buttonClass}>Cancel</button></Dialog.Close>
-              </div>;
-            })()}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      {menuItem && createPortal(
+        <div className="fixed inset-0 z-[70] sm:hidden">
+          <button type="button" aria-label="Close actions" className="absolute inset-0 h-full w-full bg-paper/20 backdrop-blur-lg" onClick={() => setMenuItem(null)} />
+          <div className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center" style={{ top: menuTop }}>
+            <button type="button" aria-label="Close actions" aria-expanded="true" onClick={() => setMenuItem(null)} className="frost-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-ink">•••</button>
+            <div data-date-actions-open="true" className="relative mt-2 w-44">
+              <div role="group" aria-label="History entry actions" className="frost-card grid gap-2 rounded-2xl p-3">
+                {(() => {
+                  const action = getAction(menuItem);
+                  const view = getViewHref?.(menuItem) ?? (action.label === "View" ? action.href : undefined);
+                  const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
+                  const buttonClass = "card-btn-secondary flex h-10 w-full items-center justify-center rounded-xl px-3 text-sm font-medium";
+                  return <>
+                    {view && <Link href={view as Route} className={buttonClass} onClick={() => setMenuItem(null)}>View</Link>}
+                    {edit && <Link href={edit as Route} className={buttonClass} onClick={() => setMenuItem(null)}>Edit</Link>}
+                    <button type="button" className={buttonClass + " text-negative"} onClick={() => {
+                      deleteTriggerRef.current = menuTriggerRef.current;
+                      setDeleteError("");
+                      setPendingDelete(menuItem.id);
+                      setMenuItem(null);
+                    }}>Delete</button>
+                    <button type="button" className={buttonClass} onClick={() => { setMenuItem(null); menuTriggerRef.current?.focus(); }}>Cancel</button>
+                  </>;
+                })()}
+              </div>
+            </div>
+          </div>
+        </div>, document.body
+      )}
       {header}
       <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
         {monthFilters.map((filter) => {
@@ -433,7 +441,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:text-center sm:contents">
-                        <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-haspopup="dialog" className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuItem(item); }} />
+                        <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={menuItem?.id === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuTop(Math.max(100, Math.min(event.currentTarget.getBoundingClientRect().top + 12, window.innerHeight - 300))); setMenuItem(item); }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
                             {itemIcon === "measurement" ? (
