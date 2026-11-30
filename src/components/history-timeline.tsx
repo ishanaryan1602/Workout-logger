@@ -2,9 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Clipboard, Dumbbell, RulerDimensionLine, Trash2 } from "lucide-react";
+import { Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
 
@@ -58,29 +57,13 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const deletedIdRef = useRef<string | null>(null);
-  const [menuItem, setMenuItem] = useState<T | null>(null);
-  const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  const router = useRouter();
-  const tapRef = useRef<{ id: string; timer: number } | null>(null);
-  useEffect(() => () => { if (tapRef.current) window.clearTimeout(tapRef.current.timer); }, []);
-  function handleCardTap(item: T, href: Route, trigger: HTMLButtonElement, keyboard: boolean) {
-    const previous = tapRef.current;
-    if (previous) window.clearTimeout(previous.timer);
-    tapRef.current = null;
-    if (keyboard) { router.push(href); return; }
-    if (previous?.id === item.id) {
-      menuTriggerRef.current = trigger;
-      setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true);
-      return;
-    }
-    tapRef.current = { id: item.id, timer: window.setTimeout(() => { tapRef.current = null; router.push(href); }, 300) };
-  }
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuConfirm, setMenuConfirm] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [inlineConfirm, setInlineConfirm] = useState<string | null>(null);
+  const [inlineDeleting, setInlineDeleting] = useState(false);
+  const [inlineError, setInlineError] = useState("");
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  function closeMenu() { if (!deleting) setMenuOpen(false); }
   const monthNavRef = useRef<HTMLElement>(null);
   const centeredScrollLeft = useRef(0);
   const [monthStripAway, setMonthStripAway] = useState(false);
@@ -368,45 +351,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] backdrop-blur-[13px] sm:hidden" />
-          <Dialog.Content className="history-mobile-modal history-mobile-transform history-mobile-glass fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
-            onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}
-            onEscapeKeyDown={(event) => { if (menuConfirm) { event.preventDefault(); if (!deleting) setMenuConfirm(false); } }}>
-            <span className="frost-pill mx-auto mb-3 flex size-12 items-center justify-center rounded-full text-ink" aria-hidden="true">
-              {menuConfirm ? <Trash2 className="size-6 text-negative" /> : itemIcon === "measurement" ? <RulerDimensionLine className="size-6" /> : <Dumbbell className="size-6" />}
-            </span>
-            {menuItem && (() => {
-              const action = getAction(menuItem);
-              const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
-              const buttonClass = "card-btn-secondary flex h-11 w-full items-center justify-center rounded-xl px-3 text-sm font-medium disabled:opacity-60";
-              return <div key={menuConfirm ? "delete" : "actions"} className="history-mobile-panel grid gap-2 text-center">
-                <Dialog.Title className="text-base font-medium text-ink">{menuConfirm ? deleteConfirmMessage : format(parseISO(getDate(menuItem)), "d MMMM yyyy")}</Dialog.Title>
-                <Dialog.Description className="mb-2 text-sm leading-5 text-muted">{menuConfirm ? "This permanently removes the entry from your history." : getSummary(menuItem)}</Dialog.Description>
-                {menuConfirm ? <>
-                  {deleteError && <p role="alert" className="text-xs text-negative">{deleteError}</p>}
-                  <button type="button" disabled={deleting} className={buttonClass + " text-negative"} onClick={async () => {
-                    if (deleting) return;
-                    setDeleting(true);
-                    setDeleteError("");
-                    try {
-                      await deleteItem(menuItem.id);
-                      setItems((current) => current.filter((item) => item.id !== menuItem.id));
-                      setMenuOpen(false);
-                    } catch { setDeleteError("Could not delete this entry. Please try again."); }
-                    finally { setDeleting(false); }
-                  }}>{deleting ? "Deleting…" : "Confirm delete"}</button>
-                  <button type="button" disabled={deleting} className={buttonClass} onClick={() => { setDeleteError(""); setMenuConfirm(false); }}>Cancel</button>
-                </> : <div className="grid gap-2">
-                  {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
-                  <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
-                </div>}
-              </div>;
-            })()}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
       {header}
       <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
         {monthFilters.map((filter) => {
@@ -462,7 +406,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:text-center sm:contents">
-                        <button type="button" aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy") + "; double tap for actions"} aria-haspopup="dialog" aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute inset-0 z-10 touch-manipulation rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={(event) => handleCardTap(item, (viewHref ?? action.href) as Route, event.currentTarget, event.detail === 0)} onKeyDown={(event) => { if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) { event.preventDefault(); menuTriggerRef.current = event.currentTarget; setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true); } }} />
+                        <Link href={(viewHref ?? action.href) as Route} aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy")} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
@@ -517,6 +461,32 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                                 Delete
                               </button>
                             </div>
+                          </div>
+                        </div>
+                        <div className="relative z-20 mt-4 flex items-center gap-0 sm:hidden">
+                          <span className="h-px flex-1 bg-line" />
+                          <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
+                            {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-300 ${expandedId === item.id ? "rotate-180" : ""}`} />
+                          </button>
+                          <span className="h-px flex-1 bg-line" />
+                        </div>
+                      </div>
+                      <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
+                        <div className="min-h-0 overflow-hidden">
+                          <div className="frost-card mt-2 rounded-2xl p-4 text-left">
+                            <p className="text-sm text-ink">{format(parseISO(getDate(item)), "d MMMM yyyy")}</p>
+                            <p className="mt-2 text-sm text-muted">{getSummary(item)}</p>
+                            {inlineConfirm === item.id ? <>
+                              <p className="mt-4 text-sm text-ink">{deleteConfirmMessage}</p>
+                              {inlineError && <p role="alert" className="mt-2 text-xs text-negative">{inlineError}</p>}
+                              <div className="mt-4 flex justify-end gap-2">
+                                <button type="button" disabled={inlineDeleting} className="card-btn-secondary rounded-xl px-4 py-2 text-xs" onClick={() => { setInlineConfirm(null); setInlineError(""); }}>Cancel</button>
+                                <button type="button" disabled={inlineDeleting} className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={async () => { if (inlineDeleting) return; setInlineDeleting(true); setInlineError(""); try { await deleteItem(item.id); setItems(current => current.filter(record => record.id !== item.id)); setExpandedId(null); setInlineConfirm(null); } catch { setInlineError("Could not delete this entry. Please try again."); } finally { setInlineDeleting(false); } }}>{inlineDeleting ? "Deleting…" : "Confirm"}</button>
+                              </div>
+                            </> : <div className="mt-4 flex justify-end gap-2">
+                              <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary rounded-xl px-4 py-2 text-xs">Edit</Link>
+                              <button type="button" className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete {itemIcon === "measurement" ? "measurement" : "workout"}</button>
+                            </div>}
                           </div>
                         </div>
                       </div>
