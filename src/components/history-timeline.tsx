@@ -491,7 +491,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                         <div className="min-h-0 overflow-hidden">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
                           <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card rounded-2xl p-4 text-left scroll-mb-4">
-                            {inlineConfirm === item.id ? <>
+                            <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={inlineConfirm !== item.id}><div className="min-h-0 overflow-hidden">
                               <p className="text-sm text-ink">{deleteConfirmMessage}</p>
                               <p className="mt-2 text-sm leading-5 text-muted">This will permanently delete this {itemIcon === "measurement" ? "logged measurement" : "logged workout"}. This action cannot be undone.</p>
                               {inlineError && <p role="alert" className="mt-2 text-xs text-negative">{inlineError}</p>}
@@ -499,11 +499,12 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                                 <button type="button" disabled={inlineDeleting} className="card-btn-secondary rounded-xl px-4 py-2 text-xs" onClick={() => { setInlineConfirm(null); setInlineError(""); }}>Cancel</button>
                                 <button type="button" disabled={inlineDeleting} className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={async () => { if (inlineDeleting) return; setInlineDeleting(true); setInlineError(""); try { await deleteItem(item.id); setItems(current => current.filter(record => record.id !== item.id)); setExpandedId(null); setInlineConfirm(null); } catch { setInlineError("Could not delete this entry. Please try again."); } finally { setInlineDeleting(false); } }}>{inlineDeleting ? "Deleting…" : "Confirm"}</button>
                               </div>
-                            </> : <div className="flex justify-end gap-2">
-                              <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary rounded-xl px-4 py-2 text-xs">Edit</Link>
-                              <Link href={(viewHref ?? action.href) as Route} className="card-btn-secondary rounded-xl px-4 py-2 text-xs">View</Link>
-                              <button type="button" className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete {itemIcon === "measurement" ? "measurement" : "workout"}</button>
-                            </div>}
+                            </div></div>
+                            <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`} inert={inlineConfirm === item.id}><div className="grid min-h-0 grid-cols-3 gap-2 overflow-hidden">
+                              <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">Edit</Link>
+                              <Link href={(viewHref ?? action.href) as Route} className="card-btn-secondary flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">View</Link>
+                              <button type="button" className="min-h-11 rounded-xl border border-negative/40 bg-negative/15 px-2 py-3 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete</button>
+                            </div></div>
                           </div>
                         </div>
                       </div>
