@@ -924,3 +924,10 @@ html.light .history-mobile-glass {
   border-color: hsl(0 0% 100% / .78);
   background: linear-gradient(145deg, hsl(0 0% 100% / .68), hsl(0 0% 100% / .16) 48%, hsl(0 0% 100% / .32)), hsl(var(--panel) / .18);
 }
+
+/* Keep the timeline border from bleeding through the floating glass toggle. */
+.history-expand-toggle {
+  background-color: hsl(var(--paper) / .72) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
+  backdrop-filter: blur(36px) saturate(180%) !important;
+}
