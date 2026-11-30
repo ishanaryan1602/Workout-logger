@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
+import type { WorkoutSessionRecord, MeasurementRecord } from "@/types";
+import { ChevronRight, Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
@@ -57,6 +58,9 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const deletedIdRef = useRef<string | null>(null);
+  const [split, setSplit] = useState("All");
+  const [metric, setMetric] = useState<"bodyWeightKg"|"chestCm"|"waistCm"|"leftArmCm"|"rightArmCm"|"shouldersCm">("bodyWeightKg");
+  const [range, setRange] = useState(90);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [inlineConfirm, setInlineConfirm] = useState<string | null>(null);
   const [inlineDeleting, setInlineDeleting] = useState(false);
@@ -260,6 +264,16 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     );
   }
 
+  const workoutRows = itemIcon === "workout" ? items as unknown as WorkoutSessionRecord[] : [];
+  const volume = (w: WorkoutSessionRecord) => w.exercises.reduce((n,e)=>n+e.sets.reduce((s,x)=>s+(x.completed?x.weight*x.repetitions:0),0),0);
+  const duration = (w: WorkoutSessionRecord) => w.completedAt ? Math.max(0,Math.round((Date.parse(w.completedAt)-Date.parse(w.startedAt))/60000)) : 0;
+  const selectedRows = workoutRows.filter(w=>split==="All"||w.dayKey.startsWith(split));
+  const minutes = selectedRows.reduce((n,w)=>n+duration(w),0);
+  const points = (itemIcon==="measurement" ? items as unknown as MeasurementRecord[] : []).filter(m=>m[metric]!=null&&Date.parse(m.measuredAt)>=Date.now()-range*86400000).sort((a,b)=>Date.parse(a.measuredAt)-Date.parse(b.measuredAt));
+  const values = points.map(m=>m[metric] as number);
+  const low = Math.min(...values)-1, high = Math.max(...values)+1;
+  const coords = values.map((v,i)=>[12+i*296/Math.max(1,values.length-1),12+(high-v)*100/(high-low)]);
+  const delta = values.length>1?values[values.length-1]-values[0]:null;
   const header = (
     <div className="history-header mb-1 flex flex-wrap max-sm:sr-only items-center justify-between gap-4">
       <h2 className="text-xl font-medium">{title}</h2>
@@ -370,6 +384,9 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         </Dialog.Portal>
       </Dialog.Root>
       {header}
+      <div className="rd-history-overview hidden">
+      {itemIcon==="workout"?<><div className="rd-filter">{["All","push","pull","legs-a","legs-b"].map(s=><button key={s} aria-pressed={split===s} onClick={()=>setSplit(s)}>{s==="All"?s:s.replace("-"," ").replace(/\\b\\w/g,x=>x.toUpperCase())}</button>)}</div><div className="rd-card rd-history-stats">{[[selectedRows.length,"Total Workouts"],[Math.floor(minutes/60)+"h "+minutes%60+"m","Total Duration"],[selectedRows.reduce((n,w)=>n+volume(w),0).toLocaleString()+" kg","Total Volume"]].map(([v,l])=><div key={l}><strong>{v}</strong><p>{l}</p></div>)}</div></>:<><div className="rd-filter">{([["bodyWeightKg","Weight"],["chestCm","Chest"],["waistCm","Waist"],["leftArmCm","L Arm"],["rightArmCm","R Arm"],["shouldersCm","Shoulders"]] as const).map(([k,l])=><button key={k} aria-pressed={metric===k} onClick={()=>setMetric(k)}>{l}</button>)}</div><div className="rd-card"><div className="rd-heading"><h2>Trend over time</h2><select value={range} onChange={e=>setRange(Number(e.target.value))}><option value={30}>1M</option><option value={90}>3M</option><option value={365}>1Y</option></select></div>{values.length?<><svg viewBox="0 0 320 130" width="100%" role="img" aria-label="Measurement trend">{[12,37,62,87,112].map(y=><line key={y} x1="12" x2="308" y1={y} y2={y} stroke="currentColor" opacity=".15" strokeDasharray="3 3"/>)}<polyline points={coords.map(p=>p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="2"/>{coords.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="3" fill="currentColor"/>)}</svg><div className="rd-history-stats"><div><strong>{values[values.length-1]} {metric==="bodyWeightKg"?"kg":"cm"}</strong><p>Latest</p></div><div><strong>{delta===null?"—":delta.toFixed(1)}</strong><p>Change</p></div></div></>:<p>No measurements in this period.</p>}</div><h2>Entries</h2></>}
+      </div>
       <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
         {monthFilters.map((filter) => {
           const isActive = activeMonth === filter.key;
@@ -420,12 +437,12 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       style={{
                         animationDelay: `${130 + Math.min(index, 6) * 45}ms`,
                       }}
-                      className="history-entry-stagger relative"
+                      className={"history-entry-stagger relative "+(itemIcon==="workout"&&split!=="All"&&!(item as unknown as WorkoutSessionRecord).dayKey.startsWith(split)?"rd-filtered-out":"")}
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:pb-7 max-sm:text-center sm:contents">
                         <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }} />
-                        <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
+                        <div className="rd-history-row flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
                             {itemIcon === "measurement" ? (
@@ -480,6 +497,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                               </button>
                             </div>
                           </div>
+                          <ChevronRight className="rd-history-chevron hidden" size={18}/>
                         </div>
                         <div className="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden">
                           <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill history-expand-toggle inline-flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
