@@ -983,3 +983,52 @@ html.light .history-mobile-glass {
   .detail-layout-main [aria-label="Exercises"] > button[aria-pressed="true"] { border-color: hsl(var(--ink)) !important; background: hsl(var(--ink) / .08) !important; }
   .topnav-mega-panel { padding-inline: 16px; }
 }
+
+
+/* Compact responsive page composition; preserve desktop at 1281px+. */
+@media (max-width: 1280px) {
+  .page-content { padding-inline: clamp(16px, 3vw, 32px); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .page-content h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.035em; }
+  .page-content h2 { font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: -.02em; }
+  .page-content header:not(.site-header) { margin-bottom: 20px; }
+  .dashboard-page, .training-page, .workout-detail { max-width: 1100px; margin-inline: auto; }
+  .page-content :is(.dashboard-page,.training-page,.workout-detail,.settings-content) { min-width: 0; }
+  .dashboard-page .frost-card { padding: 16px; }
+  .workout-list-stagger { gap: 12px; }
+  .workout-list-stagger > a { min-height: 0; padding: 16px; }
+  .workout-list-stagger > a h2 { margin-top: 12px; }
+  .workout-list-stagger > a > div:last-child { margin-top: 16px; }
+  .workout-list-stagger > a:hover, .dashboard-page .frost-card:hover { transform: none; }
+  .section-sidebar-item { min-height: 44px; border-radius: 6px; }
+  .section-sidebar-item.border-purple { border-color: hsl(var(--ink)); background: hsl(var(--panel)); }
+  .training-calendar-summary { padding: 16px; margin-top: 16px; }
+  .training-calendar-summary h2 { border-color: hsl(var(--ink)); }
+  .calendar-grid-cell { border-radius: 6px; }
+  .workout-table-card { min-width: 0; }
+  .workout-set-table, .measurement-field-table { width: 100%; table-layout: fixed; }
+  .workout-set-table input, .measurement-field-table input { min-width: 0; max-width: 100%; }
+  .workout-action-bar { gap: 8px; }
+  .workout-action-bar :is(button,a) { min-height: 44px; }
+  .history-view { min-width: 0; }
+  .history-inline-content :is(button,a) { min-height: 44px; }
+  .topnav-dropdown-item { border-radius: 8px; }
+  .topnav-dropdown-item:focus-visible { outline: 2px solid hsl(var(--ink)); outline-offset: -2px; }
+  .page-content :is(input,textarea,select):focus-visible { outline: 1px solid hsl(var(--ink)); outline-offset: 1px; }
+}
+@media (max-width: 639px) {
+  .page-content { padding-inline: 16px; }
+  .page-content :is(.dashboard-page,.training-page,.workout-detail) { padding-inline: 0; }
+  .dashboard-page > header { position: static; width: auto; height: auto; margin: 0 0 16px; padding: 0; overflow: visible; clip: auto; white-space: normal; }
+  .dashboard-page > header h1 { position: static; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; clip: auto; white-space: normal; }
+  .workout-detail-breadcrumb { margin-bottom: 8px; }
+  .workout-list-stagger > a { padding: 16px; }
+  .workout-details-body-map { display: flex; justify-content: center; }
+  .topnav-mega-panel { gap: 4px; }
+  .topnav-dropdown-item { padding: 10px; }
+  .topnav-dropdown-icon { width: 36px; height: 36px; }
+  .topnav-dropdown-main { min-height: 44px; }
+  .topnav-dropdown-points { padding-left: 52px; }
+}
+@media (max-width: 1280px) and (prefers-reduced-motion: reduce) {
+  .page-content *, .topnav-shell *, .glass-action-dialog, .glass-action-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
