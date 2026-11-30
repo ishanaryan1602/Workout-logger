@@ -900,3 +900,14 @@ html.light .glass-toast-error {
   from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   to { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.96); }
 }
+
+/* Shared glass history card state transition */
+.history-mobile-transform { overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .history-mobile-panel { animation: history-panel-morph 240ms cubic-bezier(.22,1,.36,1) both; }
+  .history-mobile-transform > .frost-pill { transition: color 220ms ease, background-color 220ms ease; }
+}
+@keyframes history-panel-morph {
+  from { opacity: 0; transform: translateY(5px) scale(.97); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
