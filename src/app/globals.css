@@ -1099,3 +1099,10 @@ html.light .history-mobile-glass {
 @media (max-width: 1280px) {
   .redesign-dashboard > section:last-child > .rd-heading { margin-bottom: 12px; }
 }
+
+@media (max-width: 1280px) {
+  .rd-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rd-stats .rd-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+  .rd-stats .rd-card:last-child strong { grid-column: 3; grid-row: 1; margin: 0; }
+  .rd-stats .rd-card:last-child span { grid-column: 2; grid-row: 1; font-size: 12px; }
+}
