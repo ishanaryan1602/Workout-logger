@@ -935,3 +935,22 @@ html.light .history-mobile-glass {
 @media (max-width: 1280px) {
   .topnav-dropdown-points { display: none; }
 }
+
+/* Mobile history focus: blur surrounding content without moving the active card. */
+@media (width < 640px) {
+  .site-header, .history-month-nav, .history-month-heading,
+  .history-entry-stagger, .history-timeline section > div[aria-hidden="true"] {
+    transition: filter 300ms ease-in-out;
+  }
+  body:has(.history-expand-toggle[aria-expanded="true"]) .site-header,
+  .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-month-nav,
+  .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-month-heading,
+  .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-timeline section > div[aria-hidden="true"],
+  .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-entry-stagger:not(:has(.history-expand-toggle[aria-expanded="true"])) {
+    filter: blur(8px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header, .history-month-nav, .history-month-heading,
+    .history-entry-stagger, .history-timeline section > div[aria-hidden="true"] { transition: none; }
+  }
+}
