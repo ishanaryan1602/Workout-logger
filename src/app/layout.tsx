@@ -2,6 +2,7 @@ import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { ClickPress } from "@/components/click-press";
 import { QueryProvider } from "@/components/query-provider";
+import { PwaRegister } from "@/components/pwa-register";
 import { RouteLoader } from "@/components/route-loader";
 import { Toaster } from "@/components/toaster";
 import "@fontsource/poppins/latin-300.css";
@@ -39,6 +40,7 @@ export default function RootLayout({
       </head>
       <body>
         <QueryProvider>
+          <PwaRegister />
           <ClickPress />
           <RouteLoader />
           <Toaster />

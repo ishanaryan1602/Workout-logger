@@ -6,8 +6,8 @@ import { getSyncState, setSyncState } from "@/lib/sync-state";
 
 const workers = new Map<string, Promise<void>>();
 
-function retryDelay(attempts: number): number {
-  return Math.min(60 * 60_000, 2 ** Math.min(attempts, 10) * 1_000);
+export function retryDelay(attempts: number): number {
+  return Math.min(60 * 60_000, 2 ** Math.min(attempts, 12) * 1_000);
 }
 
 function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof workoutSessionSchema.parse>) {
@@ -39,34 +39,17 @@ async function processMutation(mutation: PendingMutation): Promise<void> {
       return;
     }
     const input = workoutSessionSchema.parse(payload.input);
-    if (mutation.kind === "workout.create") {
-      const { error } = await supabase.from("workout_sessions").insert({
-        id: mutation.entityId,
-        user_id: mutation.userId,
-        day_key: input.dayKey,
-        template_version: 1,
-        started_at: input.startedAt.toISOString(),
-        completed_at: (input.completedAt ?? new Date()).toISOString(),
-        status: "completed",
-        notes: input.notes ?? null,
-      });
-      if (error) throw error;
-    } else {
-      const { error } = await supabase.from("workout_sessions").update({
-        started_at: input.startedAt.toISOString(),
-        completed_at: (input.completedAt ?? new Date()).toISOString(),
-        notes: input.notes ?? null,
-        updated_at: new Date().toISOString(),
-      }).eq("id", mutation.entityId);
-      if (error) throw error;
-      const { error: deleteError } = await supabase.from("workout_sets").delete().eq("session_id", mutation.entityId);
-      if (deleteError) throw deleteError;
-    }
     const rows = dbWorkoutRows(mutation.userId, mutation.entityId, input);
-    if (rows.length) {
-      const { error } = await supabase.from("workout_sets").insert(rows);
-      if (error) throw error;
-    }
+    const { error } = await supabase.rpc("save_workout", {
+      p_session_id: mutation.entityId,
+      p_day_key: input.dayKey,
+      p_template_version: 1,
+      p_started_at: input.startedAt.toISOString(),
+      p_completed_at: (input.completedAt ?? new Date()).toISOString(),
+      p_notes: input.notes ?? null,
+      p_sets: rows.map(({ session_id: _sessionId, user_id: _userId, ...row }) => row),
+    });
+    if (error) throw error;
     return;
   }
 

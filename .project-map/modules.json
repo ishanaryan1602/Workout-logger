@@ -381,6 +381,16 @@
       "feature": "history-timeline.tsx"
     },
     {
+      "id": "src.components.pwa-register.tsx",
+      "path": "src/components/pwa-register.tsx",
+      "type": "Component",
+      "symbols": [
+        "PwaRegister"
+      ],
+      "purpose": "Project module",
+      "feature": "pwa-register.tsx"
+    },
+    {
       "id": "src.components.query-provider.tsx",
       "path": "src/components/query-provider.tsx",
       "type": "Component",
@@ -750,10 +760,19 @@
       "feature": "supabase"
     },
     {
+      "id": "src.lib.sync-engine.test.ts",
+      "path": "src/lib/sync-engine.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "sync-engine.test.ts"
+    },
+    {
       "id": "src.lib.sync-engine.ts",
       "path": "src/lib/sync-engine.ts",
       "type": "Service",
       "symbols": [
+        "retryDelay",
         "syncPendingMutations",
         "installSyncListeners"
       ],
@@ -953,6 +972,11 @@
     {
       "source": "src.app.layout.tsx",
       "target": "@/components/query-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.layout.tsx",
+      "target": "@/components/pwa-register",
       "type": "IMPORTS"
     },
     {
@@ -1748,6 +1772,16 @@
     {
       "source": "src.lib.supabase.client.ts",
       "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.test.ts",
+      "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.test.ts",
+      "target": "@/lib/sync-state",
       "type": "IMPORTS"
     },
     {

@@ -306,6 +306,14 @@
       ]
     },
     {
+      "id": "src.components.pwa-register.tsx",
+      "path": "src/components/pwa-register.tsx",
+      "type": "Component",
+      "symbols": [
+        "PwaRegister"
+      ]
+    },
+    {
       "id": "src.components.query-provider.tsx",
       "path": "src/components/query-provider.tsx",
       "type": "Component",
@@ -609,10 +617,17 @@
       ]
     },
     {
+      "id": "src.lib.sync-engine.test.ts",
+      "path": "src/lib/sync-engine.test.ts",
+      "type": "Test",
+      "symbols": []
+    },
+    {
       "id": "src.lib.sync-engine.ts",
       "path": "src/lib/sync-engine.ts",
       "type": "Service",
       "symbols": [
+        "retryDelay",
         "syncPendingMutations",
         "installSyncListeners"
       ]

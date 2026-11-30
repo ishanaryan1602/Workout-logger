@@ -132,6 +132,11 @@
     },
     {
       "source": "src.app.layout.tsx",
+      "target": "@/components/pwa-register",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.layout.tsx",
       "target": "@/components/route-loader",
       "type": "IMPORTS"
     },
@@ -923,6 +928,16 @@
     {
       "source": "src.lib.supabase.client.ts",
       "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.test.ts",
+      "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.test.ts",
+      "target": "@/lib/sync-state",
       "type": "IMPORTS"
     },
     {
