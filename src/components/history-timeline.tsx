@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { Clipboard, Dumbbell, RulerDimensionLine, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
 
@@ -59,6 +60,21 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const deletedIdRef = useRef<string | null>(null);
   const [menuItem, setMenuItem] = useState<T | null>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
+  const tapRef = useRef<{ id: string; timer: number } | null>(null);
+  useEffect(() => () => { if (tapRef.current) window.clearTimeout(tapRef.current.timer); }, []);
+  function handleCardTap(item: T, href: Route, trigger: HTMLButtonElement, keyboard: boolean) {
+    const previous = tapRef.current;
+    if (previous) window.clearTimeout(previous.timer);
+    tapRef.current = null;
+    if (keyboard) { router.push(href); return; }
+    if (previous?.id === item.id) {
+      menuTriggerRef.current = trigger;
+      setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true);
+      return;
+    }
+    tapRef.current = { id: item.id, timer: window.setTimeout(() => { tapRef.current = null; router.push(href); }, 300) };
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuConfirm, setMenuConfirm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
@@ -446,10 +462,9 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:text-center sm:contents">
-                        <Link href={(viewHref ?? action.href) as Route} aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy")} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" />
+                        <button type="button" aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy") + "; double tap for actions"} aria-haspopup="dialog" aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute inset-0 z-10 touch-manipulation rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={(event) => handleCardTap(item, (viewHref ?? action.href) as Route, event.currentTarget, event.detail === 0)} onKeyDown={(event) => { if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) { event.preventDefault(); menuTriggerRef.current = event.currentTarget; setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true); } }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
-                            <button type="button" aria-label={"Actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-haspopup="dialog" aria-expanded={menuOpen && menuItem?.id === item.id} className="absolute -inset-2 z-20 rounded-full sm:hidden" onClick={(event) => { menuTriggerRef.current = event.currentTarget; setMenuConfirm(false); setDeleteError(""); setMenuItem(item); setMenuOpen(true); }} />
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
                             {itemIcon === "measurement" ? (
                               <RulerDimensionLine
