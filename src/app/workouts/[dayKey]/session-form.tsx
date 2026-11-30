@@ -321,7 +321,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
             );
           })}
         </div>
-        <aside className="space-y-4 min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16">
+        <aside className="hidden space-y-4 sm:block min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16">
           <WorkoutCompletionCard completedSets={completedSets} targetSets={totalSets} />
           <MuscleSetBreakdownCard items={breakdown} />
         </aside>
