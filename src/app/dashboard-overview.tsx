@@ -649,7 +649,7 @@ export function DashboardOverview() {
       </div>
 
       <aside className="space-y-4 max-sm:contents">
-        <Link href="/measurements" onClick={notifyRouteNavigation} className="block max-sm:order-2">
+        <Link href="/measurements" onClick={notifyRouteNavigation} className={today.getDay() === 6 ? "block max-sm:order-2" : "hidden sm:block"}>
           <Card className="flex flex-col justify-between p-5">
             <div>
               <div className="flex items-center justify-between gap-2">
