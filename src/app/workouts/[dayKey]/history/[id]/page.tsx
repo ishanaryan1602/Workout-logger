@@ -131,17 +131,15 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
     ? workout.exercises.reduce((total, exercise) => total + countCompletedDraftSets(drafts[exercise.exerciseId]), 0)
     : completedSets;
 
-  const breakdown = isEditing
-    ? muscleSetBreakdown(
+  const breakdown = muscleSetBreakdown(
         workout.exercises.map((exercise) => {
           return {
             id: exercise.exerciseId,
             sets: exercise.prescribedSets || exercise.sets.length,
-            completedSets: countCompletedDraftSets(drafts[exercise.exerciseId]),
+            completedSets: isEditing ? countCompletedDraftSets(drafts[exercise.exerciseId]) : exercise.sets.filter((set) => set.completed).length,
           };
         })
-      )
-    : [];
+      );
 
   function selectExercise(id: string) {
     setSelectedExerciseId(id);
@@ -375,8 +373,8 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           );
         })}
       </div>
-      {isEditing && (
-        <aside className="space-y-4 min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16">
+      {(
+        <aside className={cn("space-y-4 min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16", isEditing ? "hidden sm:block" : "sm:hidden")}>
           <div key="edit-completion" className={swapClass}>
             <WorkoutCompletionCard completedSets={liveCompletedSets} targetSets={setTarget} />
           </div>
