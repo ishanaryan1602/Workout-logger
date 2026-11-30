@@ -203,6 +203,7 @@ export function TopNav() {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollHidden, setScrollHidden] = useState(false);
   const [exitingMenu, setExitingMenu] = useState<string | null>(null);
   const [slideDir, setSlideDir] = useState<1 | -1 | 0>(0);
   const [nextWorkoutHref, setNextWorkoutHref] = useState("/workouts/push-a");
@@ -304,11 +305,36 @@ export function TopNav() {
   }
 
   useEffect(() => {
-    const syncScroll = () => setIsScrolled(window.scrollY > 0);
-    syncScroll();
-    window.addEventListener("scroll", syncScroll, { passive: true });
-    return () => window.removeEventListener("scroll", syncScroll);
-  }, []);
+    let lastY = Math.max(0, window.scrollY);
+    let distance = 0;
+    let frame = 0;
+    const syncScroll = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+      setIsScrolled(y > 0);
+      if (y <= 8 || !window.matchMedia("(max-width: 639px)").matches) {
+        distance = 0;
+        setScrollHidden(false);
+        return;
+      }
+      if (delta === 0) return;
+      distance = Math.sign(delta) === Math.sign(distance) ? distance + delta : delta;
+      if (Math.abs(distance) >= 8) {
+        setScrollHidden(distance > 0);
+        distance = 0;
+      }
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(syncScroll); };
+    setIsScrolled(lastY > 0);
+    setScrollHidden(false);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     closeMenu();
@@ -507,7 +533,7 @@ export function TopNav() {
   }
 
   return (
-    <div className="topnav-shell" onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
+    <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
       <div
         aria-hidden="true"
         onClick={closeMenu}
