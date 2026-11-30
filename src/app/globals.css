@@ -954,3 +954,14 @@ html.light .history-mobile-glass {
     .history-entry-stagger, .history-timeline section > div[aria-hidden="true"] { transition: none; }
   }
 }
+
+@media (width < 640px) {
+  /* Explicit focus state overrides completed entrance animations and their filter values. */
+  body:has(.history-expand-toggle[aria-expanded="true"]) .history-month-nav,
+  body:has(.history-expand-toggle[aria-expanded="true"]) .history-month-heading,
+  body:has(.history-expand-toggle[aria-expanded="true"]) .history-entry-stagger:not(:has(.history-expand-toggle[aria-expanded="true"])),
+  body:has(.history-expand-toggle[aria-expanded="true"]) .history-timeline section > div[aria-hidden="true"],
+  body:has(.history-expand-toggle[aria-expanded="true"]) .history-entry-stagger:has(.history-expand-toggle[aria-expanded="true"]) > div[aria-hidden="true"]:first-child {
+    filter: blur(8px) !important;
+  }
+}
