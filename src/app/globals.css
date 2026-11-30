@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 :root { --ink: 210 40% 98%; --paper: 0 0% 0%; --panel: 0 0% 7%; --muted: 215 14% 66%; --line: 0 0% 20%; --positive: 151 55% 50%; --caution: 37 92% 58%; --negative: 0 68% 60%; --amber: 37 92% 58%; --cyan: 194 92% 62%; --purple: 347 84% 60%; --font-geist: "Poppins", ui-sans-serif, sans-serif; }
-html.light { --ink: 216 32% 13%; --paper: 206 46% 96%; --panel: 204 58% 99%; --muted: 215 16% 43%; --line: 208 30% 84%; --positive: 151 55% 38%; --caution: 37 84% 44%; --negative: 0 68% 48%; --amber: 37 92% 52%; --cyan: 192 84% 44%; --purple: 347 78% 50%; }
+html.light { --ink: 216 32% 13%; --paper: 0 0% 100%; --panel: 204 58% 99%; --muted: 215 16% 43%; --line: 208 30% 84%; --positive: 151 55% 38%; --caution: 37 84% 44%; --negative: 0 68% 48%; --amber: 37 92% 52%; --cyan: 192 84% 44%; --purple: 347 78% 50%; }
 html[data-accent="purple"] { --purple: 292 84% 64%; } html[data-accent="orchid"] { --purple: 292 84% 64%; } html[data-accent="blue"] { --purple: 217 91% 62%; } html.light[data-accent="blue"] { --purple: 217 89% 52%; } html[data-accent="red"] { --purple: 347 84% 60%; } html.light[data-accent="red"] { --purple: 347 78% 50%; } html[data-accent="orange"] { --purple: 38 92% 50%; } html[data-accent="yellow"] { --purple: 48 96% 53%; } html[data-accent="green"] { --purple: 142 71% 45%; } html[data-accent="emerald"] { --purple: 160 84% 39%; }
 html[data-font="poppins"] { --font-geist: "Poppins", ui-sans-serif, sans-serif; } html[data-font="inter"] { --font-geist: "Inter", ui-sans-serif, sans-serif; } html[data-font="roboto"] { --font-geist: "Roboto", ui-sans-serif, sans-serif; }
 * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
@@ -11,27 +11,8 @@ html { min-height: 100%; background: #000; background: hsl(var(--paper)); color-
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 html.light { color-scheme: light; }
 body { min-height: 100vh; background-color: #000; color: hsl(var(--ink)); font-family: var(--font-geist), ui-sans-serif, sans-serif; margin: 0; }
-body, .route-loader-surface {
-  background:
-    radial-gradient(ellipse 50% 44% at 14% 8%, rgb(190 74 112 / .20) 0%, rgb(136 44 88 / .09) 44%, transparent 74%),
-    radial-gradient(ellipse 42% 34% at 44% 14%, rgb(148 76 138 / .14) 0%, rgb(102 52 114 / .06) 46%, transparent 72%),
-    radial-gradient(ellipse 42% 40% at 76% 10%, rgb(56 96 208 / .20) 0%, rgb(36 62 152 / .09) 46%, transparent 74%),
-    radial-gradient(ellipse 46% 50% at 14% 88%, rgb(112 72 204 / .18) 0%, rgb(74 46 148 / .08) 46%, transparent 74%),
-    radial-gradient(ellipse 50% 54% at 84% 72%, rgb(38 78 148 / .15) 0%, rgb(22 46 96 / .07) 48%, transparent 76%),
-    #000;
-}
-html.light body { background-color: #f4f5f8; }
-html.light body, html.light .route-loader-surface {
-  background:
-    radial-gradient(ellipse 54% 48% at 14% 8%, rgb(250 184 152 / .48) 0%, rgb(244 154 122 / .22) 48%, transparent 76%),
-    radial-gradient(ellipse 44% 36% at 46% 18%, rgb(240 188 104 / .32) 0%, rgb(226 168 82 / .14) 50%, transparent 74%),
-    radial-gradient(ellipse 34% 38% at 68% 12%, rgb(96 154 250 / .34) 0%, rgb(120 170 250 / .14) 50%, transparent 74%),
-    radial-gradient(ellipse 48% 54% at 12% 88%, rgb(186 156 250 / .42) 0%, rgb(166 138 240 / .18) 48%, transparent 76%),
-    radial-gradient(ellipse 52% 56% at 48% 82%, rgb(198 220 206 / .38) 0%, rgb(210 226 218 / .16) 52%, transparent 78%),
-    radial-gradient(ellipse 58% 64% at 90% 56%, rgb(214 224 238 / .52) 0%, rgb(228 235 244 / .24) 56%, transparent 82%),
-    linear-gradient(125deg, #faf2ef 0%, #f1f5f3 50%, #eef2f8 100%);
-}
-body, html.light body { background-attachment: fixed; }
+body, .route-loader-surface { background: #000; }
+html.light body, html.light .route-loader-surface { background: #fff; }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: flex-start; justify-content: stretch; padding: 0; pointer-events: none; }
 .top-nav, .apple-nav { pointer-events: auto; }
 .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
