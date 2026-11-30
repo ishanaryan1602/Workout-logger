@@ -196,6 +196,7 @@ export function RouteLoader() {
 
   const startNavigation = useCallback(
     (fromUrl: string) => {
+      if (phaseRef.current === "visible") return;
       const alreadyVisible = phaseRef.current === "visible";
       clearTimers();
 
@@ -260,6 +261,8 @@ export function RouteLoader() {
       const anchor = target.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
       if (anchor.hasAttribute("data-no-loader")) return;
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.pathname === window.location.pathname) return;
 
       if (
         !isNavigableUrl(
@@ -286,14 +289,14 @@ export function RouteLoader() {
       }
     }
 
+    let boundaryWasActive = hasLoadingBoundary();
     const observer = new MutationObserver(() => {
-      if (phaseRef.current === "visible" && !exitScheduledRef.current) return;
       const loadingBoundaryActive = hasLoadingBoundary();
-      const blockingDataArrivedDuringExit = hasBlockingDataBoundary() &&
-        (phaseRef.current === "exiting" || exitScheduledRef.current);
-      if ((loadingBoundaryActive && phaseRef.current === "idle") || blockingDataArrivedDuringExit) {
+      if (phaseRef.current !== "idle") { boundaryWasActive = loadingBoundaryActive; return; }
+      if (loadingBoundaryActive && !boundaryWasActive) {
         startNavigation(lastSettledUrlRef.current);
       }
+      boundaryWasActive = loadingBoundaryActive;
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
