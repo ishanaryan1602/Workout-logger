@@ -113,7 +113,7 @@ export default function Settings() {
           {configured && user && (
             <div className="mt-10 border-t border-line/50 pt-6">
               <p className="text-xs uppercase tracking-[.16em] text-muted">Signed in account</p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-4 sm:mt-3">
                 <p className="text-sm font-medium text-ink">{user.email}</p>
                 <Button variant="outline" onClick={() => void signOut()}>
                   Sign out
