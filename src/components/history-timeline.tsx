@@ -369,7 +369,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       </Dialog.Root>
       {menuItem && createPortal(
         <div className="fixed inset-0 z-[70] sm:hidden" style={{ pointerEvents: menuOpen ? "auto" : "none" }}>
-          <button type="button" aria-label="Close actions" tabIndex={-1} className="absolute inset-0 h-full w-full bg-paper/20 backdrop-blur-lg transition-opacity duration-[260ms] motion-reduce:transition-none" style={{ opacity: menuOpen ? 1 : 0 }} onClick={closeMenu} />
+          <button type="button" aria-label="Close actions" tabIndex={-1} className="absolute inset-0 h-full w-full bg-paper/20 backdrop-blur-[11px] transition-opacity duration-[260ms] motion-reduce:transition-none" style={{ opacity: menuOpen ? 1 : 0 }} onClick={closeMenu} />
           <div data-date-actions-open={menuOpen} className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center" style={{ top: menuTop }}>
             <button type="button" aria-label="Close actions" aria-expanded={menuOpen} onClick={closeMenu} className="frost-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition-opacity duration-200" style={{ opacity: menuOpen ? 1 : 0 }}>•••</button>
             <div aria-hidden={!menuOpen} inert={!menuOpen} className={"glass-date-action-panel absolute left-1/2 top-full mt-2 " + (menuConfirm ? "w-60" : "w-44")}>
