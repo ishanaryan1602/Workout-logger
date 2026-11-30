@@ -354,11 +354,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       </Dialog.Root>
       <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
         <Dialog.Portal>
-          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] bg-black/40 backdrop-blur-[5px] sm:hidden" />
-          <Dialog.Content className="history-mobile-modal history-mobile-transform frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl px-4 pb-4 pt-8 !shadow-none outline-none sm:hidden"
+          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] backdrop-blur-[5px] sm:hidden" />
+          <Dialog.Content className="history-mobile-modal history-mobile-transform frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
             onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}
             onEscapeKeyDown={(event) => { if (menuConfirm) { event.preventDefault(); if (!deleting) setMenuConfirm(false); } }}>
-            <span className="frost-pill absolute left-1/2 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-ink" aria-hidden="true">
+            <span className="frost-pill mx-auto mb-3 flex size-12 items-center justify-center rounded-full text-ink" aria-hidden="true">
               {menuConfirm ? <Trash2 className="size-6 text-negative" /> : itemIcon === "measurement" ? <RulerDimensionLine className="size-6" /> : <Dumbbell className="size-6" />}
             </span>
             {menuItem && (() => {
