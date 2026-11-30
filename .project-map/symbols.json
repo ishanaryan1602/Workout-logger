@@ -551,6 +551,12 @@
       ]
     },
     {
+      "id": "src.lib.local-mutations.ts",
+      "path": "src/lib/local-mutations.ts",
+      "type": "Service",
+      "symbols": []
+    },
+    {
       "id": "src.lib.logger.index.ts",
       "path": "src/lib/logger/index.ts",
       "type": "Service",
@@ -583,6 +589,15 @@
         "SupabaseNotConfiguredError",
         "AuthenticationRequiredError",
         "getSupabaseClient"
+      ]
+    },
+    {
+      "id": "src.lib.sync-engine.ts",
+      "path": "src/lib/sync-engine.ts",
+      "type": "Service",
+      "symbols": [
+        "syncPendingMutations",
+        "installSyncListeners"
       ]
     },
     {

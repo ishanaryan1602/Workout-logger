@@ -2,6 +2,9 @@ import { measurementSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalMeasurements, writeLocalMeasurements } from "@/lib/local-cache";
+import { deleteLocalMeasurement, saveLocalMeasurement } from "@/lib/local-mutations";
+import { newMutationId } from "@/lib/local-db";
+import { syncPendingMutations } from "@/lib/sync-engine";
 import type { MeasurementRecord } from "@/types";
 
 export type MeasurementRow = {
@@ -104,6 +107,26 @@ export async function upsertMeasurement(input: SaveMeasurementInput): Promise<Me
   invalidateList();
   const payload = measurementSchema.parse(input);
   const user = await requireAuthenticatedUser();
+  const existing = (await readLocalMeasurements(user.id)).find(
+    (measurement) => new Date(measurement.measuredAt).toISOString().slice(0, 10) === payload.measuredAt.toISOString().slice(0, 10),
+  );
+  const localMeasurement: MeasurementRecord = {
+    id: existing?.id ?? newMutationId(),
+    measuredAt: payload.measuredAt.toISOString(),
+    bodyWeightKg: payload.bodyWeightKg,
+    leftArmCm: payload.leftArmCm,
+    rightArmCm: payload.rightArmCm,
+    chestCm: payload.chestCm,
+    waistCm: payload.waistCm,
+    shouldersCm: payload.shouldersCm,
+    leftThighCm: payload.leftThighCm,
+    rightThighCm: payload.rightThighCm,
+    notes: payload.notes,
+  };
+  if (await saveLocalMeasurement(user.id, localMeasurement, "measurement.upsert", { input: payload, id: localMeasurement.id })) {
+    void syncPendingMutations(user.id);
+    return localMeasurement;
+  }
   const supabase = getSupabaseClient();
 
   const { data, error } = await supabase
@@ -129,7 +152,24 @@ export async function updateMeasurement(
 ): Promise<MeasurementRecord> {
   invalidateList();
   const payload = measurementSchema.parse(input);
-  await requireAuthenticatedUser();
+  const user = await requireAuthenticatedUser();
+  const localMeasurement: MeasurementRecord = {
+    id,
+    measuredAt: payload.measuredAt.toISOString(),
+    bodyWeightKg: payload.bodyWeightKg,
+    leftArmCm: payload.leftArmCm,
+    rightArmCm: payload.rightArmCm,
+    chestCm: payload.chestCm,
+    waistCm: payload.waistCm,
+    shouldersCm: payload.shouldersCm,
+    leftThighCm: payload.leftThighCm,
+    rightThighCm: payload.rightThighCm,
+    notes: payload.notes,
+  };
+  if (await saveLocalMeasurement(user.id, localMeasurement, "measurement.update", { input: payload, id })) {
+    void syncPendingMutations(user.id);
+    return localMeasurement;
+  }
   const supabase = getSupabaseClient();
 
   const { data, error } = await supabase
@@ -146,7 +186,11 @@ export async function updateMeasurement(
 
 export async function deleteMeasurement(id: string): Promise<void> {
   invalidateList();
-  await requireAuthenticatedUser();
+  const user = await requireAuthenticatedUser();
+  if (await deleteLocalMeasurement(user.id, id)) {
+    void syncPendingMutations(user.id);
+    return;
+  }
   const supabase = getSupabaseClient();
   const { error } = await supabase.from("measurements").delete().eq("id", id);
   if (error) throw error;

@@ -678,6 +678,14 @@
       "feature": "local-db.ts"
     },
     {
+      "id": "src.lib.local-mutations.ts",
+      "path": "src/lib/local-mutations.ts",
+      "type": "Service",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "local-mutations.ts"
+    },
+    {
       "id": "src.lib.logger.index.ts",
       "path": "src/lib/logger/index.ts",
       "type": "Service",
@@ -719,6 +727,17 @@
       ],
       "purpose": "Project module",
       "feature": "supabase"
+    },
+    {
+      "id": "src.lib.sync-engine.ts",
+      "path": "src/lib/sync-engine.ts",
+      "type": "Service",
+      "symbols": [
+        "syncPendingMutations",
+        "installSyncListeners"
+      ],
+      "purpose": "Project module",
+      "feature": "sync-engine.ts"
     },
     {
       "id": "src.lib.toast.test.ts",
@@ -1338,6 +1357,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.auth-provider.tsx",
+      "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.click-press.tsx",
       "target": "@/lib/click-press",
       "type": "IMPORTS"
@@ -1494,6 +1518,21 @@
     },
     {
       "source": "src.features.measurements.repository.ts",
+      "target": "@/lib/local-mutations",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.measurements.repository.ts",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.measurements.repository.ts",
+      "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.measurements.repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
@@ -1574,6 +1613,21 @@
     },
     {
       "source": "src.features.workouts.repository.ts",
+      "target": "@/lib/local-mutations",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.repository.ts",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.repository.ts",
+      "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
@@ -1598,6 +1652,16 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.lib.local-mutations.ts",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.local-mutations.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.lib.route-loader.test.ts",
       "target": "./route-loader",
       "type": "IMPORTS"
@@ -1605,6 +1669,21 @@
     {
       "source": "src.lib.supabase.client.ts",
       "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.ts",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.ts",
+      "target": "@/lib/local-db",
       "type": "IMPORTS"
     },
     {

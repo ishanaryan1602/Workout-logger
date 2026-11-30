@@ -12,6 +12,7 @@ import type { User } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { installSyncListeners } from "@/lib/sync-engine";
 
 type AuthContextValue = {
   user: User | null;
@@ -73,6 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
     };
   }, [configured]);
+
+  useEffect(() => {
+    if (!user) return;
+    return installSyncListeners(user.id);
+  }, [user]);
 
   useEffect(() => {
     if (!configured || loading) return;

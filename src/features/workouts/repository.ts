@@ -3,6 +3,9 @@ import { workoutSessionSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalWorkout, readLocalWorkouts, writeLocalWorkouts } from "@/lib/local-cache";
+import { deleteLocalWorkout, saveLocalWorkout } from "@/lib/local-mutations";
+import { newMutationId } from "@/lib/local-db";
+import { syncPendingMutations } from "@/lib/sync-engine";
 import type { DayKey, LoggedExercise, LoggedSet, WorkoutSessionRecord } from "@/types";
 
 export type WorkoutSetRow = {
@@ -147,6 +150,25 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
   invalidateList();
   const payload = workoutSessionSchema.parse(input);
   const user = await requireAuthenticatedUser();
+  const localWorkout: WorkoutSessionRecord = {
+    id: newMutationId(),
+    dayKey: payload.dayKey,
+    templateVersion: 1,
+    startedAt: payload.startedAt.toISOString(),
+    completedAt: (payload.completedAt ?? new Date()).toISOString(),
+    status: "completed",
+    notes: payload.notes,
+    exercises: WORKOUT_TEMPLATE[payload.dayKey].exercises.map((exercise) => ({
+      exerciseId: exercise.id,
+      exerciseName: exercise.name,
+      prescribedSets: exercise.sets,
+      sets: payload.exercises.find((entry) => entry.exerciseId === exercise.id)?.sets ?? [],
+    })),
+  };
+  if (await saveLocalWorkout(user.id, localWorkout, "workout.create", { input: payload, id: localWorkout.id })) {
+    void syncPendingMutations(user.id);
+    return localWorkout;
+  }
   const supabase = getSupabaseClient();
   const day = WORKOUT_TEMPLATE[payload.dayKey];
 
@@ -206,10 +228,25 @@ export async function updateWorkout(
   invalidateList();
   const payload = workoutSessionSchema.parse(input);
   const user = await requireAuthenticatedUser();
-  const supabase = getSupabaseClient();
-
   const existing = await getWorkoutById(id);
   if (!existing) throw new Error("Workout not found");
+  const localWorkout: WorkoutSessionRecord = {
+    ...existing,
+    startedAt: payload.startedAt.toISOString(),
+    completedAt: (payload.completedAt ?? new Date()).toISOString(),
+    notes: payload.notes,
+    exercises: WORKOUT_TEMPLATE[existing.dayKey].exercises.map((exercise) => ({
+      exerciseId: exercise.id,
+      exerciseName: exercise.name,
+      prescribedSets: exercise.sets,
+      sets: payload.exercises.find((entry) => entry.exerciseId === exercise.id)?.sets ?? [],
+    })),
+  };
+  if (await saveLocalWorkout(user.id, localWorkout, "workout.update", { input: payload, id })) {
+    void syncPendingMutations(user.id);
+    return localWorkout;
+  }
+  const supabase = getSupabaseClient();
 
   const { error: sessionError } = await supabase
     .from("workout_sessions")
@@ -275,7 +312,11 @@ export async function updateWorkout(
 
 export async function deleteWorkout(id: string): Promise<void> {
   invalidateList();
-  await requireAuthenticatedUser();
+  const user = await requireAuthenticatedUser();
+  if (await deleteLocalWorkout(user.id, id)) {
+    void syncPendingMutations(user.id);
+    return;
+  }
   const supabase = getSupabaseClient();
   const { error } = await supabase.from("workout_sessions").delete().eq("id", id);
   if (error) throw error;
