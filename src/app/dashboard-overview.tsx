@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Route } from "next";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addDays, endOfDay, format, isAfter, isSameDay, parseISO, startOfDay, startOfWeek } from "date-fns";
 import {
@@ -35,6 +35,17 @@ const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "legs-b"; dayLa
 
 export function DashboardOverview() {
   const router = useRouter();
+  const footerEndRef = useRef<HTMLDivElement>(null);
+  const [footerDocked, setFooterDocked] = useState(true);
+  useEffect(() => {
+    const end = footerEndRef.current;
+    if (!end) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setFooterDocked(!entry.isIntersecting);
+    }, { threshold: 1 });
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, []);
   const [workouts, setWorkouts] = useState<WorkoutSessionRecord[]>([]);
   const [measurements, setMeasurements] = useState<MeasurementRecord[]>([]);
   const [dataReady, setDataReady] = useState(false);
@@ -592,14 +603,7 @@ export function DashboardOverview() {
           </Link>
         </section>
 
-        <div className="dashboard-mobile-actions relative z-10 grid grid-cols-2 gap-3 sm:hidden max-sm:order-5">
-          <Link href="/training?section=workouts&mode=log" data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
-            Log workout
-          </Link>
-          <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
-            Log measurement
-          </Link>
-        </div>
+>
 
         <section aria-label="Program splits" className="pt-5 max-sm:hidden">
           <h2 className="mb-2.5 text-base font-medium tracking-tight text-ink">Workout splits</h2>
@@ -764,6 +768,15 @@ export function DashboardOverview() {
         </div>
       </aside>
       </div>
+        <div className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
+          <Link href="/training?section=workouts&mode=log" data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+            Log workout
+          </Link>
+          <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+            Log measurement
+          </Link>
+        </div
+      <div ref={footerEndRef} className="h-px sm:hidden" aria-hidden="true" />
     </div>
   );
 }
