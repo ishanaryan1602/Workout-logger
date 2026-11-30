@@ -83,12 +83,6 @@ export default function Settings() {
       sidebarAriaLabel="Settings sections"
       contentClassName="settings-content min-h-64"
     >
-      {user && (
-        <div className="mb-6 flex items-center justify-between gap-3 min-[1281px]:hidden">
-          <span className="text-sm text-muted">Sync status</span>
-          <div className="rounded-lg border border-line/70"><SyncStatus /></div>
-        </div>
-      )}
       {active === "program" && (
         <section>
           <h2 className="text-xl font-medium">Program</h2>
@@ -121,6 +115,10 @@ export default function Settings() {
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Signed in account</p>
               <div className="mt-0 flex flex-wrap items-start justify-between gap-4 sm:mt-3 sm:items-center">
                 <p className="text-sm font-medium text-ink">{user.email}</p>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-sm text-muted">Sync status</span>
+                <div className="rounded-lg border border-line/70"><SyncStatus /></div>
               </div>
             </div>
           )}

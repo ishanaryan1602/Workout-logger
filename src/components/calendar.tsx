@@ -1,5 +1,8 @@
 "use client";
 
+import { SyncStatus } from "@/components/sync-status";
+
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isAfter, isSameDay, isSameMonth, startOfMonth, startOfToday, startOfWeek, subMonths } from "date-fns";
 
@@ -111,6 +114,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
   }, [month, layout]);
 
   return <div className={isMini ? "flex h-full w-full flex-col" : "w-full"} onMouseLeave={() => setHoveredDate(undefined)}>
+    {showMarkers && <div className="flex justify-end"><SyncStatus contextual /></div>}
     {!isMini && !hideHeader && (
       <div className="flex items-center justify-center gap-6 pb-4 pt-0 sm:gap-24 sm:pb-[50px]">
         <button type="button" aria-label="Previous month" onClick={() => { setInternalTransition("previous"); moveMonth("previous"); }} className="card-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-ink"><svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="m15 18-6-6 6-6" /></svg></button>

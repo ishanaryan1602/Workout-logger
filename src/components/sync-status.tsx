@@ -7,7 +7,7 @@ import { getLocalDatabase } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
 import { getSyncState, subscribeSyncState } from "@/lib/sync-state";
 
-export function SyncStatus() {
+export function SyncStatus({ contextual = false }: { contextual?: boolean } = {}) {
   const { user } = useAuth();
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
@@ -38,6 +38,11 @@ export function SyncStatus() {
 
   if (!user) return null;
   const label = !online ? "Offline" : syncState === "failed" ? "Sync failed" : syncState === "syncing" ? "Synchronizing" : pending > 0 ? `${pending} pending` : "Synced";
+  if (contextual) return label === "Synced" ? null : (
+    <span role="status" className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-caution">
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />{label}
+    </span>
+  );
   return (
     <button
       type="button"
