@@ -1032,3 +1032,24 @@ html.light .history-mobile-glass {
 @media (max-width: 1280px) and (prefers-reduced-motion: reduce) {
   .page-content *, .topnav-shell *, .glass-action-dialog, .glass-action-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+@media (max-width: 1280px) {
+  .responsive-bottom-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); position: fixed; inset: auto 0 0; z-index: 29; padding: 8px 12px max(8px,env(safe-area-inset-bottom)); background: hsl(var(--paper) / .96); border-top: 1px solid hsl(var(--line)); backdrop-filter: blur(12px); }
+  .responsive-bottom-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 44px; color: hsl(var(--muted)); font-size: 10px; text-decoration: none; }
+  .responsive-bottom-link:is(:hover,:focus-visible) { color: hsl(var(--ink)); }
+  .page-content { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .history-scroll { scroll-padding-bottom: 88px; }
+  .history-month-nav button[aria-pressed="true"] { border-color: hsl(var(--ink)) !important; color: hsl(var(--ink)); }
+  .history-view .frost-card { border-radius: 12px; }
+  .glass-action-dialog { overflow-y: auto; }
+  .workout-details-body-map { max-width: 100%; }
+}
+@media (max-width: 639px) {
+  .history-header { position: static; width: auto; height: auto; margin: 0 0 16px; padding: 0; overflow: visible; clip: auto; white-space: normal; }
+  .history-header a { display: inline-flex; }
+  .history-scroll { margin-inline: -16px; padding-inline: 16px; padding-bottom: 88px; }
+  .history-month-heading { font-size: 14px; }
+  .dashboard-page section[aria-label="Training summary metrics"] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); order: 2; gap: 8px; }
+  .dashboard-page section[aria-label="Training summary metrics"] .frost-card { min-height: 120px; padding: 12px; }
+  .dashboard-page section[aria-label="Training summary metrics"] .frost-card p { overflow-wrap: anywhere; }
+}
