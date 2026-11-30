@@ -354,8 +354,8 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       </Dialog.Root>
       <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
         <Dialog.Portal>
-          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] bg-paper/20 backdrop-blur-[8px] sm:hidden" />
-          <Dialog.Content className="history-mobile-modal history-mobile-transform frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl px-5 pb-5 pt-9 !shadow-none outline-none sm:hidden"
+          <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] bg-black/40 backdrop-blur-[5px] sm:hidden" />
+          <Dialog.Content className="history-mobile-modal history-mobile-transform frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl px-4 pb-4 pt-8 !shadow-none outline-none sm:hidden"
             onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}
             onEscapeKeyDown={(event) => { if (menuConfirm) { event.preventDefault(); if (!deleting) setMenuConfirm(false); } }}>
             <span className="frost-pill absolute left-1/2 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-ink" aria-hidden="true">
@@ -368,7 +368,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
               const buttonClass = "card-btn-secondary flex h-11 w-full items-center justify-center rounded-xl px-3 text-sm font-medium disabled:opacity-60";
               return <div key={menuConfirm ? "delete" : "actions"} className="history-mobile-panel grid gap-2 text-center">
                 <Dialog.Title className="text-base font-medium text-ink">{menuConfirm ? deleteConfirmMessage : format(parseISO(getDate(menuItem)), "d MMMM yyyy")}</Dialog.Title>
-                <Dialog.Description className="mb-3 text-sm leading-5 text-muted">{menuConfirm ? "This permanently removes the entry from your history." : getSummary(menuItem)}</Dialog.Description>
+                <Dialog.Description className="mb-2 text-sm leading-5 text-muted">{menuConfirm ? "This permanently removes the entry from your history." : getSummary(menuItem)}</Dialog.Description>
                 {menuConfirm ? <>
                   {deleteError && <p role="alert" className="text-xs text-negative">{deleteError}</p>}
                   <button type="button" disabled={deleting} className={buttonClass + " text-negative"} onClick={async () => {
@@ -383,12 +383,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     finally { setDeleting(false); }
                   }}>{deleting ? "Deleting…" : "Confirm delete"}</button>
                   <button type="button" disabled={deleting} className={buttonClass} onClick={() => { setDeleteError(""); setMenuConfirm(false); }}>Cancel</button>
-                </> : <>
+                </> : <div className="grid grid-cols-3 gap-2">
                   {view && <Link href={view as Route} className="card-btn flex h-11 w-full items-center justify-center rounded-xl text-sm font-medium" onClick={closeMenu}>View</Link>}
                   {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
                   <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
-                  <button type="button" className={buttonClass} onClick={closeMenu}>Cancel</button>
-                </>}
+                </div>}
               </div>;
             })()}
           </Dialog.Content>
