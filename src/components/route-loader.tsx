@@ -6,10 +6,10 @@ import { isNavigableUrl, ROUTE_START_EVENT } from "@/lib/route-loader";
 
 type LoaderPhase = "idle" | "visible" | "exiting";
 
-const MIN_VISIBLE_MS = 180;
-const COMPLETE_HOLD_MS = 120;
-const EXIT_DURATION_MS = 450;
-const REVEAL_LEAD_MS = 100;
+const MIN_VISIBLE_MS = 60;
+const COMPLETE_HOLD_MS = 0;
+const EXIT_DURATION_MS = 150;
+const REVEAL_LEAD_MS = 150;
 const MAX_WAIT_MS = 6000;
 
 function hasBlockingDataBoundary() {
@@ -177,7 +177,7 @@ export function RouteLoader() {
       const rate = canFinish ? 14 : current < 45 ? 5.2 : current < 70 ? 2.4 : 0.85;
       let next = current + (target - current) * (1 - Math.exp(-rate * dt));
 
-      if (canFinish && next >= 99.4) {
+      if (canFinish) {
         next = 100;
         progressRef.current = 100;
         applyProgressVisuals(100);
@@ -228,10 +228,11 @@ export function RouteLoader() {
 
       safetyTimerRef.current = window.setTimeout(() => {
         safetyTimerRef.current = null;
-        if (!hasBlockingDataBoundary()) pageReadyRef.current = true;
+        applyProgressVisuals(100);
+        startExitSequence();
       }, MAX_WAIT_MS);
     },
-    [applyProgressVisuals, clearTimers, runProgressLoop, setPhaseSync]
+    [applyProgressVisuals, clearTimers, runProgressLoop, setPhaseSync, startExitSequence]
   );
 
   useLayoutEffect(() => {
@@ -286,6 +287,7 @@ export function RouteLoader() {
     }
 
     const observer = new MutationObserver(() => {
+      if (phaseRef.current === "visible" && !exitScheduledRef.current) return;
       const loadingBoundaryActive = hasLoadingBoundary();
       const blockingDataArrivedDuringExit = hasBlockingDataBoundary() &&
         (phaseRef.current === "exiting" || exitScheduledRef.current);
