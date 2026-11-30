@@ -65,22 +65,15 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   useLayoutEffect(() => {
     const panel = expandedPanelRef.current;
     if (!expandedId || !panel) return;
-    const scroller = panel.closest<HTMLElement>(".history-scroll");
-    if (!scroller) return;
     let frame = 0;
+    const started = performance.now();
     const follow = () => {
-      const bounds = scroller.getBoundingClientRect();
-      const bottom = Math.min(bounds.bottom, window.visualViewport?.height ?? window.innerHeight);
-      const overflow = panel.getBoundingClientRect().bottom + 16 - bottom;
-      if (overflow > 0) scroller.scrollTop += overflow;
+      panel.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      if (performance.now() - started < 450) frame = requestAnimationFrame(follow);
     };
-    const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(follow); });
-    observer.observe(panel);
-    const wrapper = panel.parentElement;
-    if (wrapper) observer.observe(wrapper);
     follow();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [expandedId, inlineConfirm]);
+    return () => cancelAnimationFrame(frame);
+  }, [expandedId, inlineConfirm, inlineError]);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -393,7 +386,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           );
         })}
       </nav>
-      <div className="history-scroll max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
+      <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
         <div
           key={displayedMonth ?? "all"}
           className={`history-timeline history-filter-${filterPhase} relative sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
@@ -501,7 +494,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                                 <button type="button" disabled={inlineDeleting} className="card-btn-secondary rounded-xl px-4 py-2 text-xs" onClick={() => { setInlineConfirm(null); setInlineError(""); }}>Cancel</button>
                                 <button type="button" disabled={inlineDeleting} className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={async () => { if (inlineDeleting) return; setInlineDeleting(true); setInlineError(""); try { await deleteItem(item.id); setItems(current => current.filter(record => record.id !== item.id)); setExpandedId(null); setInlineConfirm(null); } catch { setInlineError("Could not delete this entry. Please try again."); } finally { setInlineDeleting(false); } }}>{inlineDeleting ? "Deleting…" : "Confirm"}</button>
                               </div>
-                            </> : <div className="mt-4 flex justify-end gap-2">
+                            </> : <div className="flex justify-end gap-2">
                               <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary rounded-xl px-4 py-2 text-xs">Edit</Link>
                               <button type="button" className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete {itemIcon === "measurement" ? "measurement" : "workout"}</button>
                             </div>}
