@@ -1017,3 +1017,20 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .topnav-shell.is-scroll-hidden:focus-within { transform: translateY(0); pointer-events: auto; }
   @media (prefers-reduced-motion: reduce) { .topnav-shell { transition: none; } }
 }
+
+/* Fit workout preview pages into the mobile viewport, without affecting logging. */
+@media (width < 640px) {
+  .page-content:has(.workout-details-body-map) { height: 100dvh; box-sizing: border-box; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .workout-detail:has(.workout-details-body-map) { height: 100%; min-height: 0; }
+  .workout-detail:has(.workout-details-body-map) .detail-layout-shell { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .workout-detail:has(.workout-details-body-map) .detail-layout-main { flex: 1; min-height: 0; }
+  .workout-detail:has(.workout-details-body-map) .detail-layout-main > div:has(> .workout-details-body-map) { justify-content: flex-start; min-height: 0; }
+  .workout-detail:has(.workout-details-body-map) [aria-label="Exercises"] { margin-bottom: clamp(8px, 2dvh, 20px); flex-shrink: 0; }
+  .workout-details-body-map { flex: 1 1 0; min-height: 0; margin-bottom: 0; container-type: size; }
+  .workout-details-body-map .body-map-panel, .workout-details-body-map .body-map-visual, .workout-details-body-map .body-map-view-layer, .workout-details-body-map .body-map-svg { min-height: 0; height: 100%; }
+  .workout-details-body-map .body-map-view-layer { width: 50%; }
+  .workout-details-body-map .body-map-svg { display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .workout-details-body-map .body-map-svg svg { width: auto; max-width: 100%; height: auto; max-height: 100cqh; }
+  .workout-details-body-map + .workout-details-scroll { min-height: 0; padding-bottom: 0 !important; }
+  .workout-details-scroll .workout-exercise-item > div:not(:has(.text-caution)) { display: none; }
+}
