@@ -84,21 +84,23 @@ export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRec
   };
 }
 
+let listCache: { userId: string; expires: number; promise: Promise<WorkoutSessionRecord[]> } | undefined;
+function invalidateList() { listCache = undefined; }
+
 export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
   if (!isSupabaseConfigured()) return [];
   const supabase = getSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return [];
-
-  const { data, error } = await supabase
-    .from("workout_sessions")
-    .select(SESSION_SELECT)
-    .order("started_at", { ascending: false });
-
-  if (error) throw error;
-  return (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { invalidateList(); return []; }
+  const userId = session.user.id;
+  if (listCache?.userId === userId && listCache.expires > Date.now()) return listCache.promise;
+  const promise = (async () => {
+    const { data, error } = await supabase.from("workout_sessions").select(SESSION_SELECT).eq("user_id", userId).order("started_at", { ascending: false });
+    if (error) throw error;
+    return (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
+  })();
+  listCache = { userId, expires: Date.now() + 30000, promise };
+  try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
 }
 
 export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord | null> {
@@ -115,6 +117,7 @@ export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord |
 }
 
 export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSessionRecord> {
+  invalidateList();
   const payload = workoutSessionSchema.parse(input);
   const user = await requireAuthenticatedUser();
   const supabase = getSupabaseClient();
@@ -165,6 +168,7 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
 
   const created = await getWorkoutById(session.id);
   if (!created) throw new Error("Workout session created but could not be reloaded");
+  invalidateList();
   return created;
 }
 
@@ -172,6 +176,7 @@ export async function updateWorkout(
   id: string,
   input: SaveWorkoutInput
 ): Promise<WorkoutSessionRecord> {
+  invalidateList();
   const payload = workoutSessionSchema.parse(input);
   const user = await requireAuthenticatedUser();
   const supabase = getSupabaseClient();
@@ -237,12 +242,15 @@ export async function updateWorkout(
 
   const updated = await getWorkoutById(id);
   if (!updated) throw new Error("Workout not found after update");
+  invalidateList();
   return updated;
 }
 
 export async function deleteWorkout(id: string): Promise<void> {
+  invalidateList();
   await requireAuthenticatedUser();
   const supabase = getSupabaseClient();
   const { error } = await supabase.from("workout_sessions").delete().eq("id", id);
   if (error) throw error;
+  invalidateList();
 }
