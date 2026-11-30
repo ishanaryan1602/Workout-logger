@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Clipboard, Dumbbell, RulerDimensionLine, X } from "lucide-react";
+import { Clipboard, Dumbbell, RulerDimensionLine, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
@@ -355,45 +355,42 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       <Dialog.Root open={menuOpen} onOpenChange={(open) => { if (!open) closeMenu(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[70] bg-paper/20 backdrop-blur-[8px] sm:hidden" />
-          <Dialog.Content className="history-mobile-modal frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden"
-            onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}>
-            <Dialog.Title className="pr-8 text-sm font-medium text-ink">History actions</Dialog.Title>
-            <Dialog.Description className="sr-only">View, edit or delete this entry.</Dialog.Description>
-            <Dialog.Close asChild><button type="button" aria-label="Close" className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-muted"><X className="size-4" /></button></Dialog.Close>
+          <Dialog.Content className="history-mobile-modal history-mobile-transform frost-card fixed left-1/2 top-1/2 z-[71] w-[calc(100%-3rem)] max-w-[19rem] rounded-3xl px-5 pb-5 pt-9 !shadow-none outline-none sm:hidden"
+            onCloseAutoFocus={(event) => { event.preventDefault(); menuTriggerRef.current?.focus(); }}
+            onEscapeKeyDown={(event) => { if (menuConfirm) { event.preventDefault(); if (!deleting) setMenuConfirm(false); } }}>
+            <span className="frost-pill absolute left-1/2 top-0 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-ink" aria-hidden="true">
+              {menuConfirm ? <Trash2 className="size-6 text-negative" /> : itemIcon === "measurement" ? <RulerDimensionLine className="size-6" /> : <Dumbbell className="size-6" />}
+            </span>
             {menuItem && (() => {
               const action = getAction(menuItem);
               const view = getViewHref?.(menuItem) ?? (action.label === "View" ? action.href : undefined);
               const edit = getMobileEditHref?.(menuItem) ?? (action.label === "Edit" ? action.href : undefined);
-              const buttonClass = "card-btn-secondary flex h-11 w-full items-center justify-center rounded-xl px-3 text-sm font-medium";
-              return <div className="mt-4 grid gap-2">
-                {view && <Link href={view as Route} className={buttonClass} onClick={closeMenu}>View</Link>}
-                {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
-                <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
-              </div>;
-            })()}
-            <Dialog.Root open={menuConfirm} onOpenChange={(open) => { if (!deleting) setMenuConfirm(open); }}>
-              <Dialog.Portal>
-                <Dialog.Overlay className="history-mobile-overlay fixed inset-0 z-[72] bg-black/20 sm:hidden" />
-                <Dialog.Content className="history-mobile-modal frost-card fixed left-1/2 top-1/2 z-[73] w-[calc(100%-4rem)] max-w-[18rem] rounded-3xl p-4 !shadow-none outline-none sm:hidden">
-                  <Dialog.Title className="pr-8 text-sm font-medium text-ink">{deleteConfirmMessage}</Dialog.Title>
-                  <Dialog.Description className="mt-2 text-xs text-muted">This removes the entry from your history.</Dialog.Description>
-                  <Dialog.Close asChild><button type="button" disabled={deleting} aria-label="Close confirmation" className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-muted"><X className="size-4" /></button></Dialog.Close>
-                  {deleteError && <p role="alert" className="mt-3 text-xs text-negative">{deleteError}</p>}
-                  <button type="button" disabled={deleting} className="card-btn-secondary mt-4 flex h-11 w-full items-center justify-center rounded-xl text-sm text-negative disabled:opacity-60" onClick={async () => {
-                    if (!menuItem || deleting) return;
+              const buttonClass = "card-btn-secondary flex h-11 w-full items-center justify-center rounded-xl px-3 text-sm font-medium disabled:opacity-60";
+              return <div key={menuConfirm ? "delete" : "actions"} className="history-mobile-panel grid gap-2 text-center">
+                <Dialog.Title className="text-base font-medium text-ink">{menuConfirm ? deleteConfirmMessage : format(parseISO(getDate(menuItem)), "d MMMM yyyy")}</Dialog.Title>
+                <Dialog.Description className="mb-3 text-sm leading-5 text-muted">{menuConfirm ? "This permanently removes the entry from your history." : getSummary(menuItem)}</Dialog.Description>
+                {menuConfirm ? <>
+                  {deleteError && <p role="alert" className="text-xs text-negative">{deleteError}</p>}
+                  <button type="button" disabled={deleting} className={buttonClass + " text-negative"} onClick={async () => {
+                    if (deleting) return;
                     setDeleting(true);
                     setDeleteError("");
                     try {
                       await deleteItem(menuItem.id);
                       setItems((current) => current.filter((item) => item.id !== menuItem.id));
-                      setMenuConfirm(false);
                       setMenuOpen(false);
                     } catch { setDeleteError("Could not delete this entry. Please try again."); }
                     finally { setDeleting(false); }
                   }}>{deleting ? "Deleting…" : "Confirm delete"}</button>
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
+                  <button type="button" disabled={deleting} className={buttonClass} onClick={() => { setDeleteError(""); setMenuConfirm(false); }}>Cancel</button>
+                </> : <>
+                  {view && <Link href={view as Route} className="card-btn flex h-11 w-full items-center justify-center rounded-xl text-sm font-medium" onClick={closeMenu}>View</Link>}
+                  {edit && <Link href={edit as Route} className={buttonClass} onClick={closeMenu}>Edit</Link>}
+                  <button type="button" className={buttonClass + " text-negative"} onClick={() => { setDeleteError(""); setMenuConfirm(true); }}>Delete</button>
+                  <button type="button" className={buttonClass} onClick={closeMenu}>Cancel</button>
+                </>}
+              </div>;
+            })()}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
