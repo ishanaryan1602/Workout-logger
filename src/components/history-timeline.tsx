@@ -65,11 +65,16 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   useLayoutEffect(() => {
     const panel = expandedPanelRef.current;
     if (!expandedId || !panel) return;
+    const scroller = panel.closest<HTMLElement>(".history-scroll");
+    if (!scroller) return;
     let frame = 0;
     const started = performance.now();
     const follow = () => {
-      panel.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-      if (performance.now() - started < 450) frame = requestAnimationFrame(follow);
+      const viewportBottom = (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight);
+      const bottom = Math.min(scroller.getBoundingClientRect().bottom, viewportBottom - 96);
+      const delta = panel.getBoundingClientRect().bottom + 12 - bottom;
+      if (delta > 1) scroller.scrollTop += delta;
+      if (performance.now() - started < 500) frame = requestAnimationFrame(follow);
     };
     follow();
     return () => cancelAnimationFrame(frame);
@@ -386,7 +391,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           );
         })}
       </nav>
-      <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
+      <div className="history-scroll max-sm:pb-28 max-sm:scroll-pb-28 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
         <div
           key={displayedMonth ?? "all"}
           className={`history-timeline history-filter-${filterPhase} relative sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
@@ -419,7 +424,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
                       <div className="frost-card relative rounded-2xl p-4 max-sm:pb-7 max-sm:text-center sm:contents">
-                        <Link href={(viewHref ?? action.href) as Route} aria-label={"View " + format(parseISO(getDate(item)), "d MMMM yyyy")} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" />
+                        <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
@@ -496,6 +501,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                               </div>
                             </> : <div className="flex justify-end gap-2">
                               <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary rounded-xl px-4 py-2 text-xs">Edit</Link>
+                              <Link href={(viewHref ?? action.href) as Route} className="card-btn-secondary rounded-xl px-4 py-2 text-xs">View</Link>
                               <button type="button" className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete {itemIcon === "measurement" ? "measurement" : "workout"}</button>
                             </div>}
                           </div>
