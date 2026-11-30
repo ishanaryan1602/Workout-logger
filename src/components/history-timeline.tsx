@@ -391,7 +391,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           );
         })}
       </nav>
-      <div className="history-scroll max-sm:pb-28 max-sm:scroll-pb-28 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
+      <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
         <div
           key={displayedMonth ?? "all"}
           className={`history-timeline history-filter-${filterPhase} relative sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
