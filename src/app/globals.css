@@ -975,3 +975,29 @@ html.light .history-mobile-glass {
   .history-scroll, .workout-exercise-scroll, .measurement-scroll { -webkit-overflow-scrolling: touch; }
   .body-map-svg svg path.muscle-map-highlighted { animation: none; will-change: auto; }
 }
+
+/* Lightweight translucent surfaces: no live backdrop sampling on everyday UI. */
+:is(.frost-card, .frost-subcard, .workout-table-card, .frost-pill, .card-btn, .card-btn-secondary, .topnav-action-primary, .workout-input, .history-mobile-glass, .history-expand-toggle) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-image: none !important;
+  background-color: hsl(var(--panel) / .76) !important;
+  box-shadow: 0 2px 8px hsl(0 0% 0% / .07) !important;
+}
+html.light :is(.frost-card, .frost-subcard, .workout-table-card, .frost-pill, .card-btn, .card-btn-secondary, .topnav-action-primary, .workout-input, .history-mobile-glass) {
+  background-color: hsl(0 0% 100% / .48) !important;
+}
+:is(.card-btn, .card-btn-secondary, .topnav-action-primary):is(:hover, :focus-visible) {
+  background-color: hsl(var(--panel) / .95) !important;
+}
+html.light :is(.card-btn, .card-btn-secondary, .topnav-action-primary):is(:hover, :focus-visible) {
+  background-color: hsl(0 0% 100% / .75) !important;
+}
+.history-expand-toggle { background-color: hsl(var(--paper)) !important; }
+:is(.top-nav, .toc-sidebar-inner, .apple-mega-menu, .topnav-surface, .calendar-popover, .glass-toast) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.topnav-surface:is(.is-scrolled, .is-mega-open) { background-color: hsl(var(--paper) / .98) !important; }
+.calendar-popover, .glass-toast { background-color: hsl(var(--paper) / .98); }
+.ll-modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
