@@ -528,6 +528,29 @@
       ]
     },
     {
+      "id": "src.lib.local-cache.ts",
+      "path": "src/lib/local-cache.ts",
+      "type": "Service",
+      "symbols": []
+    },
+    {
+      "id": "src.lib.local-db.ts",
+      "path": "src/lib/local-db.ts",
+      "type": "Service",
+      "symbols": [
+        "LocalWorkout",
+        "LocalMeasurement",
+        "MutationKind",
+        "PendingMutation",
+        "SyncMetadata",
+        "getLocalDatabase",
+        "markLocalStorageUnavailable",
+        "isLocalStorageAvailable",
+        "isQuotaError",
+        "newMutationId"
+      ]
+    },
+    {
       "id": "src.lib.logger.index.ts",
       "path": "src/lib/logger/index.ts",
       "type": "Service",

@@ -1,6 +1,7 @@
 import { measurementSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
+import { readLocalMeasurements, writeLocalMeasurements } from "@/lib/local-cache";
 import type { MeasurementRecord } from "@/types";
 
 export type MeasurementRow = {
@@ -77,11 +78,23 @@ export async function listMeasurements(): Promise<MeasurementRecord[]> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { invalidateList(); return []; }
   const userId = session.user.id;
+  const local = await readLocalMeasurements(userId);
+  if (local.length > 0) {
+    void refreshMeasurements(userId);
+    return local;
+  }
+  return refreshMeasurements(userId);
+}
+
+async function refreshMeasurements(userId: string): Promise<MeasurementRecord[]> {
+  const supabase = getSupabaseClient();
   if (listCache?.userId === userId && listCache.expires > Date.now()) return listCache.promise;
   const promise = (async () => {
     const { data, error } = await supabase.from("measurements").select("*").eq("user_id", userId).order("measured_at", { ascending: false });
     if (error) throw error;
-    return (data as MeasurementRow[]).map(mapMeasurementRowToRecord);
+    const records = (data as MeasurementRow[]).map(mapMeasurementRowToRecord);
+    await writeLocalMeasurements(userId, records);
+    return records;
   })();
   listCache = { userId, expires: Date.now() + 30000, promise };
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }

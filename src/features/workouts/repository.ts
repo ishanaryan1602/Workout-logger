@@ -2,6 +2,7 @@ import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import { workoutSessionSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
+import { readLocalWorkout, readLocalWorkouts, writeLocalWorkouts } from "@/lib/local-cache";
 import type { DayKey, LoggedExercise, LoggedSet, WorkoutSessionRecord } from "@/types";
 
 export type WorkoutSetRow = {
@@ -93,11 +94,23 @@ export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { invalidateList(); return []; }
   const userId = session.user.id;
+  const local = await readLocalWorkouts(userId);
+  if (local.length > 0) {
+    void refreshWorkouts(userId);
+    return local;
+  }
+  return refreshWorkouts(userId);
+}
+
+async function refreshWorkouts(userId: string): Promise<WorkoutSessionRecord[]> {
+  const supabase = getSupabaseClient();
   if (listCache?.userId === userId && listCache.expires > Date.now()) return listCache.promise;
   const promise = (async () => {
     const { data, error } = await supabase.from("workout_sessions").select(SESSION_SELECT).eq("user_id", userId).order("started_at", { ascending: false });
     if (error) throw error;
-    return (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
+    const records = (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
+    await writeLocalWorkouts(userId, records);
+    return records;
   })();
   listCache = { userId, expires: Date.now() + 30000, promise };
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
@@ -106,6 +119,18 @@ export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
 export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = getSupabaseClient();
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return null;
+  const local = await readLocalWorkout(session.user.id, id);
+  if (local) {
+    void refreshWorkoutById(id, session.user.id);
+    return local;
+  }
+  return refreshWorkoutById(id, session.user.id);
+}
+
+async function refreshWorkoutById(id: string, userId: string): Promise<WorkoutSessionRecord | null> {
+  const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("workout_sessions")
     .select(SESSION_SELECT)
@@ -113,7 +138,9 @@ export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord |
     .maybeSingle();
 
   if (error) throw error;
-  return data ? mapSessionRowToRecord(data as WorkoutSessionRow) : null;
+  const record = data ? mapSessionRowToRecord(data as WorkoutSessionRow) : null;
+  if (record) await writeLocalWorkouts(userId, [record]);
+  return record;
 }
 
 export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSessionRecord> {

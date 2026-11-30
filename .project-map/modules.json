@@ -651,6 +651,33 @@
       "feature": "config.ts"
     },
     {
+      "id": "src.lib.local-cache.ts",
+      "path": "src/lib/local-cache.ts",
+      "type": "Service",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "local-cache.ts"
+    },
+    {
+      "id": "src.lib.local-db.ts",
+      "path": "src/lib/local-db.ts",
+      "type": "Service",
+      "symbols": [
+        "LocalWorkout",
+        "LocalMeasurement",
+        "MutationKind",
+        "PendingMutation",
+        "SyncMetadata",
+        "getLocalDatabase",
+        "markLocalStorageUnavailable",
+        "isLocalStorageAvailable",
+        "isQuotaError",
+        "newMutationId"
+      ],
+      "purpose": "Project module",
+      "feature": "local-db.ts"
+    },
+    {
       "id": "src.lib.logger.index.ts",
       "path": "src/lib/logger/index.ts",
       "type": "Service",
@@ -1462,6 +1489,11 @@
     },
     {
       "source": "src.features.measurements.repository.ts",
+      "target": "@/lib/local-cache",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.measurements.repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
@@ -1537,12 +1569,32 @@
     },
     {
       "source": "src.features.workouts.repository.ts",
+      "target": "@/lib/local-cache",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
     {
       "source": "src.lib.click-press.test.ts",
       "target": "./click-press",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.local-cache.ts",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.local-cache.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.local-db.ts",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {
