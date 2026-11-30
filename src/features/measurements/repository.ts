@@ -111,8 +111,9 @@ async function refreshMeasurements(userId: string): Promise<MeasurementRecord[]>
     const records = (data as MeasurementRow[]).map(mapMeasurementRowToRecord);
     await writeLocalMeasurements(userId, records);
     const current = await readLocalMeasurements(userId);
-    queryClient.setQueryData(queryKeys.measurements(userId), current);
-    return current;
+    const visible = current.length > 0 || records.length === 0 ? current : records;
+    queryClient.setQueryData(queryKeys.measurements(userId), visible);
+    return visible;
   })();
   listCache = { userId, expires: Date.now() + 30000, promise };
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }

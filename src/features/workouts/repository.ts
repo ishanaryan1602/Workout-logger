@@ -148,8 +148,12 @@ async function refreshWorkouts(userId: string): Promise<WorkoutSessionRecord[]> 
     const records = rows.map(mapSessionRowToRecord);
     await writeLocalWorkouts(userId, records);
     const current = await readLocalWorkouts(userId);
-    queryClient.setQueryData(queryKeys.workouts(userId), current);
-    return current;
+    // IndexedDB is a cache, not the source of truth. If persistence is
+    // unavailable or fails, never turn a successful Supabase response into an
+    // empty history screen.
+    const visible = current.length > 0 || records.length === 0 ? current : records;
+    queryClient.setQueryData(queryKeys.workouts(userId), visible);
+    return visible;
   })();
   listCache = { userId, expires: Date.now() + 30000, promise };
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
