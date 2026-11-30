@@ -761,7 +761,7 @@ html.light .ll-modal { border-color: hsl(0 0% 100% / .9); background: linear-gra
   body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .site-header,
   .page-content:has([data-date-actions-open="true"] .glass-date-calendar-panel) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])),
   .page-content :has([data-date-actions-open="true"] .glass-date-calendar-panel) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])) {
-    filter: blur(20px) !important;
+    filter: blur(5px) !important;
   }
   .topnav-left, .topnav-links { width: 100%; }
   .topnav-links { gap: 0; }
