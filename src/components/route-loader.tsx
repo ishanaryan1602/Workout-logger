@@ -197,35 +197,23 @@ export function RouteLoader() {
   const startNavigation = useCallback(
     (fromUrl: string) => {
       if (phaseRef.current === "visible") return;
-      const alreadyVisible = phaseRef.current === "visible";
       clearTimers();
-
-      if (!alreadyVisible) {
-        initialUrlRef.current = fromUrl;
-        progressRef.current = 0;
-        shownAtRef.current = performance.now();
-      }
-
+      initialUrlRef.current = fromUrl;
+      progressRef.current = 0;
+      shownAtRef.current = performance.now();
       sawLoadingBoundaryRef.current = hasLoadingBoundary();
       pageReadyRef.current = false;
       readyFramesRef.current = 0;
       exitScheduledRef.current = false;
       setPhaseSync("visible");
 
-      if (alreadyVisible) {
-
-        runProgressLoop();
-      } else {
-
-        revealRafRef.current = window.requestAnimationFrame(() => {
-          revealRafRef.current = null;
-          if (phaseRef.current === "visible") {
-
-            applyProgressVisuals(0);
-            runProgressLoop();
-          }
-        });
-      }
+      revealRafRef.current = window.requestAnimationFrame(() => {
+        revealRafRef.current = null;
+        if (phaseRef.current === "visible") {
+          applyProgressVisuals(0);
+          runProgressLoop();
+        }
+      });
 
       safetyTimerRef.current = window.setTimeout(() => {
         safetyTimerRef.current = null;
