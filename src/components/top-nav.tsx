@@ -611,7 +611,9 @@ export function TopNav() {
           </div>
 
           <div className="topnav-actions">
-            <SyncStatus />
+            <div className="hidden min-[1281px]:block">
+              <SyncStatus />
+            </div>
             <Link
               href={nextWorkoutHref as Route}
               onClick={(event) => handleNavClick(event, nextWorkoutHref)}

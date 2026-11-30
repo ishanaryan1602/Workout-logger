@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { SectionPageLayout } from "@/components/section-page-layout";
+import { SyncStatus } from "@/components/sync-status";
 import { ThemeSettings } from "@/components/theme-settings";
 import { downloadBackup, restoreBackupJson } from "@/features/backup/export-restore";
 import { toast } from "@/lib/toast";
@@ -82,6 +83,12 @@ export default function Settings() {
       sidebarAriaLabel="Settings sections"
       contentClassName="settings-content min-h-64"
     >
+      {user && (
+        <div className="mb-6 flex items-center justify-between gap-3 min-[1281px]:hidden">
+          <span className="text-sm text-muted">Sync status</span>
+          <div className="rounded-lg border border-line/70"><SyncStatus /></div>
+        </div>
+      )}
       {active === "program" && (
         <section>
           <h2 className="text-xl font-medium">Program</h2>
