@@ -89,7 +89,7 @@ export default function Settings() {
             Your active training plan and its current block. Workout templates remain versioned so
             past sessions keep their original structure.
           </p>
-          <div className="mt-8 grid max-w-xl grid-cols-[repeat(3,auto)] justify-start gap-x-4 sm:grid-cols-3 sm:justify-normal sm:gap-6 sm:py-6">
+          <div className="mt-8 grid max-w-xl grid-cols-[repeat(3,auto)] justify-start gap-x-6 sm:grid-cols-3 sm:justify-normal sm:gap-6 sm:py-6">
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Program</p>
               <p className="mt-0 font-medium max-sm:text-sm sm:mt-2">PPL Hypertrophy</p>
