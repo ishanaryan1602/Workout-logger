@@ -2,6 +2,7 @@ import { measurementSchema, workoutSessionSchema } from "@/features/workouts/sch
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { getLocalDatabase, type PendingMutation } from "@/lib/local-db";
+import { getSyncState, setSyncState } from "@/lib/sync-state";
 
 const workers = new Map<string, Promise<void>>();
 
@@ -100,6 +101,7 @@ export function syncPendingMutations(userId: string): Promise<void> {
   const worker = (async () => {
     const db = getLocalDatabase();
     if (!db || !navigator.onLine) return;
+    setSyncState(userId, "syncing");
     while (true) {
       const next = await db.pendingMutations.where("userId").equals(userId).sortBy("createdAt").then((rows) =>
         rows.find((row) => row.nextAttemptAt <= Date.now()),
@@ -116,10 +118,14 @@ export function syncPendingMutations(userId: string): Promise<void> {
           nextAttemptAt: Date.now() + retryDelay(attempts),
           lastError: error instanceof Error ? error.message : "Synchronization failed",
         });
+        setSyncState(userId, "failed");
         return;
       }
     }
-  })().finally(() => workers.delete(userId));
+  })().finally(() => {
+    if (getSyncState(userId) !== "failed") setSyncState(userId, "idle");
+    workers.delete(userId);
+  });
   workers.set(userId, worker);
   return worker;
 }

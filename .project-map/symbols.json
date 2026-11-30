@@ -573,6 +573,15 @@
       ]
     },
     {
+      "id": "src.lib.query-client.ts",
+      "path": "src/lib/query-client.ts",
+      "type": "Service",
+      "symbols": [
+        "queryClient",
+        "queryKeys"
+      ]
+    },
+    {
       "id": "src.lib.route-loader.test.ts",
       "path": "src/lib/route-loader.test.ts",
       "type": "Test",
@@ -606,6 +615,17 @@
       "symbols": [
         "syncPendingMutations",
         "installSyncListeners"
+      ]
+    },
+    {
+      "id": "src.lib.sync-state.ts",
+      "path": "src/lib/sync-state.ts",
+      "type": "Service",
+      "symbols": [
+        "SyncState",
+        "getSyncState",
+        "setSyncState",
+        "subscribeSyncState"
       ]
     },
     {

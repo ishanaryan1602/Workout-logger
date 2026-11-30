@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { getLocalDatabase } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
+import { getSyncState, subscribeSyncState } from "@/lib/sync-state";
 
 export function SyncStatus() {
   const { user } = useAuth();
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
+  const syncState = useSyncExternalStore(
+    subscribeSyncState,
+    () => user ? getSyncState(user.id) : "idle",
+    () => "idle",
+  );
 
   useEffect(() => {
     const update = async () => {
@@ -31,7 +37,7 @@ export function SyncStatus() {
   }, [user]);
 
   if (!user) return null;
-  const label = !online ? "Offline" : pending > 0 ? `${pending} pending` : "Synced";
+  const label = !online ? "Offline" : syncState === "failed" ? "Sync failed" : syncState === "syncing" ? "Synchronizing" : pending > 0 ? `${pending} pending` : "Synced";
   return (
     <button
       type="button"
@@ -41,7 +47,7 @@ export function SyncStatus() {
       className="topnav-action-secondary inline-flex items-center gap-1.5"
       data-sync-status={label.toLowerCase().replace(" ", "-")}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${online && pending === 0 ? "bg-positive" : "bg-caution"}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${online && pending === 0 && syncState !== "failed" ? "bg-positive" : "bg-caution"}`} />
       <span className="hidden sm:inline">{label}</span>
       {pending > 0 && <RefreshCw className="h-3 w-3" aria-hidden="true" />}
     </button>

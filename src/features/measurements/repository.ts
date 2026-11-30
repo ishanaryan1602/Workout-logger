@@ -5,6 +5,7 @@ import { readLocalMeasurements, writeLocalMeasurements } from "@/lib/local-cache
 import { deleteLocalMeasurement, saveLocalMeasurement } from "@/lib/local-mutations";
 import { newMutationId } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
+import { queryClient, queryKeys } from "@/lib/query-client";
 import type { MeasurementRecord } from "@/types";
 
 export type MeasurementRow = {
@@ -81,8 +82,14 @@ export async function listMeasurements(): Promise<MeasurementRecord[]> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { invalidateList(); return []; }
   const userId = session.user.id;
+  const cached = queryClient.getQueryData<MeasurementRecord[]>(queryKeys.measurements(userId));
+  const cacheAge = queryClient.getQueryState(queryKeys.measurements(userId))?.dataUpdatedAt ?? 0;
+  if (cached && Date.now() - cacheAge < 30_000) return cached;
+  if (cached) void refreshMeasurements(userId);
+  if (cached) return cached;
   const local = await readLocalMeasurements(userId);
   if (local.length > 0) {
+    queryClient.setQueryData(queryKeys.measurements(userId), local);
     void refreshMeasurements(userId);
     return local;
   }
@@ -97,7 +104,9 @@ async function refreshMeasurements(userId: string): Promise<MeasurementRecord[]>
     if (error) throw error;
     const records = (data as MeasurementRow[]).map(mapMeasurementRowToRecord);
     await writeLocalMeasurements(userId, records);
-    return records;
+    const current = await readLocalMeasurements(userId);
+    queryClient.setQueryData(queryKeys.measurements(userId), current);
+    return current;
   })();
   listCache = { userId, expires: Date.now() + 30000, promise };
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
@@ -124,6 +133,7 @@ export async function upsertMeasurement(input: SaveMeasurementInput): Promise<Me
     notes: payload.notes,
   };
   if (await saveLocalMeasurement(user.id, localMeasurement, "measurement.upsert", { input: payload, id: localMeasurement.id })) {
+    queryClient.setQueryData<MeasurementRecord[]>(queryKeys.measurements(user.id), (rows = []) => [localMeasurement, ...rows.filter((row) => row.id !== localMeasurement.id)]);
     void syncPendingMutations(user.id);
     return localMeasurement;
   }
@@ -167,6 +177,7 @@ export async function updateMeasurement(
     notes: payload.notes,
   };
   if (await saveLocalMeasurement(user.id, localMeasurement, "measurement.update", { input: payload, id })) {
+    queryClient.setQueryData<MeasurementRecord[]>(queryKeys.measurements(user.id), (rows = []) => rows.map((row) => row.id === id ? localMeasurement : row));
     void syncPendingMutations(user.id);
     return localMeasurement;
   }
@@ -188,6 +199,7 @@ export async function deleteMeasurement(id: string): Promise<void> {
   invalidateList();
   const user = await requireAuthenticatedUser();
   if (await deleteLocalMeasurement(user.id, id)) {
+    queryClient.setQueryData<MeasurementRecord[]>(queryKeys.measurements(user.id), (rows = []) => rows.filter((row) => row.id !== id));
     void syncPendingMutations(user.id);
     return;
   }

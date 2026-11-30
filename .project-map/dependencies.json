@@ -571,6 +571,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.auth-provider.tsx",
+      "target": "@/lib/query-client",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.click-press.tsx",
       "target": "@/lib/click-press",
       "type": "IMPORTS"
@@ -598,6 +603,11 @@
     {
       "source": "src.components.glass-table.tsx",
       "target": "./calendar",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.query-provider.tsx",
+      "target": "@/lib/query-client",
       "type": "IMPORTS"
     },
     {
@@ -638,6 +648,11 @@
     {
       "source": "src.components.sync-status.tsx",
       "target": "@/lib/sync-engine",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.sync-status.tsx",
+      "target": "@/lib/sync-state",
       "type": "IMPORTS"
     },
     {
@@ -762,6 +777,11 @@
     },
     {
       "source": "src.features.measurements.repository.ts",
+      "target": "@/lib/query-client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.measurements.repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
@@ -857,6 +877,11 @@
     },
     {
       "source": "src.features.workouts.repository.ts",
+      "target": "@/lib/query-client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
@@ -918,6 +943,11 @@
     {
       "source": "src.lib.sync-engine.ts",
       "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.lib.sync-engine.ts",
+      "target": "@/lib/sync-state",
       "type": "IMPORTS"
     },
     {

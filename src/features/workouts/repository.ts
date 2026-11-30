@@ -6,6 +6,7 @@ import { readLocalWorkout, readLocalWorkouts, writeLocalWorkouts } from "@/lib/l
 import { deleteLocalWorkout, saveLocalWorkout } from "@/lib/local-mutations";
 import { newMutationId } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
+import { queryClient, queryKeys } from "@/lib/query-client";
 import type { DayKey, LoggedExercise, LoggedSet, WorkoutSessionRecord } from "@/types";
 
 export type WorkoutSetRow = {
@@ -97,8 +98,14 @@ export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { invalidateList(); return []; }
   const userId = session.user.id;
+  const cached = queryClient.getQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(userId));
+  const cacheAge = queryClient.getQueryState(queryKeys.workouts(userId))?.dataUpdatedAt ?? 0;
+  if (cached && Date.now() - cacheAge < 30_000) return cached;
+  if (cached) void refreshWorkouts(userId);
+  if (cached) return cached;
   const local = await readLocalWorkouts(userId);
   if (local.length > 0) {
+    queryClient.setQueryData(queryKeys.workouts(userId), local);
     void refreshWorkouts(userId);
     return local;
   }
@@ -113,7 +120,9 @@ async function refreshWorkouts(userId: string): Promise<WorkoutSessionRecord[]> 
     if (error) throw error;
     const records = (data as WorkoutSessionRow[]).map(mapSessionRowToRecord);
     await writeLocalWorkouts(userId, records);
-    return records;
+    const current = await readLocalWorkouts(userId);
+    queryClient.setQueryData(queryKeys.workouts(userId), current);
+    return current;
   })();
   listCache = { userId, expires: Date.now() + 30000, promise };
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
@@ -126,6 +135,7 @@ export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord |
   if (!session) return null;
   const local = await readLocalWorkout(session.user.id, id);
   if (local) {
+    queryClient.setQueryData(queryKeys.workout(session.user.id, id), local);
     void refreshWorkoutById(id, session.user.id);
     return local;
   }
@@ -142,7 +152,14 @@ async function refreshWorkoutById(id: string, userId: string): Promise<WorkoutSe
 
   if (error) throw error;
   const record = data ? mapSessionRowToRecord(data as WorkoutSessionRow) : null;
-  if (record) await writeLocalWorkouts(userId, [record]);
+  if (record) {
+    await writeLocalWorkouts(userId, [record]);
+    const current = await readLocalWorkout(userId, id);
+    queryClient.setQueryData(queryKeys.workout(userId, id), current);
+    queryClient.setQueryData<WorkoutSessionRecord[] | undefined>(queryKeys.workouts(userId), (rows) =>
+      rows && current ? [current, ...rows.filter((row) => row.id !== id)] : rows,
+    );
+  }
   return record;
 }
 
@@ -166,6 +183,8 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
     })),
   };
   if (await saveLocalWorkout(user.id, localWorkout, "workout.create", { input: payload, id: localWorkout.id })) {
+    queryClient.setQueryData(queryKeys.workout(user.id, localWorkout.id), localWorkout);
+    queryClient.setQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(user.id), (rows = []) => [localWorkout, ...rows.filter((row) => row.id !== localWorkout.id)]);
     void syncPendingMutations(user.id);
     return localWorkout;
   }
@@ -243,6 +262,8 @@ export async function updateWorkout(
     })),
   };
   if (await saveLocalWorkout(user.id, localWorkout, "workout.update", { input: payload, id })) {
+    queryClient.setQueryData(queryKeys.workout(user.id, id), localWorkout);
+    queryClient.setQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(user.id), (rows = []) => rows.map((row) => row.id === id ? localWorkout : row));
     void syncPendingMutations(user.id);
     return localWorkout;
   }
@@ -314,6 +335,8 @@ export async function deleteWorkout(id: string): Promise<void> {
   invalidateList();
   const user = await requireAuthenticatedUser();
   if (await deleteLocalWorkout(user.id, id)) {
+    queryClient.removeQueries({ queryKey: queryKeys.workout(user.id, id) });
+    queryClient.setQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(user.id), (rows = []) => rows.filter((row) => row.id !== id));
     void syncPendingMutations(user.id);
     return;
   }

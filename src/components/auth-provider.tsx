@@ -13,6 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { installSyncListeners } from "@/lib/sync-engine";
+import { queryClient } from "@/lib/query-client";
 
 type AuthContextValue = {
   user: User | null;
@@ -93,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!configured) return;
     const supabase = getSupabaseClient();
     await supabase.auth.signOut();
+    queryClient.clear();
     router.replace("/login");
   }, [configured, router]);
 
