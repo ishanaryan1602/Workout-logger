@@ -418,7 +418,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     <article
                       key={item.id}
                       style={{
-                        animationDelay: `${130 + Math.min(index, 6) * 45}ms`,
+                        animationDelay: `${30 + Math.min(index, 6) * 12}ms`,
                       }}
                       className="history-entry-stagger relative"
                     >
@@ -483,15 +483,15 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                         </div>
                         <div className="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden">
                           <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill history-expand-toggle inline-flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
-                            {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-300 ${expandedId === item.id ? "rotate-180" : ""}`} />
+                            {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-[220ms] ${expandedId === item.id ? "rotate-180" : ""}`} />
                           </button>
                         </div>
                       </div>
-                      <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
+                      <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
                         <div className="min-h-0 overflow-hidden">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
                           <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card rounded-2xl p-4 text-left scroll-mb-4">
-                            <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={inlineConfirm !== item.id}>
+                            <div className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={inlineConfirm !== item.id}>
                               <div className="min-h-0 overflow-hidden"><div className="history-inline-content">
                               <p className="text-sm text-ink">{deleteConfirmMessage}</p>
                               <p className="mt-2 text-sm leading-5 text-muted">This will permanently delete this {itemIcon === "measurement" ? "logged measurement" : "logged workout"}. This action cannot be undone.</p>
@@ -501,7 +501,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                                 <button type="button" disabled={inlineDeleting} className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={async () => { if (inlineDeleting) return; setInlineDeleting(true); setInlineError(""); try { await deleteItem(item.id); setItems(current => current.filter(record => record.id !== item.id)); setExpandedId(null); setInlineConfirm(null); } catch { setInlineError("Could not delete this entry. Please try again."); } finally { setInlineDeleting(false); } }}>{inlineDeleting ? "Deleting…" : "Confirm"}</button>
                               </div>
                             </div></div></div>
-                            <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`} inert={inlineConfirm === item.id}>
+                            <div className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`} inert={inlineConfirm === item.id}>
                               <div className="min-h-0 overflow-hidden"><div className="history-inline-content grid grid-cols-3 gap-2">
                               <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">Edit</Link>
                               <Link href={(viewHref ?? action.href) as Route} className="card-btn-secondary flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">View</Link>
