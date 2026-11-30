@@ -999,3 +999,7 @@ html body .frost-pill.history-expand-toggle {
 @media (width < 640px) {
   .mobile-calendar-card { overflow: visible; }
 }
+
+/* Subtle accent glow on the active navigation indicator. */
+.topnav-hover-box { box-shadow: 0 0 7px hsl(var(--purple) / .38); }
+html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
