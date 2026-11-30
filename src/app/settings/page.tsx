@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { SectionPageLayout } from "@/components/section-page-layout";
 import { ThemeSettings } from "@/components/theme-settings";
-import { Button } from "@/components/ui";
 import { downloadBackup, restoreBackupJson } from "@/features/backup/export-restore";
 import { toast } from "@/lib/toast";
 
@@ -15,7 +14,7 @@ const settingsSections = [
 ] as const;
 
 export default function Settings() {
-  const { user, configured, signOut } = useAuth();
+  const { user, configured } = useAuth();
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "restore" | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -115,9 +114,6 @@ export default function Settings() {
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Signed in account</p>
               <div className="mt-0 flex flex-wrap items-start justify-between gap-4 sm:mt-3 sm:items-center">
                 <p className="text-sm font-medium text-ink">{user.email}</p>
-                <Button variant="outline" onClick={() => void signOut()}>
-                  Sign out
-                </Button>
               </div>
             </div>
           )}
