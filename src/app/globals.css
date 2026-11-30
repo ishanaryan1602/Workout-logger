@@ -1095,3 +1095,7 @@ html.light .history-mobile-glass {
 @keyframes rd-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:380px){.rd-actions{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.rd-mega,.rd-submenu{animation:none}}
+
+@media (max-width: 1280px) {
+  .redesign-dashboard > section:last-child > .rd-heading { margin-bottom: 12px; }
+}
