@@ -44,11 +44,11 @@ export function SyncStatus() {
       title="Retry synchronization"
       aria-label={`${label}. Retry synchronization`}
       onClick={() => void syncPendingMutations(user.id)}
-      className="topnav-action-secondary inline-flex items-center gap-1.5"
+      className="topnav-action-secondary inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-xs"
       data-sync-status={label.toLowerCase().replace(" ", "-")}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${online && pending === 0 && syncState !== "failed" ? "bg-positive" : "bg-caution"}`} />
-      <span className="hidden sm:inline">{label}</span>
+      <span className="inline">{label}</span>
       {pending > 0 && <RefreshCw className="h-3 w-3" aria-hidden="true" />}
     </button>
   );
