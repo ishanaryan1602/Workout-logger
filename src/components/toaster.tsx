@@ -29,7 +29,8 @@ function ToastCard({ item }: { item: ToastItem }) {
   const [closing, setClosing] = useState(false);
   const dismissTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
-  const remainingRef = useRef(item.durationMs);
+  const isSignIn = item.variant === "success" && item.title === "Signed in";
+  const remainingRef = useRef(isSignIn && typeof window !== "undefined" && window.matchMedia("(width < 640px)").matches ? 800 : item.durationMs);
   const startedAtRef = useRef(0);
 
   const clearDismissTimer = useCallback(() => {
@@ -82,7 +83,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       onMouseLeave={startDismissTimer}
       onFocusCapture={pauseDismissTimer}
       onBlurCapture={startDismissTimer}
-      className={cn(toastVariants({ variant: item.variant }))}
+      className={cn(toastVariants({ variant: item.variant }), isSignIn && "mobile-signin-confirmation")}
     >
       <span
         aria-hidden="true"
@@ -100,7 +101,7 @@ function ToastCard({ item }: { item: ToastItem }) {
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-5 text-ink">{item.title}</p>
+        <p className="text-sm font-medium leading-5 text-ink"><span className={isSignIn ? "sm:hidden" : "hidden"}>Signed in successfully</span><span className={isSignIn ? "hidden sm:inline" : undefined}>{item.title}</span></p>
         {item.description && (
           <p className="mt-0.5 text-xs leading-4 text-muted">{item.description}</p>
         )}
