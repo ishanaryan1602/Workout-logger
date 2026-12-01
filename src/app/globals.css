@@ -1037,6 +1037,7 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
     @apply inline-flex h-11 touch-manipulation items-center justify-center rounded-xl px-2 py-2.5 text-center text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple;
   }
   .dashboard-mobile-actions[data-dashboard-footer] {
+    margin-top: calc(1rem - var(--workout-shadow-space));
     padding-top: var(--workout-shadow-space);
     padding-bottom: calc(var(--workout-shadow-space) + max(12px, env(safe-area-inset-bottom)));
   }
