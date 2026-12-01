@@ -55,7 +55,7 @@ export function DashboardOverview() {
   const [workouts, setWorkouts] = useState<WorkoutSessionRecord[]>(() => user ? queryClient.getQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(user.id)) ?? [] : []);
   const [measurements, setMeasurements] = useState<MeasurementRecord[]>(() => user ? queryClient.getQueryData<MeasurementRecord[]>(queryKeys.measurements(user.id)) ?? [] : []);
   const [dataReady, setDataReady] = useState(false);
-  const [graphProgress, setGraphProgress] = useState(() => user && queryClient.getQueryData(queryKeys.workouts(user.id)) !== undefined ? 1 : 0);
+  const [graphProgress, setGraphProgress] = useState(0);
   const [activeChartIndex, setActiveChartIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -82,7 +82,7 @@ export function DashboardOverview() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!dataReady || graphProgress === 1) return;
+    if (!dataReady) return;
     let rafId = 0;
     const delayMs = 150;
     const durationMs = 720;
