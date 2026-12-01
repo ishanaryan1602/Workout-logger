@@ -10,11 +10,11 @@ function MoonIcon() {
 }
 
 export function ThemeToggle(){
-  const [light,setLight]=useState(false);
+  const [light,setLight]=useState(true);
 
   useEffect(()=>{
     const saved=localStorage.getItem("form-mode");
-    const next=saved?saved==="light":false;
+    const next=saved==="system"?window.matchMedia("(prefers-color-scheme: light)").matches:saved!=="dark";
     setLight(next);
     document.documentElement.classList.toggle("light",next);
   },[]);

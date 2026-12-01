@@ -4,7 +4,7 @@ import { liveQuery } from "dexie";
 import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
-import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
+import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableConnector, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import {
@@ -124,6 +124,8 @@ export function DashboardWorkout({
   const [draft, setDraft] = useState<WorkoutDraft | null>();
   const [open, setOpen] = useState(false);
   const [endOptions, setEndOptions] = useState(false);
+  const finishEndRef = useRef<HTMLDivElement>(null);
+  const [finishDocked, setFinishDocked] = useState(true);
   const [dayOverride, setDayOverride] = useState<DayKey>();
   const actionInProgress = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -133,6 +135,7 @@ export function DashboardWorkout({
   const [syncStatus, setSyncStatus] = useState("Pending sync");
   const previous = useMemo(() => previousWorkoutSets(history), [history]);
   const selectedDay = dayOverride ?? splitKey(scheduledDay);
+  const showFinishFooter = Boolean(draft && open && !endOptions);
   const count = draft?.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0) ?? 0;
 
   useEffect(() => {
@@ -155,6 +158,13 @@ export function DashboardWorkout({
     });
     return () => subscription.unsubscribe();
   }, [finishedId, userId]);
+
+  useEffect(() => {
+    if (!showFinishFooter || !finishEndRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => setFinishDocked(!entry.isIntersecting), { threshold: 1 });
+    observer.observe(finishEndRef.current);
+    return () => observer.disconnect();
+  }, [showFinishFooter]);
 
   async function run(action: () => Promise<void>) {
     if (actionInProgress.current) return false;
@@ -205,7 +215,7 @@ export function DashboardWorkout({
   }
 
   return (
-    <div id="dashboard-workout" className="mb-4 scroll-mt-28 sm:hidden">
+    <div id="dashboard-workout" data-workout-active={Boolean(draft)} className="mb-4 scroll-mt-28 sm:hidden">
       <Card className="overflow-visible border-line/60 p-4 hover:translate-y-0 hover:border-line/60 has-[[data-date-actions-open=true]]:z-40">
         <div className="flex items-center gap-3">
           <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink">
@@ -228,7 +238,7 @@ export function DashboardWorkout({
               disabled={busy || draft === undefined}
               onChange={(event) => {
                 if (!event.target.checked) {
-                  setEndOptions(true);
+                  setEndOptions((visible) => !visible);
                   return;
                 }
                 openWorkout(dayOverride ?? scheduledDay);
@@ -265,25 +275,32 @@ export function DashboardWorkout({
         {draft && (
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Badge tone="positive">{count} {count === 1 ? "set" : "sets"} saved on device</Badge>
-            {!open && <Button onClick={() => setOpen(true)}>Resume workout</Button>}
           </div>
         )}
 
-        {draft && endOptions && (
-          <div role="group" aria-label="Active workout options" className="mt-3 flex flex-wrap gap-2">
-            <Button disabled={busy || !count || dirty.size > 0} onClick={finish}>Finish workout</Button>
-            <Button variant="outline" disabled={busy} onClick={() => {
-              setEndOptions(false);
-              setOpen(false);
-              setDirty(new Set());
-            }}>Keep draft</Button>
-            <Button variant="outline" disabled={busy} className="text-negative" onClick={() => void run(async () => {
-              await discardWorkoutDraft(draft);
-              setDraft(null);
-              setOpen(false);
-              setEndOptions(false);
-              setDirty(new Set());
-            })}>Discard draft</Button>
+        {draft && (!open || endOptions) && (
+          <div className="mt-3">
+            <div
+              role="group"
+              aria-label="Workout actions. Swipe for more."
+              className="workout-draft-actions grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-auto overscroll-x-contain"
+            >
+              <Button className="min-h-11 snap-start px-2 text-xs" disabled={busy} onClick={() => {
+                setEndOptions(false);
+                setOpen(true);
+              }}>Resume workout</Button>
+              <Button variant="outline" className="min-h-11 snap-start px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
+                await discardWorkoutDraft(draft);
+                setDraft(null);
+                setOpen(false);
+                setEndOptions(false);
+                setDirty(new Set());
+              })}>Discard draft</Button>
+              <Button variant="outline" className="min-h-11 snap-end px-2 text-xs" disabled={busy || !count || dirty.size > 0} onClick={finish}>
+                Finish workout
+              </Button>
+            </div>
+            <p className="mt-2 text-right text-xs text-muted" aria-hidden="true">Swipe for more →</p>
           </div>
         )}
 
@@ -342,7 +359,17 @@ export function DashboardWorkout({
             );
           })}
           {dirty.size > 0 && <p className="mt-4 text-xs text-caution">Tap Update on edited sets before finishing.</p>}
-          {!endOptions && <Button className="mt-4 w-full" disabled={busy || !count || dirty.size > 0} onClick={finish}>Finish workout</Button>}
+          {showFinishFooter && (
+            <>
+              <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>
+              <div className="dashboard-mobile-actions workout-finish-actions sticky bottom-0 z-30" data-docked={finishDocked}>
+                <Button data-no-press className="min-h-11 w-full disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
+                  Finish workout
+                </Button>
+              </div>
+              <div ref={finishEndRef} className="h-px" aria-hidden="true" />
+            </>
+          )}
         </div>
       )}
     </div>

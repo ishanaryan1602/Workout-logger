@@ -13,10 +13,10 @@ type Mode=typeof modes[number];
 function applyMode(mode:Mode){const light=mode==="light"||(mode==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark"}
 
 export function ThemeSettings(){
-  const [mode,setMode]=useState<Mode>("dark");
+  const [mode,setMode]=useState<Mode>("light");
   const [font,setFont]=useState<FontId>("poppins");
   const [hydrated,setHydrated]=useState(false);
-  useEffect(()=>{const savedMode=localStorage.getItem("form-mode");const nextMode=modes.includes(savedMode as Mode)?savedMode as Mode:"dark";const savedFont=localStorage.getItem("form-font");const nextFont=fonts.some((option)=>option.id===savedFont)?savedFont as FontId:"poppins";setMode(nextMode);setFont(nextFont);applyMode(nextMode);localStorage.setItem("form-accent","red");document.documentElement.dataset.accent="red";document.documentElement.dataset.font=nextFont;setHydrated(true);if(nextMode==="system"){const media=window.matchMedia("(prefers-color-scheme: light)");const sync=()=>applyMode("system");media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync)}},[]);
+  useEffect(()=>{const savedMode=localStorage.getItem("form-mode");const nextMode=modes.includes(savedMode as Mode)?savedMode as Mode:"light";const savedFont=localStorage.getItem("form-font");const nextFont=fonts.some((option)=>option.id===savedFont)?savedFont as FontId:"poppins";setMode(nextMode);setFont(nextFont);applyMode(nextMode);localStorage.setItem("form-accent","red");document.documentElement.dataset.accent="red";document.documentElement.dataset.font=nextFont;setHydrated(true);if(nextMode==="system"){const media=window.matchMedia("(prefers-color-scheme: light)");const sync=()=>applyMode("system");media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync)}},[]);
   function chooseMode(next:Mode){setMode(next);localStorage.setItem("form-mode",next);applyMode(next)}
   function chooseFont(id:FontId){setFont(id);document.documentElement.dataset.font=id;localStorage.setItem("form-font",id)}
   const modeIndex=modes.indexOf(mode);

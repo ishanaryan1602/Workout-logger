@@ -19,6 +19,8 @@ are editable suggestions. **Log set** or **Update** confirms the values locally.
 
 **Finish workout** adds the completed session and its sync-queue entry in the
 same IndexedDB transaction that removes the draft. Supabase receives the
-finished session through the existing atomic save and retry queue. **Keep draft**
-closes the logger and preserves the confirmed sets. **Discard draft** removes
-the active workout. Finished history is available independently of the draft.
+finished session through the existing atomic save and retry queue. While the draft
+is active, the mobile dashboard shows the logger and a floating **Finish workout**
+button that docks beneath the exercise list. A saved draft offers **Resume workout**,
+**Discard draft**, and **Finish workout** in a swipeable action row.
+Finished history is available independently of the draft.

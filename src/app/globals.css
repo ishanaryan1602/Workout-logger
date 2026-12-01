@@ -1010,6 +1010,16 @@ html body .frost-pill.history-expand-toggle {
 html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
 
 @media (width < 640px) {
+  .dashboard-page:has([data-workout-active="true"]) > :is([data-dashboard-summary], [data-dashboard-footer]) {
+    display: none;
+  }
+  .workout-finish-actions.dashboard-mobile-actions { margin-top: 0; padding-top: 0; }
+  .workout-finish-actions.dashboard-mobile-actions[data-docked="true"] { padding-top: 12px; }
+  .workout-draft-actions {
+    grid-auto-columns: calc((100% - .5rem) / 2);
+    scrollbar-width: none;
+  }
+  .workout-draft-actions::-webkit-scrollbar { display: none; }
   .dashboard-mobile-actions { margin-top: 16px; padding: 12px 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); isolation: isolate; animation: none !important; }
   .dashboard-mobile-actions::before { content: ""; position: absolute; inset: 0 -22px; z-index: -1; background: hsl(var(--paper)); border-top: 1px solid hsl(var(--line) / .65); box-shadow: 0 -4px 12px hsl(0 0% 0% / .06); opacity: 0; transition: opacity 180ms ease; pointer-events: none; }
   .dashboard-mobile-actions[data-docked="true"]::before { opacity: 1; }

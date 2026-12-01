@@ -302,7 +302,7 @@ export function DashboardOverview() {
         history={workouts}
         onFinish={(workout) => setWorkouts((rows) => [workout, ...rows.filter((row) => row.id !== workout.id)])}
       />}
-      <div className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
+      <div data-dashboard-summary className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
         <Link
           href={nextWorkoutHref}
@@ -795,7 +795,7 @@ export function DashboardOverview() {
         </div>
       </aside>
       </div>
-        <div className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
+        <div data-dashboard-footer className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
           <Link href={user ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
             Log workout
           </Link>
