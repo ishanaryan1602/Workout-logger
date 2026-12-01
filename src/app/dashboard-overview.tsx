@@ -28,6 +28,7 @@ import {
 } from "@/features/workouts/data/template";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { listMeasurements } from "@/features/measurements/repository";
+import { queryClient, queryKeys } from "@/lib/query-client";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -59,9 +60,17 @@ export function DashboardOverview() {
 
   useEffect(() => {
     let active = true;
+    const key = user ? queryKeys.workouts(user.id) : null;
+    const update = () => {
+      if (!active || !key) return;
+      const rows = queryClient.getQueryData<WorkoutSessionRecord[]>(key);
+      if (rows) setWorkouts(rows);
+    };
+    const unsubscribe = queryClient.getQueryCache().subscribe(update);
+    update();
     void Promise.allSettled([
       listWorkouts().then((rows) => {
-        if (active) setWorkouts((current) => [...rows, ...current.filter((workout) => !rows.some((row) => row.id === workout.id))]);
+        if (active) setWorkouts(key ? queryClient.getQueryData<WorkoutSessionRecord[]>(key) ?? rows : rows);
       }),
       listMeasurements().then((rows) => {
         if (active) setMeasurements(rows);
@@ -69,8 +78,8 @@ export function DashboardOverview() {
     ]).then(() => {
       if (active) setDataReady(true);
     });
-    return () => { active = false; };
-  }, []);
+    return () => { active = false; unsubscribe(); };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!dataReady) return;
@@ -108,6 +117,8 @@ export function DashboardOverview() {
   const todayLogDate = format(today, "yyyy-MM-dd");
   const { dayKey: nextKey, date: nextDate } = upcomingScheduledWorkout(today);
   const nextDay = WORKOUT_TEMPLATE[nextKey];
+  const completedToday = format(nextDate, "yyyy-MM-dd") === todayLogDate && workouts.some(w => w.status === "completed" && isSameDay(parseISO(w.startedAt), today) && WORKOUT_TEMPLATE[w.dayKey].label === nextDay.label);
+  const useManualLog = completedToday || today.getDay() === 0;
   const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
 
   const workoutsThisWeek = useMemo(() => {
@@ -765,7 +776,7 @@ export function DashboardOverview() {
       </aside>
       </div>
         <div data-dashboard-footer className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
-          <Link href={user ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn dashboard-footer-action">
+          <Link href={user && !useManualLog ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn dashboard-footer-action">
             Log workout
           </Link>
           <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn dashboard-footer-action">
