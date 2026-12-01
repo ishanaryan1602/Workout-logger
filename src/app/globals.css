@@ -1224,3 +1224,8 @@ html.light .glass-toast.signin-toast { background: #fff !important; }
 @media (pointer: coarse) {
   .login-form input { font-size: 16px !important; }
 }
+
+@media (width < 640px) {
+  .workout-set-table col:nth-child(4), .workout-set-table tr > :nth-child(4) { display: none; }
+  .workout-set-table col:nth-child(2), .workout-set-table col:nth-child(3) { width: 50%; }
+}
