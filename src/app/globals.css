@@ -1191,3 +1191,15 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
 
 /* Notifications must remain readable over every page and theme. */
 .glass-toast.frost-card { background: hsl(var(--paper)) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+@media (width < 640px) {
+  .glass-toast.mobile-signin-confirmation { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+  .mobile-signin-confirmation > span { width: 56px; height: 56px; }
+  .mobile-signin-confirmation > span svg { width: 28px; height: 28px; }
+  .mobile-signin-confirmation > div { flex: none; }
+  .mobile-signin-confirmation p:first-child { font-size: 18px; line-height: 28px; font-weight: 600; }
+  .mobile-signin-confirmation > button { display: none; }
+  .mobile-signin-confirmation[data-state="open"] { animation: none; }
+  .mobile-signin-confirmation[data-state="closing"] { animation: signin-fade-out 200ms ease both; }
+}
+@keyframes signin-fade-out { from { opacity: 1; } to { opacity: 0; } }
