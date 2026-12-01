@@ -300,6 +300,12 @@ export function RouteLoader() {
 
     function onPopState() {
       const nextUrl = window.location.pathname + window.location.search;
+      if (nextUrl === "/" && !hasLoadingBoundary()) {
+        clearTimers();
+        lastSettledUrlRef.current = nextUrl;
+        setPhaseSync("idle");
+        return;
+      }
       if (nextUrl !== lastSettledUrlRef.current) {
         startNavigation(lastSettledUrlRef.current);
       }
@@ -332,7 +338,7 @@ export function RouteLoader() {
       clearTimers();
       delete document.documentElement.dataset.routeTransition;
     };
-  }, [clearTimers, startNavigation]);
+  }, [clearTimers, startNavigation, setPhaseSync]);
 
   if (phase === "idle" || !overlayShown) return null;
 
