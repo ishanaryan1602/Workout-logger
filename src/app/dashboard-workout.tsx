@@ -3,8 +3,8 @@
 import { liveQuery } from "dexie";
 import { Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { GLASS_CELL_INPUT_CLASS, GlassTableCard, GlassTableRow } from "@/components/glass-table";
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
+import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import {
@@ -20,16 +20,24 @@ import { getLocalDatabase, type WorkoutDraft } from "@/lib/local-db";
 import { toast } from "@/lib/toast";
 import type { DayKey, LoggedSet, WorkoutSessionRecord } from "@/types";
 
-type SetValues = { weight: string; reps: string; rir: string };
-const workoutOptions = (Object.keys(WORKOUT_TEMPLATE) as DayKey[]).map((key) => {
-  const [split, variation] = key.split("-");
-  return { key, label: `${split[0].toUpperCase()}${split.slice(1)} ${variation.toUpperCase()} workout` };
-});
+type SetValues = { weight: string; reps: string };
+
+const workoutOptions = [
+  { key: "push-a", label: "Push" },
+  { key: "pull-a", label: "Pull" },
+  { key: "legs-a", label: "Leg A" },
+  { key: "legs-b", label: "Leg B" },
+] as const;
+
+function splitKey(day: DayKey) {
+  if (day === "push-b") return "push-a";
+  if (day === "pull-b") return "pull-a";
+  return day;
+}
 
 const fields = [
-  ["weight", "Weight (kg)", "any", undefined],
-  ["reps", "Reps", "1", undefined],
-  ["rir", "RIR", "any", 10],
+  ["weight", "Weight (kg)", "any"],
+  ["reps", "Reps", "1"],
 ] as const;
 
 function DashboardSet({
@@ -48,7 +56,6 @@ function DashboardSet({
   const values = {
     weight: changes.weight ?? (saved ?? previous)?.weight.toString() ?? "",
     reps: changes.reps ?? (saved ?? previous)?.repetitions.toString() ?? "",
-    rir: changes.rir ?? saved?.actualRIR?.toString() ?? "",
   };
   const dirty = Object.keys(changes).length > 0;
 
@@ -57,28 +64,26 @@ function DashboardSet({
       setNumber: number,
       weight: Number(values.weight),
       repetitions: Number(values.reps),
-      actualRIR: values.rir === "" ? undefined : Number(values.rir),
+      actualRIR: saved?.actualRIR,
       completed: true,
     })) setChanges({});
   }
 
   return (
     <GlassTableRow comfortable>
-      <th scope="row" className="px-1 text-center text-xs font-medium text-muted">Set {number}</th>
-      {fields.map(([key, label, step, max]) => (
+      {fields.map(([key, label, step]) => (
         <td key={key} className="px-1 py-2">
           <input
             aria-label={`${exerciseName} set ${number} ${label}`}
             type="number"
             min="0"
-            max={max}
             step={step}
             inputMode={step === "1" ? "numeric" : "decimal"}
             placeholder={key === "weight" ? "kg" : label}
             value={values[key]}
-            required={key !== "rir"}
+            required
             disabled={busy}
-            className={GLASS_CELL_INPUT_CLASS}
+            className={`${GLASS_CELL_INPUT_CLASS} text-center`}
             onChange={(event) => {
               setChanges({ ...changes, [key]: event.target.value });
               if (saved) onDirty(true);
@@ -107,8 +112,9 @@ function DashboardSet({
 }
 
 export function DashboardWorkout({
-  userId, scheduledDay, history, onFinish,
+  ref, userId, scheduledDay, history, onFinish,
 }: {
+  ref: Ref<{ openScheduled: () => void }>;
   userId: string;
   scheduledDay: DayKey;
   history: WorkoutSessionRecord[];
@@ -125,6 +131,7 @@ export function DashboardWorkout({
   const [finishedId, setFinishedId] = useState<string>();
   const [syncStatus, setSyncStatus] = useState("Pending sync");
   const previous = useMemo(() => previousWorkoutSets(history), [history]);
+  const selectedDay = dayOverride ?? splitKey(scheduledDay);
   const count = draft?.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0) ?? 0;
 
   useEffect(() => {
@@ -165,6 +172,22 @@ export function DashboardWorkout({
     }
   }
 
+  function openWorkout(day: DayKey) {
+    void run(async () => {
+      setDraft(await startWorkoutDraft(userId, day));
+      setEndOptions(false);
+      setOpen(true);
+    });
+  }
+
+  useImperativeHandle(ref, () => ({
+    openScheduled() {
+      setDayOverride(undefined);
+      openWorkout(scheduledDay);
+      document.getElementById("dashboard-workout")?.scrollIntoView({ block: "start" });
+    },
+  }));
+
   function finish() {
     if (!draft) return;
     void run(async () => {
@@ -181,7 +204,7 @@ export function DashboardWorkout({
   }
 
   return (
-    <Card id="dashboard-workout" className="mb-4 scroll-mt-28 border-purple/40 p-4 sm:mb-5 sm:p-5">
+    <Card id="dashboard-workout" className="mb-4 scroll-mt-28 overflow-visible border-purple/40 p-4 has-[[data-date-actions-open=true]]:z-40 sm:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-medium text-ink">
           <Dumbbell className="h-4 w-4 text-purple" aria-hidden="true" />
@@ -199,10 +222,7 @@ export function DashboardWorkout({
                 setEndOptions(true);
                 return;
               }
-              void run(async () => {
-                setDraft(await startWorkoutDraft(userId, dayOverride ?? scheduledDay));
-                setOpen(true);
-              });
+              openWorkout(dayOverride ?? scheduledDay);
             }}
           />
           I’m working out
@@ -210,19 +230,23 @@ export function DashboardWorkout({
       </div>
 
       {draft === null && (
-        <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-          Workout
-          <select
-            className="frost-subcard min-h-10 rounded-xl px-3 text-sm text-ink"
-            value={dayOverride ?? scheduledDay}
-            disabled={busy}
-            onChange={(event) => setDayOverride(event.target.value as DayKey)}
-          >
-            {workoutOptions.map(({ key, label }) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
-        </label>
+        <GlassDatePill
+          date={new Date()}
+          title="Choose workout"
+          label={workoutOptions.find(({ key }) => key === selectedDay)?.label}
+          actions={workoutOptions.map(({ key, label }) => (
+            <Button
+              key={key}
+              variant="outline"
+              className="h-10 w-full"
+              aria-pressed={selectedDay === key}
+              disabled={busy}
+              onClick={() => setDayOverride(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        />
       )}
 
       {draft && (
@@ -256,7 +280,7 @@ export function DashboardWorkout({
           {draft.exercises.map((exercise) => (
             <section key={exercise.exerciseId} aria-label={exercise.exerciseName}>
               <h3 className="mb-2 text-sm font-medium text-ink">{exercise.exerciseName}</h3>
-              <GlassTableCard columns={5}>
+              <GlassTableCard columns={3} tableClassName="dashboard-workout-table">
                 {Array.from({ length: exercise.prescribedSets }, (_, index) => {
                   const number = index + 1;
                   const saved = exercise.sets.find((set) => set.setNumber === number);

@@ -10,7 +10,9 @@ Legs A: DB Shoulder Press 2, Leg Press 2, Leg Curl 2, Leg Extension 2, DB Shrugs
 
 ### Active workouts on the dashboard
 
-Switch on **I’m working out** to open the selected workout on the dashboard. The
+On mobile, switch on **I’m working out** to open the selected workout on the
+dashboard, or tap the scheduled workout card to start that split. The picker
+shows Push, Pull, Leg A, and Leg B. The
 account-scoped IndexedDB draft holds confirmed sets and can be resumed on the
 same device. Weight and reps from the latest completed workout for each exercise
 are editable suggestions. **Log set** or **Update** confirms the values locally.

@@ -790,6 +790,9 @@ html.light .glass-action-dialog button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Give the logging action enough room beside two numeric fields on phones. */
+.dashboard-workout-table col:nth-child(n) { width: 33.3333%; }
+
 .glass-action-dialog {
   border: 1px solid hsl(var(--line) / .7);
   background-image: radial-gradient(120% 120% at 50% 50%, transparent 46%, rgb(255 255 255 / .08) 100%);

@@ -41,6 +41,7 @@ const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "legs-b"; dayLa
 export function DashboardOverview() {
   const router = useRouter();
   const { user } = useAuth();
+  const workoutLoggerRef = useRef<{ openScheduled: () => void }>(null);
   const footerEndRef = useRef<HTMLDivElement>(null);
   const [footerDocked, setFooterDocked] = useState(true);
   useEffect(() => {
@@ -295,6 +296,7 @@ export function DashboardOverview() {
       />
       {user && <DashboardWorkout
         key={user.id}
+        ref={workoutLoggerRef}
         userId={user.id}
         scheduledDay={nextKey}
         history={workouts}
@@ -304,7 +306,14 @@ export function DashboardOverview() {
         <div className="min-w-0 space-y-4 max-sm:contents">
         <Link
           href={nextWorkoutHref}
-          onClick={notifyRouteNavigation}
+          onClick={(event) => {
+            if (!workoutLoggerRef.current || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              notifyRouteNavigation();
+              return;
+            }
+            event.preventDefault();
+            workoutLoggerRef.current.openScheduled();
+          }}
           className="dashboard-mobile-today block sm:hidden max-sm:order-1"
         >
           <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">

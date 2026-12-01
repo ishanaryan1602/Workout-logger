@@ -358,11 +358,12 @@ export function GlassExerciseLabel({ name, first, style }: { name: string; first
   );
 }
 
-export function GlassDatePill({ date, title, actions, onDateSelect }: {
+export function GlassDatePill({ date, title, actions, onDateSelect, label }: {
   date: Date;
   title: string;
   actions: ReactNode;
   onDateSelect?: (date: Date) => void;
+  label?: string;
 }) {
   const [panel, setPanel] = useState<"actions" | "calendar">("actions");
   const [open, setOpen] = useState(false);
@@ -377,7 +378,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
 
   const showCalendarHeader = open && panel === "calendar";
   const pillMode = !open ? "date" : panel === "calendar" ? "month" : "actions";
-  const dateLabel = format(date, "EEEE, d MMMM yyyy");
+  const dateLabel = label ?? format(date, "EEEE, d MMMM yyyy");
   const monthLabel = format(calendarMonth, "MMMM yyyy");
   const activeLabel = pillMode === "month" ? monthLabel : pillMode === "actions" ? "" : dateLabel;
   const canGoForward = isAfter(startOfToday(), endOfMonth(calendarMonth));
@@ -448,7 +449,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
-            aria-label={pillMode === "actions" ? "Close actions" : undefined}
+            aria-label={pillMode === "actions" ? "Close actions" : label ? `${title}: ${label}` : undefined}
             onClick={() => {
               if (!open) {
                 setReturningFromCalendar(false);
@@ -476,16 +477,15 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
               className="glass-date-pill-track relative inline-flex h-[30px] items-center justify-center overflow-hidden align-middle"
               style={labelWidth != null ? { width: `${labelWidth}px` } : undefined}
             >
-              <time
-                dateTime={format(date, "yyyy-MM-dd")}
+              <span
                 aria-hidden={pillMode !== "date"}
                 className={cn(
                   "glass-date-pill-label whitespace-nowrap px-4",
                   pillMode === "date" ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
                 )}
               >
-                {dateLabel}
-              </time>
+                {label ? dateLabel : <time dateTime={format(date, "yyyy-MM-dd")}>{dateLabel}</time>}
+              </span>
               <span
                 aria-hidden="true"
                 className={cn(
@@ -563,7 +563,10 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
                   setCalendarDirection("stack");
                   setPanel("calendar");
                 } else if (event.target.closest("button:enabled, a[href]")) {
-                  window.requestAnimationFrame(() => setOpen(false));
+                  window.requestAnimationFrame(() => {
+                    setOpen(false);
+                    if (label) pillButtonRef.current?.focus();
+                  });
                 }
               }}>
               {actions}
@@ -571,7 +574,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect }: {
           )}
         </div>
       </div>
-      <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>
+      {!label && <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>}
     </div>
   );
 }
