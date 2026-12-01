@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { cva } from "class-variance-authority";
 import { AlertCircle, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,7 @@ function ToastCard({ item }: { item: ToastItem }) {
   const isError = item.variant === "error";
   const isSuccess = item.variant === "success";
 
-  return (
+  const card = (
     <div
       role={isError ? "alert" : "status"}
       aria-live={isError ? "assertive" : "polite"}
@@ -116,6 +117,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       </button>
     </div>
   );
+  return isSignIn && typeof document !== "undefined" && window.matchMedia("(width < 640px)").matches ? createPortal(card, document.body) : card;
 }
 
 /** Global shadcn-style glassmorphic toast viewport mounted at the root layout. */
