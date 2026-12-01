@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Dumbbell, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button, Input } from "@/components/ui";
 import { isSupabaseConfigured } from "@/lib/config";
@@ -68,20 +68,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-layout w-full max-w-[22rem]">
-      <div className="auth-hero sm:hidden">
-        <div className="auth-hero-copy" key={mode}>
-          <p className="text-sm font-semibold">Lift Log.</p>
-          <h1 className="mt-5 text-2xl font-semibold tracking-tight leading-tight">{mode === "signin" ? "Your next workout starts here." : "Build strength. Track your progress."}</h1>
-          <p className="mt-2 text-xs opacity-90">{mode === "signin" ? "Log in and keep moving forward." : "Create your account to get started."}</p>
-        </div>
-        <Dumbbell aria-hidden="true" className="auth-hero-art" strokeWidth={1} />
-      </div>
-      <div className="auth-sheet space-y-6 px-4">
-      <div key={mode} className="auth-form-content space-y-6">
+    <div className="stagger w-full max-w-[22rem] space-y-6 px-4">
 
         {/* Icon + heading */}
-        <div className="hidden flex-col items-center gap-4 text-center sm:flex">
+        <div className="flex flex-col items-center gap-4 text-center">
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight text-ink">
               Welcome to <span className="text-purple">Lift Log.</span>
@@ -89,7 +79,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="text-center sm:hidden"><h2 className="text-xl font-semibold text-ink">{mode === "signin" ? "Login" : "Sign up"}</h2></div>
         {/* Config warning */}
         {!configured && (
           <p
@@ -174,7 +163,6 @@ export default function LoginPage() {
 
 
             }}
-            disabled={submitting}
             className="font-medium text-purple transition hover:text-purple/80 hover:underline"
           >
             {mode === "signin" ? "Sign up" : "Sign in"}
@@ -193,8 +181,6 @@ export default function LoginPage() {
           </span>
           .
         </p>
-      </div>
-      </div>
       </div>
   );
 }
