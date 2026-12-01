@@ -26,11 +26,11 @@ const toastVariants = cva(
   }
 );
 
-function ToastCard({ item }: { item: ToastItem }) {
+function StandardToastCard({ item }: { item: ToastItem }) {
   const [closing, setClosing] = useState(false);
   const dismissTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
-  const isSignIn = item.variant === "success" && item.title === "Signed in";
+  const isSignIn = false;
   const remainingRef = useRef(isSignIn && typeof window !== "undefined" && window.matchMedia("(width < 640px)").matches ? 800 : item.durationMs);
   const startedAtRef = useRef(0);
 
@@ -68,7 +68,7 @@ function ToastCard({ item }: { item: ToastItem }) {
     startDismissTimer();
     return () => {
       clearDismissTimer();
-      if (exitTimerRef.current != null) window.clearTimeout(exitTimerRef.current);
+
     };
   }, [clearDismissTimer, startDismissTimer]);
 
@@ -118,6 +118,30 @@ function ToastCard({ item }: { item: ToastItem }) {
     </div>
   );
   return isSignIn && typeof document !== "undefined" && window.matchMedia("(width < 640px)").matches ? createPortal(card, document.body) : card;
+}
+
+function MobileSignIn({ item }: { item: ToastItem }) {
+  useEffect(() => {
+    const timer = window.setTimeout(() => dismissToast(item.id), 1000);
+    return () => window.clearTimeout(timer);
+  }, [item.id]);
+  return createPortal(
+    <div role="status" aria-live="polite" className="signin-screen fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-paper px-6 text-center text-ink">
+      <div className="frost-subcard mb-5 flex size-14 items-center justify-center rounded-2xl text-purple">
+        <Check className="size-7" strokeWidth={1.8} />
+      </div>
+      <h1 className="text-2xl font-semibold tracking-tight">Lift <span className="text-purple">Log.</span></h1>
+      <p className="mt-3 text-sm font-medium">Signed in successfully</p>
+      <p className="mt-1 text-xs text-muted">Welcome back.</p>
+      <button type="button" onClick={() => dismissToast(item.id)} className="mt-6 text-xs font-medium text-purple">Continue</button>
+    </div>, document.body);
+}
+
+function ToastCard({ item }: { item: ToastItem }) {
+  if (item.variant === "success" && item.title === "Signed in" && typeof window !== "undefined" && window.matchMedia("(width < 640px)").matches) {
+    return <MobileSignIn item={item} />;
+  }
+  return <StandardToastCard item={item} />;
 }
 
 /** Global shadcn-style glassmorphic toast viewport mounted at the root layout. */
