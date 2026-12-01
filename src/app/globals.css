@@ -1044,10 +1044,10 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   }
   .workout-draft-actions::-webkit-scrollbar { display: none; }
   .workout-action-branch { display: none; }
-  .workout-action-footer-end { height: 1px; }
+  .workout-finish-actions, .workout-action-footer-space { overflow-anchor: none; }
   /* Reserve the same total height in both layouts so the dock boundary stays put. */
-  .workout-finish-actions[data-docked="true"] + .workout-action-footer-end {
-    height: calc(1px + var(--workout-action-height) + 2 * var(--workout-branch-height) - 2 * var(--workout-shadow-space));
+  .workout-finish-actions[data-docked="true"] + .workout-action-footer-space {
+    height: calc(var(--workout-action-height) + 2 * var(--workout-branch-height) - 2 * var(--workout-shadow-space));
   }
   .workout-finish-actions[data-docked="false"] .workout-draft-actions {
     grid-template: "fork fork" var(--workout-branch-height)
@@ -1064,6 +1064,11 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
     padding: 0;
     overflow: visible;
     scroll-snap-type: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .workout-finish-actions[data-docked="false"] .workout-draft-actions {
+      animation: workout-actions-settle 180ms cubic-bezier(.2,.75,.25,1) both;
+    }
   }
   .workout-finish-actions[data-docked="false"] [data-workout-action="resume"] { grid-area: resume; }
   .workout-finish-actions[data-docked="false"] [data-workout-action="discard"] { grid-area: discard; }
@@ -1101,6 +1106,11 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .dashboard-mobile-actions::before { content: ""; position: absolute; inset: 0 -22px; z-index: -1; background: hsl(var(--paper)); border-top: 1px solid hsl(var(--line) / .65); box-shadow: 0 -4px 12px hsl(0 0% 0% / .06); opacity: 0; transition: opacity 180ms ease; pointer-events: none; }
   .dashboard-mobile-actions[data-docked="true"]::before { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .dashboard-mobile-actions::before { transition: none; } }
+}
+
+@keyframes workout-actions-settle {
+  from { opacity: .4; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (width < 640px) {

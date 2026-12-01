@@ -41,11 +41,11 @@ const fields = [
   ["reps", "Reps", "1"],
 ] as const;
 
-function slideFooter(actions: HTMLDivElement | null, showFinish: boolean) {
+function slideFooter(actions: HTMLDivElement | null, showFinish: boolean, instant = false) {
   if (!actions) return;
   actions.scrollTo({
     left: showFinish ? 0 : actions.scrollWidth - actions.clientWidth,
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    behavior: instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
   });
 }
 
@@ -136,6 +136,7 @@ export function DashboardWorkout({
   const footerActionsRef = useRef<HTMLDivElement>(null);
   const finishEndRef = useRef<HTMLDivElement>(null);
   const [finishDocked, setFinishDocked] = useState(true);
+  const previousFinishDocked = useRef(true);
   const [dayOverride, setDayOverride] = useState<DayKey>();
   const actionInProgress = useRef(false);
   const scrollAfterDiscard = useRef(false);
@@ -178,8 +179,10 @@ export function DashboardWorkout({
     return () => observer.disconnect();
   }, [hasDraft]);
 
-  useEffect(() => {
-    if (hasDraft) slideFooter(footerActionsRef.current, isWorkingOut);
+  useLayoutEffect(() => {
+    const returnedToFloating = finishDocked && !previousFinishDocked.current;
+    previousFinishDocked.current = finishDocked;
+    if (hasDraft && finishDocked) slideFooter(footerActionsRef.current, isWorkingOut, returnedToFloating);
   }, [hasDraft, isWorkingOut, finishDocked]);
 
   useLayoutEffect(() => {
@@ -393,7 +396,8 @@ export function DashboardWorkout({
               <span aria-hidden="true" className="workout-action-branch" data-joins="true" />
             </div>
           </div>
-          <div ref={finishEndRef} className="workout-action-footer-end" aria-hidden="true" />
+          <div className="workout-action-footer-space" aria-hidden="true" />
+          <div ref={finishEndRef} className="h-px" aria-hidden="true" />
         </>
       )}
     </div>
