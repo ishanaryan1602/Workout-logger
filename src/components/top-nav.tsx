@@ -223,6 +223,7 @@ export function TopNav() {
 
   const linksRef = useRef<HTMLDivElement | null>(null);
   const triggerRefs = useRef<Record<string, HTMLElement | null>>({});
+  const megaBoxRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const prevMenuRef = useRef<string | null>(null);
   const prevHeightRef = useRef(0);
@@ -275,7 +276,11 @@ export function TopNav() {
     }
 
     const prevKey = prevMenuRef.current;
-    if (prevKey && prevKey !== section.key) {
+    if (window.matchMedia("(width < 640px)").matches) {
+      cancelExit();
+      setExitingMenu(null);
+      setSlideDir(0);
+    } else if (prevKey && prevKey !== section.key) {
       const prevIdx = navSections.findIndex((item) => item.key === prevKey);
       const nextIdx = navSections.findIndex((item) => item.key === section.key);
       setSlideDir(nextIdx >= prevIdx ? 1 : -1);
@@ -515,6 +520,22 @@ export function TopNav() {
     };
   }, [openMenu, workouts.length, measurements.length, appearancePrefs]);
 
+  useLayoutEffect(() => {
+    if (!openMenu || !window.matchMedia("(width < 640px)").matches) return;
+    const box = megaBoxRef.current;
+    const panel = panelRefs.current[openMenu];
+    if (!box || !panel) return;
+
+    panel.scrollTop = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const opening = box.animate(
+      [{ height: "0px" }, { height: `${panel.offsetHeight}px` }],
+      { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
+    return () => opening.cancel();
+  }, [openMenu]);
+
   function handleNavClick(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     closeMenu();
 
@@ -632,6 +653,7 @@ export function TopNav() {
           onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}
         >
           <div
+            ref={megaBoxRef}
             className={`topnav-mega-box ${openMenu ? "is-open" : ""}`}
             style={{
               height: `${openMenu ? megaHeight : 0}px`,
