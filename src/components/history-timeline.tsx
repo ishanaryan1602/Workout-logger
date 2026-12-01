@@ -503,11 +503,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                         </div>
                       </div>
                       <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
-                        <div className="min-h-0 overflow-hidden">
+                        <div className="min-h-0 overflow-hidden -mx-3 px-3">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
-                          <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card rounded-2xl p-4 text-left scroll-mb-4">
+                          <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card mb-3 rounded-2xl p-4 text-left scroll-mb-4">
                             <div className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={inlineConfirm !== item.id}>
-                              <div className="min-h-0 overflow-hidden"><div className="history-inline-content">
+                              <div className="min-h-0 overflow-hidden -mx-2 px-2"><div className="history-inline-content">
                               <p className="text-sm text-ink">{deleteConfirmMessage}</p>
                               <p className="mt-2 text-sm leading-5 text-muted">This will permanently delete this {itemIcon === "measurement" ? "logged measurement" : "logged workout"}. This action cannot be undone.</p>
                               {inlineError && <p role="alert" className="mt-2 text-xs text-negative">{inlineError}</p>}
@@ -517,7 +517,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                               </div>
                             </div></div></div>
                             <div className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`} inert={inlineConfirm === item.id}>
-                              <div className="min-h-0 overflow-hidden"><div className="history-inline-content grid grid-cols-3 gap-2">
+                              <div className="min-h-0 overflow-hidden -mx-2 px-2"><div className="history-inline-content grid grid-cols-3 gap-2">
                               <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">Edit</Link>
                               <Link href={(viewHref ?? action.href) as Route} className="card-btn-secondary flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">View</Link>
                               <button type="button" className="min-h-11 rounded-xl border border-negative/40 bg-negative/15 px-2 py-3 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete</button>
