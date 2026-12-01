@@ -207,7 +207,7 @@ body:has(.dashboard-page) .page-content { padding-top: 88px; }
 @media (min-width: 1281px) {
   body:has(.workout-detail) { height: 100vh; overflow: hidden; }
   body:has(.training-page) { height: 100vh; overflow: hidden; }
-  body:has(.dashboard-page) .page-content { padding-top: 85px; }
+  body:has(.dashboard-page) .page-content { padding-top: 64px; }
   .training-page { height: calc(100vh - 11rem); min-width: 0; }
   .training-layout { height: 100%; min-width: 0; min-height: 0; overflow: visible; }
   .training-content { display: flex; height: 100%; min-height: 0; min-width: 0; max-width: 100%; flex-direction: column; overflow: visible; }
