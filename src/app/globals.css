@@ -1299,3 +1299,12 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
  .mobile-section-menu strong {display:block;font-weight:500;}
  .mobile-section-menu small {display:block;font-size:11px;color:hsl(var(--muted));margin-top:3px;}
 }
+
+@media (width < 640px) {
+ .mobile-bottom-nav {left: max(16px, env(safe-area-inset-left));right:max(16px, env(safe-area-inset-right));bottom:max(16px, env(safe-area-inset-bottom));height:60px;}
+ .mobile-nav-pill {height:60px;padding:6px;}
+ .mobile-nav-item {height:46px;}
+ .mobile-quick-menu,.mobile-section-menu {left:0;right:0;width:auto;bottom:72px;max-height:calc(100dvh - 120px - env(safe-area-inset-bottom));overflow-y:auto;}
+ .mobile-quick-menu :is(a,button) {padding:14px 12px;}
+ body .page-content,body:has(.dashboard-page) .page-content {padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;}
+}
