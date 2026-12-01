@@ -247,12 +247,12 @@ export function DashboardWorkout({
     isSameDay(new Date(workout.startedAt), today)
   ) : undefined;
   const next = upcomingScheduledWorkout(addDays(today, 1));
-  if (draft === null && (completed || !todaySplit)) {
+  if (!draft && (completed || !todaySplit)) {
     const sets = completed?.exercises.reduce((sum, exercise) => sum + exercise.sets.filter(set => set.completed).length, 0) ?? 0;
     const exercises = completed?.exercises.filter(exercise => exercise.sets.some(set => set.completed)).length ?? 0;
     return (
       <div id="dashboard-workout" className="mb-4 scroll-mt-28 sm:hidden">
-        <Card className="p-4">
+        <Card className="p-4 hover:translate-y-0 hover:border-line/60">
           <div className="flex items-center gap-3">
             <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
               {completed ? <CheckCircle className="h-5 w-5 text-positive" /> : <CalendarDays className="h-5 w-5 text-muted" />}
