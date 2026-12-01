@@ -796,10 +796,10 @@ export function DashboardOverview() {
       </aside>
       </div>
         <div data-dashboard-footer className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
-          <Link href={user ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+          <Link href={user ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn dashboard-footer-action">
             Log workout
           </Link>
-          <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+          <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn dashboard-footer-action">
             Log measurement
           </Link>
         </div>

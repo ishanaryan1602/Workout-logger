@@ -374,15 +374,15 @@ export function DashboardWorkout({
               className="workout-draft-actions"
             >
               <span aria-hidden="true" className="workout-action-branch" data-joins="false" data-connected={open} />
-              <Button data-no-press data-workout-action="finish" className="h-11 snap-start px-2 text-xs disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
+              <Button data-no-press data-workout-action="finish" className="dashboard-footer-action snap-start disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
                 Finish workout
               </Button>
-              <Button data-no-press data-workout-action="resume" variant="outline" className="h-11 snap-start px-2 text-xs" disabled={busy} onClick={() => {
+              <Button data-no-press data-workout-action="resume" variant="outline" className="dashboard-footer-action snap-start" disabled={busy} onClick={() => {
                 setPaused(false);
                 setOpen(true);
                 if (isWorkingOut) slideFooter(footerActionsRef.current, true);
               }}>Resume workout</Button>
-              <Button data-no-press data-workout-action="discard" variant="outline" className="h-11 snap-end px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
+              <Button data-no-press data-workout-action="discard" variant="outline" className="dashboard-footer-action snap-end text-negative" disabled={busy} onClick={() => void run(async () => {
                 await discardWorkoutDraft(draft);
                 scrollAfterDiscard.current = true;
                 setDraft(null);

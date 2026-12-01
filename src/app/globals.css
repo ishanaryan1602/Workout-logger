@@ -1013,10 +1013,17 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .dashboard-page:has([data-workout-active="true"]) > :is([data-dashboard-summary], [data-dashboard-footer]) {
     display: none;
   }
-  #dashboard-workout {
+  .dashboard-page {
     --workout-action-height: 2.75rem;
     --workout-branch-height: 1.5rem;
     --workout-shadow-space: 10px;
+  }
+  .dashboard-footer-action {
+    @apply inline-flex h-11 touch-manipulation items-center justify-center rounded-xl px-2 py-2.5 text-center text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple;
+  }
+  .dashboard-mobile-actions[data-dashboard-footer] {
+    padding-top: var(--workout-shadow-space);
+    padding-bottom: calc(var(--workout-shadow-space) + max(12px, env(safe-area-inset-bottom)));
   }
   .workout-finish-actions.dashboard-mobile-actions {
     margin-top: 0;
