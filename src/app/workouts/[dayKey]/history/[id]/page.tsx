@@ -1,13 +1,14 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { format } from "date-fns";
+import { createPortal } from "react-dom";
+import { format, addMonths, startOfMonth, startOfWeek, addDays, isSameMonth } from "date-fns";
 import { notFound, useRouter } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
-import { getWorkoutById, updateWorkout } from "@/features/workouts/repository";
+import { getWorkoutById, updateWorkout, listWorkouts } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,12 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const [hasToggledEdit, setHasToggledEdit] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, DraftSet[]>>({});
   const [draftDate, setDraftDate] = useState("");
+  const [menu, setMenu] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [month, setMonth] = useState(new Date());
+  const [loggedDates, setLoggedDates] = useState<string[]>([]);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [anchor, setAnchor] = useState({top: 0, right: 0});
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", `${workout?.id}-${isEditing}`);
@@ -165,7 +172,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
     });
   }
 
-  async function saveEdits() {
+  async function saveEdits(stay = false) {
     if (!workout) return;
     setSaving(true);
     setStatusMessage("");
@@ -191,7 +198,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         : workout.startedAt;
 
     try {
-      await updateWorkout(workout.id, {
+      const updated = await updateWorkout(workout.id, {
         dayKey: workout.dayKey,
         startedAt: nextStartedAt,
         notes: workout.notes,
@@ -199,6 +206,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
       });
 
       toast.success("Workout updated", "Changes saved to workout history.");
+      if (stay) { setWorkout(updated); setIsEditing(false); setSaving(false); return; }
       notifyRouteNavigation();
       router.push("/training?section=workout-history");
     } catch {
@@ -239,7 +247,49 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   );
 
   return <DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} description={<span key={isEditing ? "edit-desc" : "view-desc"} className={`${swapClass} inline-block`}>{isEditing ? `Edit logged weight, reps, and effort (${liveCompletedSets} of ${setTarget} sets entered).` : `${completedSets} of ${setTarget} prescribed sets logged.`}</span>} breadcrumbTail={date} scrollable sidebar={<SessionSequence exercises={templateExercises} />}>
-    <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="mobile-workout-redesign sm:hidden">
+      <div className="mw-header">
+        <span>{format(workoutDate, "EEEE, d MMMM yyyy")}</span>
+        <button ref={triggerRef} type="button" aria-label="Workout controls" className="mw-trigger" onClick={() => { const rect = triggerRef.current!.getBoundingClientRect(); setAnchor({top: rect.top, right: window.innerWidth - rect.right}); setMenu(true); }}>•••</button>
+      </div>
+      <div className="mw-cards">
+        {workout.exercises.map(exercise => <section className="mw-card" key={exercise.exerciseId}>
+          <span className="mw-label">{historyExerciseName(exercise)}</span>
+          {Array.from({length: isEditing ? (drafts[exercise.exerciseId]?.length ?? 0) : Math.max(exercise.prescribedSets, ...exercise.sets.map(s => s.setNumber))}, (_, index) => {
+            const saved = exercise.sets.find(s => s.setNumber === index + 1 && s.completed);
+            const draft = drafts[exercise.exerciseId]?.[index];
+            return <div className="mw-row" key={index}>
+              {isEditing ? <>
+                <label><input aria-label={exercise.exerciseName + " weight"} type="number" min="0" step="0.5" inputMode="decimal" value={draft?.weight ?? ""} placeholder="kg" onChange={e => updateDraftSet(exercise.exerciseId,index,{weight:e.target.value})}/><small>kg</small></label>
+                <label><input aria-label={exercise.exerciseName + " reps"} type="number" min="0" inputMode="numeric" value={draft?.reps ?? ""} placeholder="reps" onChange={e => updateDraftSet(exercise.exerciseId,index,{reps:e.target.value})}/><small>reps</small></label>
+              </> : saved ? <><span>{saved.weight} <small>kg</small></span><span>{saved.repetitions} <small>reps</small></span></> : <span className="mw-unlogged">Set {index+1}<br/>Not logged</span>}
+            </div>;
+          })}
+        </section>)}
+      </div>
+      {statusMessage && <p role="status">{statusMessage}</p>}
+      {menu && createPortal(<div className="mw-overlay sm:hidden" onClick={() => setMenu(false)}>
+        <div className="mw-menu-anchor" style={anchor} onClick={e => e.stopPropagation()}>
+          <button className="mw-trigger mw-close" aria-label="Close controls" onClick={() => setMenu(false)}>×</button>
+          <div className="mw-menu">
+            <button disabled={saving} onClick={() => {setMenu(false); if(isEditing) void saveEdits(true); else router.push("/training?section=workout-history");}}>{isEditing ? "Save" : "Back"}</button>
+            <button disabled={saving} onClick={() => {setMenu(false); setMonth(workoutDate); setDrawer(true); void listWorkouts().then(rows => setLoggedDates(rows.map(w => format(new Date(w.startedAt),"yyyy-MM-dd")))).catch(() => {});}}>Change date</button>
+            <button disabled={saving} onClick={() => {setMenu(false); if(isEditing) {setIsEditing(false); setDrafts({}); setDraftDate("");} else enterEditMode();}}>{isEditing ? "Cancel" : "Edit"}</button>
+          </div>
+        </div>
+      </div>, document.body)}
+      {drawer && createPortal(<div className="mw-drawer-backdrop sm:hidden" onClick={() => setDrawer(false)}>
+        <div className="mw-drawer" role="dialog" aria-label="Change workout date" onClick={e => e.stopPropagation()}>
+          <div className="mw-handle"/>
+          <div className="mw-month"><button aria-label="Previous month" onClick={() => setMonth(m => addMonths(m,-1))}>‹</button><strong>{format(month,"MMMM yyyy")}</strong><button aria-label="Next month" onClick={() => setMonth(m => addMonths(m,1))}>›</button></div>
+          <div className="mw-calendar">
+            {["SUN","MON","TUE","WED","THU","FRI","SAT"].map(d => <small key={d}>{d}</small>)}
+            {Array.from({length:42},(_,i) => {const day = addDays(startOfWeek(startOfMonth(month)),i); const key = format(day,"yyyy-MM-dd"); return <button key={key} className={cn(!isSameMonth(day,month) && "mw-outside", key === format(workoutDate,"yyyy-MM-dd") && "mw-selected")} onClick={() => {if(!isEditing) enterEditMode(); setDraftDate(key); setDrawer(false);}}>{day.getDate()}{loggedDates.includes(key) && <i/>}</button>;})}
+          </div>
+        </div>
+      </div>, document.body)}
+    </div>
+    <div className="hidden sm:grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
       <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
         <GlassDatePill
           date={workoutDate}
