@@ -1,12 +1,13 @@
 "use client";
 
 import { liveQuery } from "dexie";
-import { Dumbbell } from "lucide-react";
+import { CheckCircle, CalendarDays, Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
 import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
-import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import { isSameDay, addDays } from "date-fns";
+import { WORKOUT_TEMPLATE, upcomingScheduledWorkout, WORKOUT_BY_WEEKDAY } from "@/features/workouts/data/template";
 import {
   discardWorkoutDraft,
   logDraftSet,
@@ -237,6 +238,38 @@ export function DashboardWorkout({
       onFinish(workout);
       toast.success("Workout saved", "Added to workout history.");
     });
+  }
+
+  const today = new Date();
+  const todaySplit = WORKOUT_BY_WEEKDAY[today.getDay()];
+  const completed = todaySplit ? history.find((workout) =>
+    workout.status === "completed" && splitKey(workout.dayKey) === splitKey(todaySplit) &&
+    isSameDay(new Date(workout.startedAt), today)
+  ) : undefined;
+  const next = upcomingScheduledWorkout(addDays(today, 1));
+  if (draft === null && (completed || !todaySplit)) {
+    const sets = completed?.exercises.reduce((sum, exercise) => sum + exercise.sets.filter(set => set.completed).length, 0) ?? 0;
+    const exercises = completed?.exercises.filter(exercise => exercise.sets.some(set => set.completed)).length ?? 0;
+    return (
+      <div id="dashboard-workout" className="mb-4 scroll-mt-28 sm:hidden">
+        <Card className="p-4">
+          <div className="flex items-center gap-3">
+            <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+              {completed ? <CheckCircle className="h-5 w-5 text-positive" /> : <CalendarDays className="h-5 w-5 text-muted" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-semibold text-ink">{completed ? "Workout completed" : "Rest day"}</h2>
+              <p className="text-xs text-muted">{completed ? `${WORKOUT_TEMPLATE[completed.dayKey].label.replace(" workout", "")} · ${exercises} exercises · ${sets} sets` : "No workout scheduled today"}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-line/55 pt-3">
+            <span className="text-xs font-medium text-muted">Next workout</span>
+            <Badge>{WORKOUT_TEMPLATE[next.dayKey].label.replace(" workout", "")}</Badge>
+          </div>
+          {completed && <Link className="mt-3 block text-xs font-medium text-purple" href="/training?section=workout-history">View workout history</Link>}
+        </Card>
+      </div>
+    );
   }
 
   return (
