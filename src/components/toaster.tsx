@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
 import { cva } from "class-variance-authority";
 import { AlertCircle, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { dismissToast, getToastsSnapshot, subscribeToasts, type ToastItem } from "@/lib/toast";
 
 const EMPTY_TOASTS: ToastItem[] = [];
-const EXIT_DURATION_MS = 200;
+const EXIT_DURATION_MS = 160;
 
 const toastVariants = cva(
   "frost-card glass-toast pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-2xl p-3.5 pr-9 text-left text-ink",
@@ -26,12 +25,12 @@ const toastVariants = cva(
   }
 );
 
-function StandardToastCard({ item }: { item: ToastItem }) {
+function ToastCard({ item }: { item: ToastItem }) {
   const [closing, setClosing] = useState(false);
   const dismissTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
-  const isSignIn = false;
-  const remainingRef = useRef(isSignIn && typeof window !== "undefined" && window.matchMedia("(width < 640px)").matches ? 800 : item.durationMs);
+  const isSignIn = item.variant === "success" && item.title === "Signed in";
+  const remainingRef = useRef(isSignIn ? 1600 : item.durationMs);
   const startedAtRef = useRef(0);
 
   const clearDismissTimer = useCallback(() => {
@@ -58,11 +57,11 @@ function StandardToastCard({ item }: { item: ToastItem }) {
   }, [clearDismissTimer, closing, item.durationMs, triggerClose]);
 
   const pauseDismissTimer = useCallback(() => {
-    if (dismissTimerRef.current == null) return;
+    if (isSignIn || dismissTimerRef.current == null) return;
     clearDismissTimer();
     const elapsed = Date.now() - startedAtRef.current;
     remainingRef.current = Math.max(0, remainingRef.current - elapsed);
-  }, [clearDismissTimer]);
+  }, [clearDismissTimer, isSignIn]);
 
   useEffect(() => {
     startDismissTimer();
@@ -84,7 +83,7 @@ function StandardToastCard({ item }: { item: ToastItem }) {
       onMouseLeave={startDismissTimer}
       onFocusCapture={pauseDismissTimer}
       onBlurCapture={startDismissTimer}
-      className={cn(toastVariants({ variant: item.variant }), isSignIn && "mobile-signin-confirmation")}
+      className={cn(toastVariants({ variant: item.variant }), isSignIn && "signin-toast")}
     >
       <span
         aria-hidden="true"
@@ -102,7 +101,7 @@ function StandardToastCard({ item }: { item: ToastItem }) {
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-5 text-ink"><span className={isSignIn ? "sm:hidden" : "hidden"}>Signed in successfully</span><span className={isSignIn ? "hidden sm:inline" : undefined}>{item.title}</span></p>
+        <p className="text-sm font-medium leading-5 text-ink">{isSignIn ? "Signed in successfully" : item.title}</p>
         {item.description && (
           <p className="mt-0.5 text-xs leading-4 text-muted">{item.description}</p>
         )}
@@ -117,31 +116,7 @@ function StandardToastCard({ item }: { item: ToastItem }) {
       </button>
     </div>
   );
-  return isSignIn && typeof document !== "undefined" && window.matchMedia("(width < 640px)").matches ? createPortal(card, document.body) : card;
-}
-
-function MobileSignIn({ item }: { item: ToastItem }) {
-  useEffect(() => {
-    const timer = window.setTimeout(() => dismissToast(item.id), 1000);
-    return () => window.clearTimeout(timer);
-  }, [item.id]);
-  return createPortal(
-    <div role="status" aria-live="polite" className="signin-screen fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-paper px-6 text-center text-ink">
-      <div className="frost-subcard mb-5 flex size-14 items-center justify-center rounded-2xl text-purple">
-        <Check className="size-7" strokeWidth={1.8} />
-      </div>
-      <h1 className="text-2xl font-semibold tracking-tight">Lift <span className="text-purple">Log.</span></h1>
-      <p className="mt-3 text-sm font-medium">Signed in successfully</p>
-      <p className="mt-1 text-xs text-muted">Welcome back.</p>
-      <button type="button" onClick={() => dismissToast(item.id)} className="mt-6 text-xs font-medium text-purple">Continue</button>
-    </div>, document.body);
-}
-
-function ToastCard({ item }: { item: ToastItem }) {
-  if (item.variant === "success" && item.title === "Signed in" && typeof window !== "undefined" && window.matchMedia("(width < 640px)").matches) {
-    return <MobileSignIn item={item} />;
-  }
-  return <StandardToastCard item={item} />;
+  return card;
 }
 
 /** Global shadcn-style glassmorphic toast viewport mounted at the root layout. */
