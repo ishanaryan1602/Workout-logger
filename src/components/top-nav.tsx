@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
+  House, Settings, ClipboardList, Plus,
   CalendarDays,
   ClipboardPlus,
   DatabaseBackup,
@@ -201,6 +202,7 @@ export function TopNav() {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [quickOpen, setQuickOpen] = useState(false);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -343,6 +345,7 @@ export function TopNav() {
 
   useEffect(() => {
     closeMenu();
+    setQuickOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -544,6 +547,18 @@ export function TopNav() {
   }
 
   return (
+    <>
+    <div className="mobile-bottom-nav sm:hidden">
+      <button aria-label="Close quick actions" tabIndex={quickOpen ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen ? "is-open" : ""}`} onClick={() => setQuickOpen(false)} />
+      <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
+        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
+        <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><Ruler size={19}/>Log measurement</Link>
+      </div>
+      <nav className="mobile-nav-pill" aria-label="Mobile navigation">
+        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Dumbbell : section.key === "workouts" ? ClipboardList : Settings; const active = activeSectionKey === section.key; const href = section.href ?? "/workouts"; return <Link key={section.key} href={href as Route} aria-label={section.label} aria-current={active ? "page" : undefined} className={`mobile-nav-item ${active ? "is-active" : ""}`} onClick={e => {setQuickOpen(false);handleNavClick(e,href);}}><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></Link>;})}
+      </nav>
+      <button type="button" className={`mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close log menu" : "Open log menu"} aria-expanded={quickOpen} onClick={() => setQuickOpen(v => !v)}><Plus size={25}/></button>
+    </div>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
       <div
         aria-hidden="true"
@@ -751,5 +766,6 @@ export function TopNav() {
 
       </div>
     </div>
+    </>
   );
 }
