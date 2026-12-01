@@ -203,6 +203,16 @@ export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
+  const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
+  useEffect(() => {
+    if (!quickOpen) return;
+    const sync = () => setDraftActions(Array.from(document.querySelectorAll<HTMLButtonElement>('#dashboard-workout[data-workout-active="true"] button[data-workout-action]')).map(b => ({action:b.dataset.workoutAction!,label:b.textContent?.trim() ?? "",disabled:b.disabled})));
+    sync();
+    const root = document.getElementById("dashboard-workout");
+    const observer = new MutationObserver(sync);
+    if (root) observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","data-workout-active"]});
+    return () => observer.disconnect();
+  }, [quickOpen, pathname]);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -553,8 +563,10 @@ export function TopNav() {
     <div className="mobile-bottom-nav sm:hidden">
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
+        {draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : <>
         <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
         <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><Ruler size={19}/>Log measurement</Link>
+        </>}
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
