@@ -1240,3 +1240,14 @@ html.light .glass-toast.signin-toast { background: #fff !important; }
     backdrop-filter: none !important;
   }
 }
+
+@media (width < 640px) {
+  html body [data-date-actions-open="true"] .glass-date-action-panel :is(.frost-card, .mobile-calendar-card, .frost-subcard, .card-btn, .card-btn-secondary),
+  html.light body [data-date-actions-open="true"] .glass-date-action-panel :is(.frost-card, .mobile-calendar-card, .frost-subcard, .card-btn, .card-btn-secondary),
+  html body [data-date-actions-open="true"] .frost-pill,
+  html.light body [data-date-actions-open="true"] .frost-pill {
+    background: hsl(var(--paper)) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
