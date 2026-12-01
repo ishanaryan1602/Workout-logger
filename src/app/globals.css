@@ -1188,3 +1188,6 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .workout-details-body-map + .workout-details-scroll { min-height: 0; padding-bottom: 0 !important; }
   .workout-details-scroll .workout-exercise-item > div:not(:has(.text-caution)) { display: none; }
 }
+
+/* Notifications must remain readable over every page and theme. */
+.glass-toast.frost-card { background: hsl(var(--paper)) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
