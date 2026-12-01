@@ -120,6 +120,7 @@ export function DashboardWorkout({
   history: WorkoutSessionRecord[];
   onFinish: (workout: WorkoutSessionRecord) => void;
 }) {
+  const switchId = useId();
   const [draft, setDraft] = useState<WorkoutDraft | null>();
   const [open, setOpen] = useState(false);
   const [endOptions, setEndOptions] = useState(false);
@@ -204,17 +205,24 @@ export function DashboardWorkout({
   }
 
   return (
-    <Card id="dashboard-workout" className="mb-4 scroll-mt-28 overflow-visible border-purple/40 p-4 has-[[data-date-actions-open=true]]:z-40 sm:hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-medium text-ink">
-          <Dumbbell className="h-4 w-4 text-purple" aria-hidden="true" />
-          {draft ? WORKOUT_TEMPLATE[draft.dayKey].label : "Workout logger"}
-        </h2>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+    <Card id="dashboard-workout" className="mb-4 scroll-mt-28 overflow-visible border-line/60 p-4 hover:translate-y-0 hover:border-line/60 has-[[data-date-actions-open=true]]:z-40 sm:hidden">
+      <div className="flex items-center gap-3">
+        <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink">
+          <Dumbbell className="h-[18px] w-[18px]" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-semibold text-ink">
+            {draft ? WORKOUT_TEMPLATE[draft.dayKey].label : "Workout logger"}
+          </h2>
+          <label htmlFor={switchId} className="cursor-pointer text-xs text-muted">I’m working out</label>
+        </div>
+        <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center px-1">
           <input
+            id={switchId}
+            aria-label="I’m working out"
             type="checkbox"
             role="switch"
-            className="h-5 w-5 accent-purple"
+            className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
             checked={Boolean(draft)}
             disabled={busy || draft === undefined}
             onChange={(event) => {
@@ -225,28 +233,31 @@ export function DashboardWorkout({
               openWorkout(dayOverride ?? scheduledDay);
             }}
           />
-          I’m working out
+          <span aria-hidden="true" className="pointer-events-none relative h-6 w-11 rounded-full border border-line bg-muted/20 after:absolute after:left-0.5 after:top-0.5 after:h-[18px] after:w-[18px] after:rounded-full after:bg-ink/75 after:content-[''] peer-checked:border-purple/60 peer-checked:bg-purple/35 peer-checked:after:translate-x-5 peer-checked:after:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-purple peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-paper peer-disabled:opacity-50 motion-safe:transition-colors motion-safe:after:transition-transform" />
         </label>
       </div>
 
       {draft === null && (
-        <GlassDatePill
-          date={new Date()}
-          title="Choose workout"
-          label={workoutOptions.find(({ key }) => key === selectedDay)?.label}
-          actions={workoutOptions.map(({ key, label }) => (
-            <Button
-              key={key}
-              variant="outline"
-              className="h-10 w-full"
-              aria-pressed={selectedDay === key}
-              disabled={busy}
-              onClick={() => setDayOverride(key)}
-            >
-              {label}
-            </Button>
-          ))}
-        />
+        <div className="mt-3 grid grid-cols-2 items-center border-t border-line/55 pt-3">
+          <span className="text-xs font-medium text-muted">Workout split</span>
+          <GlassDatePill
+            date={new Date()}
+            title="Choose workout"
+            label={workoutOptions.find(({ key }) => key === selectedDay)?.label}
+            actions={workoutOptions.map(({ key, label }) => (
+              <Button
+                key={key}
+                variant="outline"
+                className="h-10 w-full px-2"
+                aria-pressed={selectedDay === key}
+                disabled={busy}
+                onClick={() => setDayOverride(key)}
+              >
+                {label}
+              </Button>
+            ))}
+          />
+        </div>
       )}
 
       {draft && (
