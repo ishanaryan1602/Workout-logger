@@ -216,7 +216,7 @@ export function DashboardWorkout({
           </h2>
           <label htmlFor={switchId} className="cursor-pointer text-xs text-muted">I’m working out</label>
         </div>
-        <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center px-1">
+        <label className="relative inline-flex min-h-11 w-20 shrink-0 cursor-pointer items-center justify-center">
           <input
             id={switchId}
             aria-label="I’m working out"
@@ -243,6 +243,7 @@ export function DashboardWorkout({
           <GlassDatePill
             date={new Date()}
             title="Choose workout"
+            align="end"
             label={workoutOptions.find(({ key }) => key === selectedDay)?.label}
             actions={workoutOptions.map(({ key, label }) => (
               <Button

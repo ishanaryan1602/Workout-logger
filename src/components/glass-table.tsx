@@ -358,12 +358,13 @@ export function GlassExerciseLabel({ name, first, style }: { name: string; first
   );
 }
 
-export function GlassDatePill({ date, title, actions, onDateSelect, label }: {
+export function GlassDatePill({ date, title, actions, onDateSelect, label, align = "center" }: {
   date: Date;
   title: string;
   actions: ReactNode;
   onDateSelect?: (date: Date) => void;
   label?: string;
+  align?: "center" | "end";
 }) {
   const [panel, setPanel] = useState<"actions" | "calendar">("actions");
   const [open, setOpen] = useState(false);
@@ -423,7 +424,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label }: {
   return (
     <div className="sm:hidden">
       <div ref={dateControlRef} data-date-actions-open={open} className="relative z-20 flex flex-col items-center">
-        <div className="relative z-10 flex items-center justify-center">
+        <div className={cn("relative z-10 flex items-center justify-center", align === "end" && !open && "w-20 self-end")}>
           <div
             aria-hidden={!showCalendarHeader}
             inert={!showCalendarHeader}
