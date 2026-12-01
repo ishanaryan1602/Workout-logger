@@ -40,6 +40,14 @@ const fields = [
   ["reps", "Reps", "1"],
 ] as const;
 
+function slideFooter(actions: HTMLDivElement | null, showFinish: boolean) {
+  if (!actions) return;
+  actions.scrollTo({
+    left: showFinish ? 0 : actions.scrollWidth - actions.clientWidth,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
 function DashboardSet({
   number, exerciseName, saved, previous, busy, onLog, onDirty,
 }: {
@@ -123,7 +131,8 @@ export function DashboardWorkout({
   const switchId = useId();
   const [draft, setDraft] = useState<WorkoutDraft | null>();
   const [open, setOpen] = useState(false);
-  const [endOptions, setEndOptions] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const footerActionsRef = useRef<HTMLDivElement>(null);
   const finishEndRef = useRef<HTMLDivElement>(null);
   const [finishDocked, setFinishDocked] = useState(true);
   const [dayOverride, setDayOverride] = useState<DayKey>();
@@ -135,7 +144,8 @@ export function DashboardWorkout({
   const [syncStatus, setSyncStatus] = useState("Pending sync");
   const previous = useMemo(() => previousWorkoutSets(history), [history]);
   const selectedDay = dayOverride ?? splitKey(scheduledDay);
-  const showFinishFooter = Boolean(draft && open && !endOptions);
+  const hasDraft = Boolean(draft);
+  const isWorkingOut = hasDraft && open && !paused;
   const count = draft?.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0) ?? 0;
 
   useEffect(() => {
@@ -160,11 +170,15 @@ export function DashboardWorkout({
   }, [finishedId, userId]);
 
   useEffect(() => {
-    if (!showFinishFooter || !finishEndRef.current) return;
+    if (!hasDraft || !finishEndRef.current) return;
     const observer = new IntersectionObserver(([entry]) => setFinishDocked(!entry.isIntersecting), { threshold: 1 });
     observer.observe(finishEndRef.current);
     return () => observer.disconnect();
-  }, [showFinishFooter]);
+  }, [hasDraft]);
+
+  useEffect(() => {
+    if (hasDraft) slideFooter(footerActionsRef.current, isWorkingOut);
+  }, [hasDraft, isWorkingOut]);
 
   async function run(action: () => Promise<void>) {
     if (actionInProgress.current) return false;
@@ -186,7 +200,7 @@ export function DashboardWorkout({
   function openWorkout(day: DayKey) {
     void run(async () => {
       setDraft(await startWorkoutDraft(userId, day));
-      setEndOptions(false);
+      setPaused(false);
       setOpen(true);
     });
   }
@@ -205,7 +219,7 @@ export function DashboardWorkout({
       const workout = await finishWorkoutDraft(draft);
       setDraft(null);
       setOpen(false);
-      setEndOptions(false);
+      setPaused(false);
       setDirty(new Set());
       setSyncStatus("Pending sync");
       setFinishedId(workout.id);
@@ -215,7 +229,7 @@ export function DashboardWorkout({
   }
 
   return (
-    <div id="dashboard-workout" data-workout-active={Boolean(draft)} className="mb-4 scroll-mt-28 sm:hidden">
+    <div id="dashboard-workout" data-workout-active={Boolean(draft)} className={`mb-4 scroll-mt-28 sm:hidden ${draft && !open ? "flex min-h-[calc(100dvh-8rem)] flex-col" : ""}`}>
       <Card className="overflow-visible border-line/60 p-4 hover:translate-y-0 hover:border-line/60 has-[[data-date-actions-open=true]]:z-40">
         <div className="flex items-center gap-3">
           <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink">
@@ -234,14 +248,19 @@ export function DashboardWorkout({
               type="checkbox"
               role="switch"
               className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
-              checked={Boolean(draft)}
+              checked={isWorkingOut}
               disabled={busy || draft === undefined}
               onChange={(event) => {
                 if (!event.target.checked) {
-                  setEndOptions((visible) => !visible);
+                  setPaused(true);
                   return;
                 }
-                openWorkout(dayOverride ?? scheduledDay);
+                if (draft) {
+                  setOpen(true);
+                  setPaused(false);
+                } else {
+                  openWorkout(dayOverride ?? scheduledDay);
+                }
               }}
             />
             <span aria-hidden="true" className="pointer-events-none relative h-6 w-11 rounded-full border border-line bg-muted/20 after:absolute after:left-0.5 after:top-0.5 after:h-[18px] after:w-[18px] after:rounded-full after:bg-ink/75 after:content-[''] peer-checked:border-purple/60 peer-checked:bg-purple/35 peer-checked:after:translate-x-5 peer-checked:after:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-purple peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-paper peer-disabled:opacity-50 motion-safe:transition-colors motion-safe:after:transition-transform" />
@@ -275,32 +294,6 @@ export function DashboardWorkout({
         {draft && (
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Badge tone="positive">{count} {count === 1 ? "set" : "sets"} saved on device</Badge>
-          </div>
-        )}
-
-        {draft && (!open || endOptions) && (
-          <div className="mt-3">
-            <div
-              role="group"
-              aria-label="Workout actions. Swipe for more."
-              className="workout-draft-actions grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-auto overscroll-x-contain"
-            >
-              <Button className="min-h-11 snap-start px-2 text-xs" disabled={busy} onClick={() => {
-                setEndOptions(false);
-                setOpen(true);
-              }}>Resume workout</Button>
-              <Button variant="outline" className="min-h-11 snap-start px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
-                await discardWorkoutDraft(draft);
-                setDraft(null);
-                setOpen(false);
-                setEndOptions(false);
-                setDirty(new Set());
-              })}>Discard draft</Button>
-              <Button variant="outline" className="min-h-11 snap-end px-2 text-xs" disabled={busy || !count || dirty.size > 0} onClick={finish}>
-                Finish workout
-              </Button>
-            </div>
-            <p className="mt-2 text-right text-xs text-muted" aria-hidden="true">Swipe for more →</p>
           </div>
         )}
 
@@ -346,7 +339,7 @@ export function DashboardWorkout({
                       exerciseName={exercise.exerciseName}
                       saved={saved}
                       previous={previous.get(exercise.exerciseId)?.get(number)}
-                      busy={busy}
+                      busy={busy || paused}
                       onDirty={setDirtyRow}
                       onLog={(set) => run(async () => {
                         setDraft(await logDraftSet(draft, exercise.exerciseId, set));
@@ -359,18 +352,39 @@ export function DashboardWorkout({
             );
           })}
           {dirty.size > 0 && <p className="mt-4 text-xs text-caution">Tap Update on edited sets before finishing.</p>}
-          {showFinishFooter && (
-            <>
-              <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>
-              <div className="dashboard-mobile-actions workout-finish-actions sticky bottom-0 z-30" data-docked={finishDocked}>
-                <Button data-no-press className="min-h-11 w-full disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
-                  Finish workout
-                </Button>
-              </div>
-              <div ref={finishEndRef} className="h-px" aria-hidden="true" />
-            </>
-          )}
+          <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>
         </div>
+      )}
+
+      {draft && (
+        <>
+          {!open && <div className="grow" aria-hidden="true" />}
+          <div className="dashboard-mobile-actions workout-finish-actions sticky bottom-0 z-30" data-docked={finishDocked}>
+            <div
+              ref={footerActionsRef}
+              role="group"
+              aria-label="Workout actions. Swipe for more."
+              className="workout-draft-actions grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-auto overscroll-x-contain"
+            >
+              <Button data-no-press className="min-h-11 snap-start px-2 text-xs disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
+                Finish workout
+              </Button>
+              <Button data-no-press variant="outline" className="min-h-11 snap-start px-2 text-xs" disabled={busy} onClick={() => {
+                setPaused(false);
+                setOpen(true);
+                if (isWorkingOut) slideFooter(footerActionsRef.current, true);
+              }}>Resume workout</Button>
+              <Button data-no-press variant="outline" className="min-h-11 snap-end px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
+                await discardWorkoutDraft(draft);
+                setDraft(null);
+                setOpen(false);
+                setPaused(false);
+                setDirty(new Set());
+              })}>Discard draft</Button>
+            </div>
+          </div>
+          <div ref={finishEndRef} className="h-px" aria-hidden="true" />
+        </>
       )}
     </div>
   );
