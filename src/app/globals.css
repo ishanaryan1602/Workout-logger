@@ -1020,16 +1020,7 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   }
   .workout-finish-actions.dashboard-mobile-actions {
     margin-top: 0;
-    padding: 0;
-  }
-  .workout-finish-actions[data-docked="true"] {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-  .workout-finish-actions.dashboard-mobile-actions::before {
-    inset: 0 calc(-1 * var(--workout-shadow-space));
-    border: 1px solid hsl(var(--line) / .65);
-    border-radius: 1.25rem;
-    box-shadow: 0 4px 16px hsl(0 0% 0% / .10);
+    padding-top: 0;
   }
   .workout-draft-actions {
     display: grid;
