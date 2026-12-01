@@ -3,7 +3,7 @@
 import { liveQuery } from "dexie";
 import { Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
 import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
@@ -17,6 +17,7 @@ import {
 import { finishWorkoutDraft } from "@/features/workouts/repository";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { getLocalDatabase, type WorkoutDraft } from "@/lib/local-db";
+import { scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import type { DayKey, LoggedSet, WorkoutSessionRecord } from "@/types";
 
@@ -137,6 +138,7 @@ export function DashboardWorkout({
   const [finishDocked, setFinishDocked] = useState(true);
   const [dayOverride, setDayOverride] = useState<DayKey>();
   const actionInProgress = useRef(false);
+  const scrollAfterDiscard = useRef(false);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
@@ -179,6 +181,12 @@ export function DashboardWorkout({
   useEffect(() => {
     if (hasDraft) slideFooter(footerActionsRef.current, isWorkingOut);
   }, [hasDraft, isWorkingOut, finishDocked]);
+
+  useLayoutEffect(() => {
+    if (busy || draft !== null || !scrollAfterDiscard.current) return;
+    scrollAfterDiscard.current = false;
+    scrollPageToTop();
+  }, [busy, draft]);
 
   async function run(action: () => Promise<void>) {
     if (actionInProgress.current) return false;
@@ -376,6 +384,7 @@ export function DashboardWorkout({
               }}>Resume workout</Button>
               <Button data-no-press data-workout-action="discard" variant="outline" className="h-11 snap-end px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
                 await discardWorkoutDraft(draft);
+                scrollAfterDiscard.current = true;
                 setDraft(null);
                 setOpen(false);
                 setPaused(false);

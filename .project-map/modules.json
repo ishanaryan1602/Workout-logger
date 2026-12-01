@@ -1034,6 +1034,11 @@
     },
     {
       "source": "src.app.dashboard-workout.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
       "target": "@/lib/toast",
       "type": "IMPORTS"
     },
