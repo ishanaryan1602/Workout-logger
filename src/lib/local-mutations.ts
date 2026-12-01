@@ -5,6 +5,7 @@ import {
   newMutationId,
   type MutationKind,
   type PendingMutation,
+  type WorkoutDraft,
 } from "@/lib/local-db";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -22,11 +23,18 @@ function mutation(userId: string, kind: MutationKind, entityId: string, payload:
   return { id: newMutationId(), userId, kind, entityId, payload, createdAt: now, attempts: 0, nextAttemptAt: now, status: "pending" };
 }
 
-export async function saveLocalWorkout(userId: string, workout: WorkoutSessionRecord, kind: "workout.create" | "workout.update", payload: unknown): Promise<boolean> {
+export async function saveLocalWorkout(userId: string, workout: WorkoutSessionRecord, kind: "workout.create" | "workout.update", payload: unknown, draft?: WorkoutDraft): Promise<boolean> {
   const db = getLocalDatabase();
   if (!db) return false;
   return (await transaction(async () => {
-    await db.transaction("rw", db.workouts, db.pendingMutations, async () => {
+    await db.transaction("rw", [db.workouts, db.pendingMutations, db.workoutDrafts], async () => {
+      if (draft) {
+        const current = await db.workoutDrafts.get(userId);
+        if (current?.id !== draft.id || current.revision !== draft.revision) {
+          throw new Error("Workout draft changed");
+        }
+        await db.workoutDrafts.delete(userId);
+      }
       await db.workouts.put({ ...workout, userId, updatedAt: Date.now() });
       await db.pendingMutations.add(mutation(userId, kind, workout.id, payload));
     });

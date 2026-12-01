@@ -26,6 +26,7 @@ export type HistoryTimelineProps<T extends HistoryRecordBase> = {
   monthNavAriaLabel: string;
   itemIcon?: "workout" | "measurement";
   refreshKey?: number;
+  minimumLoadingMs?: number;
   getDate: (item: T) => string;
   getSummary: (item: T) => string;
   getViewHref?: (item: T) => string;
@@ -51,6 +52,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   monthNavAriaLabel,
   itemIcon = "workout",
   refreshKey = 0,
+  minimumLoadingMs = 650,
   getDate,
   getSummary,
   getAction,
@@ -105,15 +107,17 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     let revealTimer: number | undefined;
     const started = Date.now();
     const finish = (next: T[], failed = false, errorMessage = "") => {
-      const wait = Math.max(0, 650 - (Date.now() - started));
-      revealTimer = window.setTimeout(() => {
+      const wait = minimumLoadingMs - (Date.now() - started);
+      const reveal = () => {
         if (!cancelled) {
           setItems(next);
           setLoadFailed(failed);
           setLoadError(errorMessage);
           setLoading(false);
         }
-      }, wait);
+      };
+      if (wait > 0) revealTimer = window.setTimeout(reveal, wait);
+      else reveal();
     };
 
     setLoading(true);
@@ -128,7 +132,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       cancelled = true;
       if (revealTimer != null) window.clearTimeout(revealTimer);
     };
-  }, [loadItems, refreshKey, retryCount]);
+  }, [loadItems, minimumLoadingMs, refreshKey, retryCount]);
 
   async function confirmDelete() {
     if (!pendingDelete || deleting) return;

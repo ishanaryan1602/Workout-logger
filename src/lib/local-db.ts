@@ -1,8 +1,17 @@
 import Dexie, { type Table } from "dexie";
-import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
+import type { DayKey, MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
 export type LocalWorkout = WorkoutSessionRecord & { userId: string; updatedAt: number };
 export type LocalMeasurement = MeasurementRecord & { userId: string; updatedAt: number };
+
+export type WorkoutDraft = {
+  userId: string;
+  id: string;
+  dayKey: DayKey;
+  startedAt: string;
+  revision: number;
+  exercises: WorkoutSessionRecord["exercises"];
+};
 
 export type MutationKind =
   | "workout.create"
@@ -33,6 +42,7 @@ export type SyncMetadata = {
 };
 
 class FormLocalDatabase extends Dexie {
+  workoutDrafts!: Table<WorkoutDraft, string>;
   workouts!: Table<LocalWorkout, string>;
   measurements!: Table<LocalMeasurement, string>;
   pendingMutations!: Table<PendingMutation, string>;
@@ -46,6 +56,7 @@ class FormLocalDatabase extends Dexie {
       pendingMutations: "id, userId, [userId+nextAttemptAt], entityId, status",
       syncMetadata: "userId",
     });
+    this.version(2).stores({ workoutDrafts: "userId" });
   }
 }
 

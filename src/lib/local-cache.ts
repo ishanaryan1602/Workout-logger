@@ -42,7 +42,7 @@ export async function writeLocalWorkouts(userId: string, workouts: WorkoutSessio
   const db = getLocalDatabase();
   if (!db) return;
   await safely(async () => {
-    await db.transaction("rw", db.workouts, async () => {
+    await db.transaction("rw", db.workouts, db.pendingMutations, async () => {
       const pending = new Set(
         (await db.pendingMutations.where("userId").equals(userId).toArray()).map((mutation) => mutation.entityId),
       );

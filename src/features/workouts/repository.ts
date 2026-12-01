@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { AuthenticationRequiredError, getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
 import { readLocalWorkout, readLocalWorkouts, writeLocalWorkouts } from "@/lib/local-cache";
 import { deleteLocalWorkout, saveLocalWorkout } from "@/lib/local-mutations";
-import { isLocalStorageAvailable, newMutationId } from "@/lib/local-db";
+import { isLocalStorageAvailable, newMutationId, type WorkoutDraft } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
 import { queryClient, queryKeys } from "@/lib/query-client";
 import type { DayKey, LoggedExercise, LoggedSet, WorkoutSessionRecord } from "@/types";
@@ -108,13 +108,13 @@ export async function listWorkouts(): Promise<WorkoutSessionRecord[]> {
   const cacheAge = queryClient.getQueryState(queryKeys.workouts(userId))?.dataUpdatedAt ?? 0;
   if (!isLocalStorageAvailable() && cached && Date.now() - cacheAge < 30_000) return cached;
   if (!isLocalStorageAvailable() && cached) {
-    void refreshWorkouts(userId);
+    void refreshWorkouts(userId).catch(() => undefined);
     return cached;
   }
   const local = await readLocalWorkouts(userId);
   if (local.length > 0) {
     queryClient.setQueryData(queryKeys.workouts(userId), local);
-    void refreshWorkouts(userId);
+    void refreshWorkouts(userId).catch(() => undefined);
     return local;
   }
   return refreshWorkouts(userId);
@@ -168,7 +168,7 @@ export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord |
   const local = await readLocalWorkout(session.user.id, id);
   if (local) {
     queryClient.setQueryData(queryKeys.workout(session.user.id, id), local);
-    void refreshWorkoutById(id, session.user.id);
+    void refreshWorkoutById(id, session.user.id).catch(() => undefined);
     return local;
   }
   return refreshWorkoutById(id, session.user.id);
@@ -193,6 +193,39 @@ async function refreshWorkoutById(id: string, userId: string): Promise<WorkoutSe
     );
   }
   return record;
+}
+
+export async function finishWorkoutDraft(draft: WorkoutDraft): Promise<WorkoutSessionRecord> {
+  const completedAt = new Date().toISOString();
+  const exercises = draft.exercises.filter((exercise) => exercise.sets.length > 0);
+  const input = workoutSessionSchema.parse({
+    dayKey: draft.dayKey,
+    startedAt: draft.startedAt,
+    completedAt,
+    exercises,
+  });
+  if (!input.exercises.some((exercise) => exercise.sets.some((set) => set.completed))) {
+    throw new Error("Log at least one set to finish your workout.");
+  }
+  const workout: WorkoutSessionRecord = {
+    id: draft.id,
+    dayKey: draft.dayKey,
+    templateVersion: 1,
+    startedAt: draft.startedAt,
+    completedAt,
+    status: "completed",
+    exercises,
+  };
+  if (!await saveLocalWorkout(draft.userId, workout, "workout.create", { input, id: draft.id }, draft)) {
+    throw new Error("Could not finish the workout. Your saved sets are still on this device.");
+  }
+  invalidateList();
+  queryClient.setQueryData(queryKeys.workout(draft.userId, workout.id), workout);
+  queryClient.setQueryData<WorkoutSessionRecord[]>(queryKeys.workouts(draft.userId), (rows = []) => [
+    workout, ...rows.filter((row) => row.id !== workout.id),
+  ]);
+  void syncPendingMutations(draft.userId);
+  return workout;
 }
 
 export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSessionRecord> {

@@ -30,6 +30,7 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
       emptyMessage="Log your first workout to start building your training history."
       emptyDesktopMessage="No workouts logged yet. Completed sessions will appear here."
       loadItems={listWorkouts}
+      minimumLoadingMs={0}
       deleteItem={deleteWorkout}
       deleteConfirmMessage="Delete this workout?"
       monthNavAriaLabel="Workout history months"

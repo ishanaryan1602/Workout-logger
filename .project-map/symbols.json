@@ -57,6 +57,14 @@
       ]
     },
     {
+      "id": "src.app.dashboard-workout.tsx",
+      "path": "src/app/dashboard-workout.tsx",
+      "type": "Route",
+      "symbols": [
+        "DashboardWorkout"
+      ]
+    },
+    {
       "id": "src.app.layout.tsx",
       "path": "src/app/layout.tsx",
       "type": "Route",
@@ -489,6 +497,16 @@
       ]
     },
     {
+      "id": "src.features.workouts.draft-repository.ts",
+      "path": "src/features/workouts/draft-repository.ts",
+      "type": "Service",
+      "symbols": [
+        "readWorkoutDraft",
+        "discardWorkoutDraft",
+        "previousWorkoutSets"
+      ]
+    },
+    {
       "id": "src.features.workouts.repository.test.ts",
       "path": "src/features/workouts/repository.test.ts",
       "type": "Test",
@@ -556,6 +574,7 @@
       "symbols": [
         "LocalWorkout",
         "LocalMeasurement",
+        "WorkoutDraft",
         "MutationKind",
         "PendingMutation",
         "SyncMetadata",

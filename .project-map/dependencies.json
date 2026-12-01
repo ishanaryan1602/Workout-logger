@@ -52,6 +52,21 @@
     },
     {
       "source": "src.app.dashboard-overview.tsx",
+      "target": "./dashboard-workout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-overview.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-overview.tsx",
+      "target": "@/components/sync-status",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-overview.tsx",
       "target": "@/components/calendar",
       "type": "IMPORTS"
     },
@@ -113,6 +128,51 @@
     {
       "source": "src.app.dashboard-stats.tsx",
       "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/components/glass-table",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/features/workouts/draft-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-workout.tsx",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {
@@ -313,6 +373,11 @@
     {
       "source": "src.app.settings.page.tsx",
       "target": "@/components/section-page-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.settings.page.tsx",
+      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
@@ -581,6 +646,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.calendar.tsx",
+      "target": "@/components/sync-status",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.click-press.tsx",
       "target": "@/lib/click-press",
       "type": "IMPORTS"
@@ -608,6 +678,11 @@
     {
       "source": "src.components.glass-table.tsx",
       "target": "./calendar",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.history-timeline.tsx",
+      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
@@ -822,6 +897,26 @@
     },
     {
       "source": "src.features.workouts.data.template.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.draft-repository.ts",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.draft-repository.ts",
+      "target": "@/features/workouts/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.draft-repository.ts",
+      "target": "@/lib/local-db",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.draft-repository.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },

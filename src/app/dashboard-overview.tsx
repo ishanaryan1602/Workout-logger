@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardWorkout } from "./dashboard-workout";
+import { useAuth } from "@/components/auth-provider";
 import { SyncStatus } from "@/components/sync-status";
 
 
@@ -38,6 +40,7 @@ const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "legs-b"; dayLa
 
 export function DashboardOverview() {
   const router = useRouter();
+  const { user } = useAuth();
   const footerEndRef = useRef<HTMLDivElement>(null);
   const [footerDocked, setFooterDocked] = useState(true);
   useEffect(() => {
@@ -54,16 +57,18 @@ export function DashboardOverview() {
   const [activeChartIndex, setActiveChartIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    Promise.all([listWorkouts(), listMeasurements()])
-      .then(([workoutRows, measurementRows]) => {
-        setWorkouts(workoutRows);
-        setMeasurements(measurementRows);
-      })
-      .catch(() => {
-        setWorkouts([]);
-        setMeasurements([]);
-      })
-      .finally(() => setDataReady(true));
+    let active = true;
+    void Promise.allSettled([
+      listWorkouts().then((rows) => {
+        if (active) setWorkouts((current) => [...rows, ...current.filter((workout) => !rows.some((row) => row.id === workout.id))]);
+      }),
+      listMeasurements().then((rows) => {
+        if (active) setMeasurements(rows);
+      }),
+    ]).then(() => {
+      if (active) setDataReady(true);
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -282,13 +287,19 @@ export function DashboardOverview() {
     activeChartIndex !== null ? svgSeries.coords[activeChartIndex] : todaySummaryPoint;
 
   return (
-    <div className={dataReady ? "dashboard-page max-sm:px-[6px]" : "dashboard-page max-sm:invisible max-sm:px-[6px]"}>
-      {!dataReady && <span data-mobile-route-loading="true" hidden />}
+    <div className="dashboard-page max-sm:px-[6px]">
       <PageHeader
         title="Dashboard"
         description="Track training consistency, weekly volume, and your next scheduled workout."
         className="mb-8"
       />
+      {user && <DashboardWorkout
+        key={user.id}
+        userId={user.id}
+        scheduledDay={nextKey}
+        history={workouts}
+        onFinish={(workout) => setWorkouts((rows) => [workout, ...rows.filter((row) => row.id !== workout.id)])}
+      />}
       <div className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
         <Link
@@ -776,7 +787,7 @@ export function DashboardOverview() {
       </aside>
       </div>
         <div className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
-          <Link href="/training?section=workouts&mode=log" data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
+          <Link href={user ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
             Log workout
           </Link>
           <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn touch-manipulation inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-sm font-medium">
