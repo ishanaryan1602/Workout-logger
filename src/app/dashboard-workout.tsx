@@ -266,7 +266,6 @@ export function DashboardWorkout({
             <span className="text-xs font-medium text-muted">Next workout</span>
             <Badge>{WORKOUT_TEMPLATE[next.dayKey].label.replace(" workout", "")}</Badge>
           </div>
-          {completed && <Link className="mt-3 block text-xs font-medium text-purple" href="/training?section=workout-history">View workout history</Link>}
         </Card>
       </div>
     );
