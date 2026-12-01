@@ -1209,3 +1209,5 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   html.light body > .glass-toast.mobile-signin-confirmation { background: #fff !important; }
   body > .glass-toast.mobile-signin-confirmation[data-state="closing"] { animation: none; }
 }
+
+.signin-screen { background: hsl(var(--paper)) !important; opacity: 1; }
