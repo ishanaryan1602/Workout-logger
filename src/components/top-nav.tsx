@@ -185,6 +185,8 @@ const navSections: readonly NavSection[] = [
   },
 ];
 
+const MOBILE_MENU_DURATION_MS = 190;
+
 const megaSections = navSections.filter((section) => Boolean(section.items?.length));
 
 const dropdownIcons = {
@@ -297,8 +299,11 @@ export function TopNav() {
         }
 
         const closing = box.animate(
-          [{ height: `${box.getBoundingClientRect().height}px`, opacity: 1 }, { height: "0px", opacity: .75 }],
-          { duration: 105, easing: "cubic-bezier(.4,0,.75,1)", fill: "forwards" },
+          [
+            { height: `${box.getBoundingClientRect().height}px`, filter: getComputedStyle(box).filter, opacity: 1 },
+            { height: "0px", filter: "blur(2px)", opacity: .75 },
+          ],
+          { duration: MOBILE_MENU_DURATION_MS, easing: "cubic-bezier(.4,0,.3,1)", fill: "forwards" },
         );
         const transition = { closing, nextKey: section.key };
         mobileSwitchRef.current = transition;
@@ -564,8 +569,11 @@ export function TopNav() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const opening = box.animate(
-      [{ height: "0px" }, { height: `${panel.offsetHeight}px` }],
-      { duration: 190, easing: "cubic-bezier(.22,1,.36,1)" },
+      [
+        { height: "0px", filter: "blur(2px)" },
+        { height: `${panel.offsetHeight}px`, filter: "blur(0px)" },
+      ],
+      { duration: MOBILE_MENU_DURATION_MS, easing: "cubic-bezier(.22,1,.36,1)" },
     );
     return () => opening.cancel();
   }, [openMenu]);
