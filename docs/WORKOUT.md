@@ -21,6 +21,7 @@ are editable suggestions. **Log set** or **Update** confirms the values locally.
 same IndexedDB transaction that removes the draft. Supabase receives the
 finished session through the existing atomic save and retry queue. The mobile
 logger keeps **Finish workout**, **Resume workout**, and **Discard draft** in
-one swipeable footer that docks beneath the exercise list. Turning off the
-workout switch slides the footer to **Resume workout** and **Discard draft**.
+one swipeable footer. At the end of the exercise list, dotted branches connect
+**Resume workout** and **Discard draft** to **Finish workout**. Turning off the
+workout switch slides the floating footer to **Resume workout** and **Discard draft**.
 Finished history is available independently of the draft.

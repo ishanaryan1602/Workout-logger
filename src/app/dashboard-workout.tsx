@@ -4,7 +4,7 @@ import { liveQuery } from "dexie";
 import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
-import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableConnector, GlassTableRow } from "@/components/glass-table";
+import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import {
@@ -178,7 +178,7 @@ export function DashboardWorkout({
 
   useEffect(() => {
     if (hasDraft) slideFooter(footerActionsRef.current, isWorkingOut);
-  }, [hasDraft, isWorkingOut]);
+  }, [hasDraft, isWorkingOut, finishDocked]);
 
   async function run(action: () => Promise<void>) {
     if (actionInProgress.current) return false;
@@ -352,7 +352,6 @@ export function DashboardWorkout({
             );
           })}
           {dirty.size > 0 && <p className="mt-4 text-xs text-caution">Tap Update on edited sets before finishing.</p>}
-          <div className="[&>.workout-card-connector]:h-6"><GlassTableConnector /></div>
         </div>
       )}
 
@@ -363,27 +362,29 @@ export function DashboardWorkout({
             <div
               ref={footerActionsRef}
               role="group"
-              aria-label="Workout actions. Swipe for more."
-              className="workout-draft-actions grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-auto overscroll-x-contain"
+              aria-label={finishDocked ? "Workout actions. Swipe for more." : "Workout actions"}
+              className="workout-draft-actions"
             >
-              <Button data-no-press className="min-h-11 snap-start px-2 text-xs disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
+              <span aria-hidden="true" className="workout-action-branch" data-joins="false" data-connected={open} />
+              <Button data-no-press data-workout-action="finish" className="h-11 snap-start px-2 text-xs disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
                 Finish workout
               </Button>
-              <Button data-no-press variant="outline" className="min-h-11 snap-start px-2 text-xs" disabled={busy} onClick={() => {
+              <Button data-no-press data-workout-action="resume" variant="outline" className="h-11 snap-start px-2 text-xs" disabled={busy} onClick={() => {
                 setPaused(false);
                 setOpen(true);
                 if (isWorkingOut) slideFooter(footerActionsRef.current, true);
               }}>Resume workout</Button>
-              <Button data-no-press variant="outline" className="min-h-11 snap-end px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
+              <Button data-no-press data-workout-action="discard" variant="outline" className="h-11 snap-end px-2 text-xs text-negative" disabled={busy} onClick={() => void run(async () => {
                 await discardWorkoutDraft(draft);
                 setDraft(null);
                 setOpen(false);
                 setPaused(false);
                 setDirty(new Set());
               })}>Discard draft</Button>
+              <span aria-hidden="true" className="workout-action-branch" data-joins="true" />
             </div>
           </div>
-          <div ref={finishEndRef} className="h-px" aria-hidden="true" />
+          <div ref={finishEndRef} className="workout-action-footer-end" aria-hidden="true" />
         </>
       )}
     </div>
