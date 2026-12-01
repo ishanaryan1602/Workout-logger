@@ -3,8 +3,8 @@
 import { liveQuery } from "dexie";
 import { Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
-import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassTableCard, GlassTableRow } from "@/components/glass-table";
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
+import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
 import {
@@ -205,133 +205,146 @@ export function DashboardWorkout({
   }
 
   return (
-    <Card id="dashboard-workout" className="mb-4 scroll-mt-28 overflow-visible border-line/60 p-4 hover:translate-y-0 hover:border-line/60 has-[[data-date-actions-open=true]]:z-40 sm:hidden">
-      <div className="flex items-center gap-3">
-        <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink">
-          <Dumbbell className="h-[18px] w-[18px]" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold text-ink">
-            {draft ? WORKOUT_TEMPLATE[draft.dayKey].label : "Workout logger"}
-          </h2>
-          <label htmlFor={switchId} className="cursor-pointer text-xs text-muted">I’m working out</label>
+    <div id="dashboard-workout" className="mb-4 scroll-mt-28 sm:hidden">
+      <Card className="overflow-visible border-line/60 p-4 hover:translate-y-0 hover:border-line/60 has-[[data-date-actions-open=true]]:z-40">
+        <div className="flex items-center gap-3">
+          <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink">
+            <Dumbbell className="h-[18px] w-[18px]" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-sm font-semibold text-ink">
+              {draft ? WORKOUT_TEMPLATE[draft.dayKey].label : "Workout logger"}
+            </h2>
+            <label htmlFor={switchId} className="cursor-pointer text-xs text-muted">I’m working out</label>
+          </div>
+          <label className="relative inline-flex min-h-11 w-20 shrink-0 cursor-pointer items-center justify-center">
+            <input
+              id={switchId}
+              aria-label="I’m working out"
+              type="checkbox"
+              role="switch"
+              className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
+              checked={Boolean(draft)}
+              disabled={busy || draft === undefined}
+              onChange={(event) => {
+                if (!event.target.checked) {
+                  setEndOptions(true);
+                  return;
+                }
+                openWorkout(dayOverride ?? scheduledDay);
+              }}
+            />
+            <span aria-hidden="true" className="pointer-events-none relative h-6 w-11 rounded-full border border-line bg-muted/20 after:absolute after:left-0.5 after:top-0.5 after:h-[18px] after:w-[18px] after:rounded-full after:bg-ink/75 after:content-[''] peer-checked:border-purple/60 peer-checked:bg-purple/35 peer-checked:after:translate-x-5 peer-checked:after:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-purple peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-paper peer-disabled:opacity-50 motion-safe:transition-colors motion-safe:after:transition-transform" />
+          </label>
         </div>
-        <label className="relative inline-flex min-h-11 w-20 shrink-0 cursor-pointer items-center justify-center">
-          <input
-            id={switchId}
-            aria-label="I’m working out"
-            type="checkbox"
-            role="switch"
-            className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
-            checked={Boolean(draft)}
-            disabled={busy || draft === undefined}
-            onChange={(event) => {
-              if (!event.target.checked) {
-                setEndOptions(true);
-                return;
-              }
-              openWorkout(dayOverride ?? scheduledDay);
-            }}
-          />
-          <span aria-hidden="true" className="pointer-events-none relative h-6 w-11 rounded-full border border-line bg-muted/20 after:absolute after:left-0.5 after:top-0.5 after:h-[18px] after:w-[18px] after:rounded-full after:bg-ink/75 after:content-[''] peer-checked:border-purple/60 peer-checked:bg-purple/35 peer-checked:after:translate-x-5 peer-checked:after:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-purple peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-paper peer-disabled:opacity-50 motion-safe:transition-colors motion-safe:after:transition-transform" />
-        </label>
-      </div>
 
-      {draft === null && (
-        <div className="mt-3 grid grid-cols-2 items-center border-t border-line/55 pt-3">
-          <span className="text-xs font-medium text-muted">Workout split</span>
-          <GlassDatePill
-            date={new Date()}
-            title="Choose workout"
-            align="end"
-            label={workoutOptions.find(({ key }) => key === selectedDay)?.label}
-            actions={workoutOptions.map(({ key, label }) => (
-              <Button
-                key={key}
-                variant="outline"
-                className="h-10 w-full px-2"
-                aria-pressed={selectedDay === key}
-                disabled={busy}
-                onClick={() => setDayOverride(key)}
-              >
-                {label}
-              </Button>
-            ))}
-          />
-        </div>
-      )}
+        {draft === null && (
+          <div className="mt-3 grid grid-cols-2 items-center border-t border-line/55 pt-3">
+            <span className="text-xs font-medium text-muted">Workout split</span>
+            <GlassDatePill
+              date={new Date()}
+              title="Choose workout"
+              align="end"
+              label={workoutOptions.find(({ key }) => key === selectedDay)?.label}
+              actions={workoutOptions.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  variant="outline"
+                  className="h-10 w-full px-2"
+                  aria-pressed={selectedDay === key}
+                  disabled={busy}
+                  onClick={() => setDayOverride(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            />
+          </div>
+        )}
 
-      {draft && (
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <Badge tone="positive">{count} {count === 1 ? "set" : "sets"} saved on device</Badge>
-          {!open && <Button onClick={() => setOpen(true)}>Resume workout</Button>}
-        </div>
-      )}
+        {draft && (
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <Badge tone="positive">{count} {count === 1 ? "set" : "sets"} saved on device</Badge>
+            {!open && <Button onClick={() => setOpen(true)}>Resume workout</Button>}
+          </div>
+        )}
 
-      {draft && endOptions && (
-        <div role="group" aria-label="Active workout options" className="mt-3 flex flex-wrap gap-2">
-          <Button disabled={busy || !count || dirty.size > 0} onClick={finish}>Finish workout</Button>
-          <Button variant="outline" disabled={busy} onClick={() => {
-            setEndOptions(false);
-            setOpen(false);
-            setDirty(new Set());
-          }}>Keep draft</Button>
-          <Button variant="outline" disabled={busy} className="text-negative" onClick={() => void run(async () => {
-            await discardWorkoutDraft(draft);
-            setDraft(null);
-            setOpen(false);
-            setEndOptions(false);
-            setDirty(new Set());
-          })}>Discard draft</Button>
-        </div>
-      )}
+        {draft && endOptions && (
+          <div role="group" aria-label="Active workout options" className="mt-3 flex flex-wrap gap-2">
+            <Button disabled={busy || !count || dirty.size > 0} onClick={finish}>Finish workout</Button>
+            <Button variant="outline" disabled={busy} onClick={() => {
+              setEndOptions(false);
+              setOpen(false);
+              setDirty(new Set());
+            }}>Keep draft</Button>
+            <Button variant="outline" disabled={busy} className="text-negative" onClick={() => void run(async () => {
+              await discardWorkoutDraft(draft);
+              setDraft(null);
+              setOpen(false);
+              setEndOptions(false);
+              setDirty(new Set());
+            })}>Discard draft</Button>
+          </div>
+        )}
+
+        {error && <p role="alert" className="mt-3 text-sm text-negative">{error}</p>}
+        {finishedId && !draft && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <span role="status"><Badge tone={syncStatus === "Synced" ? "positive" : "caution"}>{syncStatus}</Badge></span>
+            <Link className="text-sm font-medium text-purple" href="/training?section=workout-history">View workout history</Link>
+          </div>
+        )}
+      </Card>
 
       {draft && open && (
-        <div className="mt-4 space-y-4">
-          <p className="text-xs text-muted">Previous weights and reps are prefilled when available. Tap Log set to record what you did.</p>
-          {draft.exercises.map((exercise) => (
-            <section key={exercise.exerciseId} aria-label={exercise.exerciseName}>
-              <h3 className="mb-2 text-sm font-medium text-ink">{exercise.exerciseName}</h3>
-              <GlassTableCard columns={3} tableClassName="dashboard-workout-table">
-                {Array.from({ length: exercise.prescribedSets }, (_, index) => {
-                  const number = index + 1;
-                  const saved = exercise.sets.find((set) => set.setNumber === number);
-                  const rowId = `${exercise.exerciseId}-${number}`;
-                  const setDirtyRow = (value: boolean) => setDirty((rows) => {
-                    const next = new Set(rows);
-                    if (value) next.add(rowId);
-                    else next.delete(rowId);
-                    return next;
-                  });
-                  return <DashboardSet
-                    key={`${draft.id}-${rowId}`}
-                    number={number}
-                    exerciseName={exercise.exerciseName}
-                    saved={saved}
-                    previous={previous.get(exercise.exerciseId)?.get(number)}
-                    busy={busy}
-                    onDirty={setDirtyRow}
-                    onLog={(set) => run(async () => {
-                      setDraft(await logDraftSet(draft, exercise.exerciseId, set));
-                      setDirtyRow(false);
-                    })}
-                  />;
-                })}
-              </GlassTableCard>
-            </section>
-          ))}
-          {dirty.size > 0 && <p className="text-xs text-caution">Tap Update on edited sets before finishing.</p>}
-          {!endOptions && <Button disabled={busy || !count || dirty.size > 0} onClick={finish}>Finish workout</Button>}
+        <div className="mt-4">
+          <p className="mb-4 text-center text-xs text-muted">Previous weights and reps are prefilled when available. Tap Log set to record what you did.</p>
+          {draft.exercises.map((exercise, index) => {
+            const revealStyle = { "--exercise-reveal-delay": `${index * 180}ms` } as CSSProperties;
+            const finisher = WORKOUT_TEMPLATE[draft.dayKey].exercises.find(({ id }) => id === exercise.exerciseId)?.finisher;
+            return (
+              <section key={exercise.exerciseId} aria-label={exercise.exerciseName} className="workout-page-exercises">
+                <GlassExerciseLabel name={exercise.exerciseName} first={index === 0} style={revealStyle} />
+                <GlassTableCard
+                  columns={3}
+                  style={revealStyle}
+                  tableClassName="dashboard-workout-table"
+                  footer={finisher && (
+                    <p className="border-t border-line/55 px-4 py-2.5 text-xs leading-5 text-caution">{finisher}</p>
+                  )}
+                >
+                  {Array.from({ length: exercise.prescribedSets }, (_, index) => {
+                    const number = index + 1;
+                    const saved = exercise.sets.find((set) => set.setNumber === number);
+                    const rowId = `${exercise.exerciseId}-${number}`;
+                    const setDirtyRow = (value: boolean) => setDirty((rows) => {
+                      const next = new Set(rows);
+                      if (value) next.add(rowId);
+                      else next.delete(rowId);
+                      return next;
+                    });
+                    return <DashboardSet
+                      key={`${draft.id}-${rowId}`}
+                      number={number}
+                      exerciseName={exercise.exerciseName}
+                      saved={saved}
+                      previous={previous.get(exercise.exerciseId)?.get(number)}
+                      busy={busy}
+                      onDirty={setDirtyRow}
+                      onLog={(set) => run(async () => {
+                        setDraft(await logDraftSet(draft, exercise.exerciseId, set));
+                        setDirtyRow(false);
+                      })}
+                    />;
+                  })}
+                </GlassTableCard>
+              </section>
+            );
+          })}
+          {dirty.size > 0 && <p className="mt-4 text-xs text-caution">Tap Update on edited sets before finishing.</p>}
+          {!endOptions && <Button className="mt-4 w-full" disabled={busy || !count || dirty.size > 0} onClick={finish}>Finish workout</Button>}
         </div>
       )}
-
-      {error && <p role="alert" className="mt-3 text-sm text-negative">{error}</p>}
-      {finishedId && !draft && (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <span role="status"><Badge tone={syncStatus === "Synced" ? "positive" : "caution"}>{syncStatus}</Badge></span>
-          <Link className="text-sm font-medium text-purple" href="/training?section=workout-history">View workout history</Link>
-        </div>
-      )}
-    </Card>
+    </div>
   );
 }
