@@ -1369,3 +1369,13 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
  .mobile-nav-pill:has(.mobile-nav-plus.is-open)::before {width:calc((100% - 20px)/5);left:calc(14px + (100% - 20px)*.8);transform:none;}
 }
 @media (prefers-reduced-motion:reduce) {.mobile-nav-pill::before,.mobile-nav-pill .mobile-nav-item,.mobile-nav-pill .mobile-nav-item span {transition:none!important;}}
+
+@media (width < 640px) {
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item,
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active {
+   display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:center;
+ }
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item > svg {flex:0 0 auto;}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item > span {display:block;white-space:nowrap;min-width:0;flex-shrink:1;}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active > span {max-width:90px;opacity:1;margin-left:5px;}
+}
