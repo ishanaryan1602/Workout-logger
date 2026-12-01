@@ -1229,3 +1229,14 @@ html.light .glass-toast.signin-toast { background: #fff !important; }
   .workout-set-table col:nth-child(4), .workout-set-table tr > :nth-child(4) { display: none; }
   .workout-set-table col:nth-child(2), .workout-set-table col:nth-child(3) { width: 50%; }
 }
+
+/* Keep date-control overlays readable while the surrounding page stays blurred. */
+@media (width < 640px) {
+  [data-date-actions-open="true"] :is(.frost-card, .frost-pill, .frost-subcard, .card-btn, .card-btn-secondary),
+  [data-date-actions-open="true"] .glass-date-action-panel > [role="group"]:not(.glass-date-calendar-panel) > :is(button, a) {
+    background-color: hsl(var(--paper)) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
