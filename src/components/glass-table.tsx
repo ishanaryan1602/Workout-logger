@@ -424,7 +424,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
   return (
     <div className="sm:hidden">
       <div ref={dateControlRef} data-date-actions-open={open} className="relative z-20 flex flex-col items-center">
-        <div className={cn("relative z-10 flex items-center justify-center", align === "end" && !open && "w-20 self-end")}>
+        <div className={cn("relative z-10 flex items-center justify-center", align === "end" && "w-20 self-end")}>
           <div
             aria-hidden={!showCalendarHeader}
             inert={!showCalendarHeader}
@@ -539,7 +539,14 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
           </div>
         </div>
         <div id={panelId} aria-hidden={!open} inert={!open}
-          className={cn("glass-date-action-panel absolute left-1/2 top-full mt-2 max-w-full", panel === "calendar" ? "w-[25rem]" : "w-44")}>
+          style={align === "end" ? { transformOrigin: "calc(100% - 2.5rem) top" } : undefined}
+          className={cn(
+            "glass-date-action-panel absolute top-full mt-2 max-w-full",
+            align === "end"
+              ? "left-[max(50%,calc(100%_-_5.5rem))]"
+              : "left-1/2",
+            panel === "calendar" ? "w-[25rem]" : "w-44"
+          )}>
           {panel === "calendar" ? (
             <div role="group" aria-label="Choose date" className="glass-date-calendar-panel -m-5 max-h-[calc(100dvh-8rem)] overflow-y-auto p-5">
               <Calendar
