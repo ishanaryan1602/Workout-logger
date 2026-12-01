@@ -106,13 +106,9 @@ export function DashboardOverview() {
 
   const today = new Date();
   const todayLogDate = format(today, "yyyy-MM-dd");
-  const { dayKey: nextKey, date: nextDate, isToday: nextIsToday } = upcomingScheduledWorkout(today);
+  const { dayKey: nextKey, date: nextDate } = upcomingScheduledWorkout(today);
   const nextDay = WORKOUT_TEMPLATE[nextKey];
   const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
-  const mobileSessionMuscles = muscleSetBreakdown(nextDay.exercises)
-    .slice(0, 2)
-    .map((m) => m.label)
-    .join(" · ");
 
   const workoutsThisWeek = useMemo(() => {
     const now = new Date();
@@ -304,34 +300,7 @@ export function DashboardOverview() {
       />}
       <div data-dashboard-summary className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
-        <Link
-          href={nextWorkoutHref}
-          onClick={(event) => {
-            if (!workoutLoggerRef.current || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-              notifyRouteNavigation();
-              return;
-            }
-            event.preventDefault();
-            workoutLoggerRef.current.openScheduled();
-          }}
-          className="dashboard-mobile-today block sm:hidden max-sm:order-1"
-        >
-          <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <Badge tone="positive">{nextIsToday ? "Today" : "Tomorrow"}</Badge>
-                <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
-              </div>
-              <h3 className="mt-3 text-base font-medium tracking-tight text-ink">
-                {nextDay.label}
-              </h3>
-              <p className="mt-0.5 text-xs text-muted">{mobileSessionMuscles}</p>
-            </div>
-            <p className="mt-3 text-xs font-medium text-muted">
-              {nextDay.exercises.length} exercises · {prescribedSetTotal(nextKey)} sets
-            </p>
-          </Card>
-        </Link>
+
 
         <section
           aria-label="Training summary metrics"
