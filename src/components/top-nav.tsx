@@ -185,8 +185,6 @@ const navSections: readonly NavSection[] = [
   },
 ];
 
-const MOBILE_MENU_DURATION_MS = 250;
-
 const megaSections = navSections.filter((section) => Boolean(section.items?.length));
 
 const dropdownIcons = {
@@ -225,8 +223,6 @@ export function TopNav() {
 
   const linksRef = useRef<HTMLDivElement | null>(null);
   const triggerRefs = useRef<Record<string, HTMLElement | null>>({});
-  const megaBoxRef = useRef<HTMLDivElement>(null);
-  const mobileSwitchRef = useRef<{ closing: Animation; nextKey: string } | null>(null);
   const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const prevMenuRef = useRef<string | null>(null);
   const prevHeightRef = useRef(0);
@@ -245,11 +241,6 @@ export function TopNav() {
     }
   }
 
-  function cancelMobileSwitch() {
-    mobileSwitchRef.current?.closing.cancel();
-    mobileSwitchRef.current = null;
-  }
-
   function cancelClose() {
     if (closeTimerRef.current != null) {
       window.clearTimeout(closeTimerRef.current);
@@ -261,7 +252,6 @@ export function TopNav() {
     cancelClose();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
-      cancelMobileSwitch();
       cancelExit();
       setHoveredKey(null);
       setOpenMenu(null);
@@ -276,7 +266,6 @@ export function TopNav() {
     setHoveredKey(section.key);
 
     if (!section.items?.length) {
-      cancelMobileSwitch();
       cancelExit();
       setOpenMenu(null);
       setExitingMenu(null);
@@ -290,33 +279,7 @@ export function TopNav() {
       cancelExit();
       setExitingMenu(null);
       setSlideDir(0);
-      const box = megaBoxRef.current;
-      if (prevKey && prevKey !== section.key && box && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const pending = mobileSwitchRef.current;
-        if (pending) {
-          pending.nextKey = section.key;
-          return;
-        }
-
-        const closing = box.animate(
-          [
-            { height: `${box.getBoundingClientRect().height}px`, filter: getComputedStyle(box).filter, opacity: 1 },
-            { height: "0px", filter: "blur(2px)", opacity: .75 },
-          ],
-          { duration: MOBILE_MENU_DURATION_MS, easing: "cubic-bezier(.4,0,.3,1)", fill: "forwards" },
-        );
-        const transition = { closing, nextKey: section.key };
-        mobileSwitchRef.current = transition;
-        void closing.finished.then(() => {
-          if (mobileSwitchRef.current !== transition) return;
-          prevMenuRef.current = transition.nextKey;
-          setOpenMenu(transition.nextKey);
-        }, () => {});
-        return;
-      }
-      cancelMobileSwitch();
     } else if (prevKey && prevKey !== section.key) {
-      cancelMobileSwitch();
       const prevIdx = navSections.findIndex((item) => item.key === prevKey);
       const nextIdx = navSections.findIndex((item) => item.key === section.key);
       setSlideDir(nextIdx >= prevIdx ? 1 : -1);
@@ -337,7 +300,6 @@ export function TopNav() {
   }
 
   function closeMenu() {
-    cancelMobileSwitch();
     cancelClose();
     cancelExit();
     setOpenMenu(null);
@@ -394,7 +356,6 @@ export function TopNav() {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      cancelMobileSwitch();
       cancelClose();
       cancelExit();
     };
@@ -559,23 +520,9 @@ export function TopNav() {
   }, [openMenu, workouts.length, measurements.length, appearancePrefs]);
 
   useLayoutEffect(() => {
-    cancelMobileSwitch();
     if (!openMenu || !window.matchMedia("(width < 640px)").matches) return;
-    const box = megaBoxRef.current;
     const panel = panelRefs.current[openMenu];
-    if (!box || !panel) return;
-
-    panel.scrollTop = 0;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const opening = box.animate(
-      [
-        { height: "0px", filter: "blur(2px)" },
-        { height: `${panel.offsetHeight}px`, filter: "blur(0px)" },
-      ],
-      { duration: MOBILE_MENU_DURATION_MS, easing: "cubic-bezier(.22,1,.36,1)" },
-    );
-    return () => opening.cancel();
+    if (panel) panel.scrollTop = 0;
   }, [openMenu]);
 
   function handleNavClick(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
@@ -695,7 +642,6 @@ export function TopNav() {
           onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}
         >
           <div
-            ref={megaBoxRef}
             className={`topnav-mega-box ${openMenu ? "is-open" : ""}`}
             style={{
               height: `${openMenu ? megaHeight : 0}px`,
