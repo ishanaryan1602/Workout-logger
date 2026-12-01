@@ -1219,3 +1219,5 @@ html.light .glass-toast.signin-toast { background: #fff !important; }
  .glass-toast.signin-toast[data-state="open"] { animation: glass-toast-in 160ms ease-out both; }
  .glass-toast.signin-toast[data-state="closing"] { animation: glass-toast-out 160ms ease-in both; }
 }
+
+.login-form input { font-size: 0.875rem !important; line-height: 1.25rem; }
