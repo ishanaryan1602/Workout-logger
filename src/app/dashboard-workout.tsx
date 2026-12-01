@@ -401,11 +401,11 @@ export function DashboardWorkout({
       {draft && (
         <>
           {!open && <div className="grow" aria-hidden="true" />}
-          <div className="dashboard-mobile-actions workout-finish-actions sticky bottom-0 z-30" data-docked={finishDocked}>
+          <div className="dashboard-mobile-actions workout-finish-actions relative" data-docked={false}>
             <div
               ref={footerActionsRef}
               role="group"
-              aria-label={finishDocked ? "Workout actions. Swipe for more." : "Workout actions"}
+              aria-label="Workout actions"
               className="workout-draft-actions"
             >
               <span aria-hidden="true" className="workout-action-branch" data-joins="false" data-connected={open} />
