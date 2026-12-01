@@ -1290,3 +1290,12 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
 @media (prefers-reduced-motion:reduce) {
  .mobile-bottom-nav * {transition:none!important;}
 }
+
+@media (width < 640px) {
+ .mobile-nav-plus {width:44px;height:44px;}
+ .mobile-section-menu {left:0;right:52px;width:auto;max-height:calc(100dvh - 120px);overflow-y:auto;transform-origin:bottom center;}
+ .mobile-section-menu :is(a,button) {display:flex;align-items:center;gap:10px;padding:12px;border:1px solid hsl(var(--line));border-radius:14px;text-align:left;font-size:13px;color:hsl(var(--ink));}
+ .mobile-section-menu svg {flex-shrink:0;color:hsl(var(--purple));}
+ .mobile-section-menu strong {display:block;font-weight:500;}
+ .mobile-section-menu small {display:block;font-size:11px;color:hsl(var(--muted));margin-top:3px;}
+}
