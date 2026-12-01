@@ -224,6 +224,7 @@ export function TopNav() {
   const linksRef = useRef<HTMLDivElement | null>(null);
   const triggerRefs = useRef<Record<string, HTMLElement | null>>({});
   const megaBoxRef = useRef<HTMLDivElement>(null);
+  const mobileSwitchRef = useRef<{ closing: Animation; nextKey: string } | null>(null);
   const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const prevMenuRef = useRef<string | null>(null);
   const prevHeightRef = useRef(0);
@@ -242,6 +243,11 @@ export function TopNav() {
     }
   }
 
+  function cancelMobileSwitch() {
+    mobileSwitchRef.current?.closing.cancel();
+    mobileSwitchRef.current = null;
+  }
+
   function cancelClose() {
     if (closeTimerRef.current != null) {
       window.clearTimeout(closeTimerRef.current);
@@ -253,6 +259,7 @@ export function TopNav() {
     cancelClose();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
+      cancelMobileSwitch();
       cancelExit();
       setHoveredKey(null);
       setOpenMenu(null);
@@ -267,6 +274,7 @@ export function TopNav() {
     setHoveredKey(section.key);
 
     if (!section.items?.length) {
+      cancelMobileSwitch();
       cancelExit();
       setOpenMenu(null);
       setExitingMenu(null);
@@ -280,7 +288,30 @@ export function TopNav() {
       cancelExit();
       setExitingMenu(null);
       setSlideDir(0);
+      const box = megaBoxRef.current;
+      if (prevKey && prevKey !== section.key && box && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const pending = mobileSwitchRef.current;
+        if (pending) {
+          pending.nextKey = section.key;
+          return;
+        }
+
+        const closing = box.animate(
+          [{ height: `${box.getBoundingClientRect().height}px`, opacity: 1 }, { height: "0px", opacity: .75 }],
+          { duration: 105, easing: "cubic-bezier(.4,0,.75,1)", fill: "forwards" },
+        );
+        const transition = { closing, nextKey: section.key };
+        mobileSwitchRef.current = transition;
+        void closing.finished.then(() => {
+          if (mobileSwitchRef.current !== transition) return;
+          prevMenuRef.current = transition.nextKey;
+          setOpenMenu(transition.nextKey);
+        }, () => {});
+        return;
+      }
+      cancelMobileSwitch();
     } else if (prevKey && prevKey !== section.key) {
+      cancelMobileSwitch();
       const prevIdx = navSections.findIndex((item) => item.key === prevKey);
       const nextIdx = navSections.findIndex((item) => item.key === section.key);
       setSlideDir(nextIdx >= prevIdx ? 1 : -1);
@@ -301,6 +332,7 @@ export function TopNav() {
   }
 
   function closeMenu() {
+    cancelMobileSwitch();
     cancelClose();
     cancelExit();
     setOpenMenu(null);
@@ -357,6 +389,7 @@ export function TopNav() {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      cancelMobileSwitch();
       cancelClose();
       cancelExit();
     };
@@ -521,6 +554,7 @@ export function TopNav() {
   }, [openMenu, workouts.length, measurements.length, appearancePrefs]);
 
   useLayoutEffect(() => {
+    cancelMobileSwitch();
     if (!openMenu || !window.matchMedia("(width < 640px)").matches) return;
     const box = megaBoxRef.current;
     const panel = panelRefs.current[openMenu];
@@ -531,7 +565,7 @@ export function TopNav() {
 
     const opening = box.animate(
       [{ height: "0px" }, { height: `${panel.offsetHeight}px` }],
-      { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" },
+      { duration: 190, easing: "cubic-bezier(.22,1,.36,1)" },
     );
     return () => opening.cancel();
   }, [openMenu]);

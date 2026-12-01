@@ -778,6 +778,7 @@ html.light .ll-modal { border-color: hsl(0 0% 100% / .9); background: linear-gra
   @media (prefers-reduced-motion: no-preference) {
     .topnav-mega-panel.is-active:not(.is-switching) .topnav-dropdown-item {
       animation-name: mega-mobile-item-in;
+      animation-duration: 155ms;
     }
   }
   @media (prefers-reduced-motion: reduce) {
