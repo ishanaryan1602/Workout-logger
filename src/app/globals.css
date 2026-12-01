@@ -1036,10 +1036,13 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .dashboard-footer-action {
     @apply inline-flex h-11 touch-manipulation items-center justify-center rounded-xl px-2 py-2.5 text-center text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple;
   }
+  .page-content:has(.dashboard-mobile-actions[data-dashboard-footer]) {
+    padding-bottom: 0;
+  }
   .dashboard-mobile-actions[data-dashboard-footer] {
     margin-top: calc(1rem - var(--workout-shadow-space));
     padding-top: var(--workout-shadow-space);
-    padding-bottom: calc(var(--workout-shadow-space) + max(12px, env(safe-area-inset-bottom)));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .workout-finish-actions.dashboard-mobile-actions {
     margin-top: 0;
