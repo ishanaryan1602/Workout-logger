@@ -1,11 +1,35 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { liveQuery } from "dexie";
+import { useAuth } from "@/components/auth-provider";
 import { HistoryTimeline } from "@/components/history-timeline";
 import { deleteWorkout, listWorkouts } from "@/features/workouts/repository";
+import { getLocalDatabase } from "@/lib/local-db";
 import type { WorkoutSessionRecord } from "@/types";
 
 export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void }) {
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [pending, setPending] = useState<{ userId: string; ids: Set<string> }>();
+
+  useEffect(() => {
+    const db = getLocalDatabase();
+    if (!userId || !db) return;
+
+    const subscription = liveQuery(async () => {
+      const mutations = await db.pendingMutations.where("userId").equals(userId)
+        .filter(({ kind }) => kind === "workout.create" || kind === "workout.update")
+        .toArray();
+      return new Set(mutations.map(({ entityId }) => entityId));
+    }).subscribe({
+      next: (ids) => setPending({ userId, ids }),
+      error: () => setPending(undefined),
+    });
+
+    return () => subscription.unsubscribe();
+  }, [userId]);
+
   const getDate = useCallback((item: WorkoutSessionRecord) => item.startedAt, []);
   const getSummary = useCallback(
     (item: WorkoutSessionRecord) =>
@@ -34,6 +58,7 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
       deleteItem={deleteWorkout}
       deleteConfirmMessage="Delete this workout?"
       monthNavAriaLabel="Workout history months"
+      isItemPending={(item) => pending?.userId === userId && pending?.ids.has(item.id) === true}
       getDate={getDate}
       getSummary={getSummary}
       getAction={getAction}

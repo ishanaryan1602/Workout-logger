@@ -27,6 +27,7 @@ export type HistoryTimelineProps<T extends HistoryRecordBase> = {
   itemIcon?: "workout" | "measurement";
   refreshKey?: number;
   minimumLoadingMs?: number;
+  isItemPending?: (item: T) => boolean;
   getDate: (item: T) => string;
   getSummary: (item: T) => string;
   getViewHref?: (item: T) => string;
@@ -53,6 +54,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   itemIcon = "workout",
   refreshKey = 0,
   minimumLoadingMs = 650,
+  isItemPending,
   getDate,
   getSummary,
   getAction,
@@ -275,7 +277,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const header = (
     <div className="history-header mb-1 flex flex-wrap max-sm:sr-only items-center justify-between gap-4">
       <h2 className="text-xl font-medium">{title}</h2>
-      <SyncStatus contextual />
+      <SyncStatus contextual hidePending={!!isItemPending} />
       <Link
         href={ctaHref as Route}
         className="card-btn hidden h-10 sm:inline-flex items-center justify-center rounded-xl px-4 text-sm font-medium"
@@ -292,7 +294,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     return (
       <>
         <section className="history-empty-state flex min-h-[calc(100dvh-192px)] w-full flex-col items-center justify-center px-4 py-12 text-center sm:hidden">
-          <SyncStatus contextual />
+          <SyncStatus contextual hidePending={!!isItemPending} />
           {loadFailed ? (
             <span aria-hidden="true" className="frost-subcard flex size-12 items-center justify-center rounded-2xl text-purple">
               <span className="flex items-end gap-1">
@@ -341,7 +343,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
 
   return (
     <div className="history-view pt-2 text-left">
-      <div className="flex justify-end sm:hidden"><SyncStatus contextual /></div>
+      <div className="flex justify-end sm:hidden"><SyncStatus contextual hidePending={!!isItemPending} /></div>
       <Dialog.Root open={pendingDelete !== null} onOpenChange={(open) => {
         if (!open && !deleting) setPendingDelete(null);
       }}>
@@ -429,6 +431,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                   const action = getAction(item);
                   const viewHref = getViewHref?.(item);
                   const mobileEditHref = getMobileEditHref?.(item);
+                  const isPending = isItemPending?.(item);
                   return (
                     <article
                       key={item.id}
@@ -438,7 +441,13 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       className="history-entry-stagger relative"
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
-                      <div className="frost-card relative rounded-2xl p-4 max-sm:pb-7 max-sm:text-center sm:contents">
+                      <div className={`frost-card relative rounded-2xl p-4 max-sm:pb-7 max-sm:text-center ${isPending ? "history-pending-card sm:pr-28" : "sm:contents"}`}>
+                        {isPending && (
+                          <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full border border-caution/30 bg-caution/10 px-2 py-1 text-[10px] font-medium leading-none text-caution">
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                            Pending
+                          </span>
+                        )}
                         <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
