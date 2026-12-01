@@ -214,6 +214,11 @@ export function TopNav() {
     return () => observer.disconnect();
   }, [quickOpen, pathname]);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
+  useEffect(() => {
+    const open = () => {setMobileSection(null);setQuickOpen(true);};
+    window.addEventListener("form:open-workout-actions",open);
+    return () => window.removeEventListener("form:open-workout-actions",open);
+  }, []);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
