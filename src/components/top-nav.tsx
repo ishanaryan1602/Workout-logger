@@ -203,6 +203,7 @@ export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -346,6 +347,7 @@ export function TopNav() {
   useEffect(() => {
     closeMenu();
     setQuickOpen(false);
+    setMobileSection(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -549,15 +551,19 @@ export function TopNav() {
   return (
     <>
     <div className="mobile-bottom-nav sm:hidden">
-      <button aria-label="Close quick actions" tabIndex={quickOpen ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen ? "is-open" : ""}`} onClick={() => setQuickOpen(false)} />
+      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
         <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
         <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><Ruler size={19}/>Log measurement</Link>
       </div>
+      {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
+        {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
+        {section.key === "settings" && user && <button type="button" onClick={() => {setMobileSection(null);void signOut();}}><LogOut size={19}/>Log out</button>}
+      </div>)}
       <nav className="mobile-nav-pill" aria-label="Mobile navigation">
-        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Dumbbell : section.key === "workouts" ? ClipboardList : Settings; const active = activeSectionKey === section.key; const href = section.href ?? "/workouts"; return <Link key={section.key} href={href as Route} aria-label={section.label} aria-current={active ? "page" : undefined} className={`mobile-nav-item ${active ? "is-active" : ""}`} onClick={e => {setQuickOpen(false);handleNavClick(e,href);}}><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></Link>;})}
+        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Dumbbell : section.key === "workouts" ? ClipboardList : Settings; const active = activeSectionKey === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={active ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={active ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
       </nav>
-      <button type="button" className={`mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close log menu" : "Open log menu"} aria-expanded={quickOpen} onClick={() => setQuickOpen(v => !v)}><Plus size={25}/></button>
+      <button type="button" className={`mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close log menu" : "Open log menu"} aria-expanded={quickOpen} onClick={() => {setMobileSection(null);setQuickOpen(v => !v);}}><Plus size={22}/></button>
     </div>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
       <div
