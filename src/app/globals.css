@@ -1203,3 +1203,9 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .mobile-signin-confirmation[data-state="closing"] { animation: signin-fade-out 200ms ease both; }
 }
 @keyframes signin-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (width < 640px) {
+  body > .glass-toast.mobile-signin-confirmation { background: #000 !important; background-image: none !important; opacity: 1; z-index: 9999; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.light body > .glass-toast.mobile-signin-confirmation { background: #fff !important; }
+  body > .glass-toast.mobile-signin-confirmation[data-state="closing"] { animation: none; }
+}
