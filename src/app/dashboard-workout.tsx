@@ -296,6 +296,7 @@ export function DashboardWorkout({
               onChange={(event) => {
                 if (!event.target.checked) {
                   setPaused(true);
+                  window.dispatchEvent(new Event("form:open-workout-actions"));
                   return;
                 }
                 if (draft) {
@@ -401,7 +402,7 @@ export function DashboardWorkout({
       {draft && (
         <>
           {!open && <div className="grow" aria-hidden="true" />}
-          <div className="dashboard-mobile-actions workout-finish-actions relative" data-docked={false}>
+          <div className="dashboard-mobile-actions workout-finish-actions hidden" data-docked={false}>
             <div
               ref={footerActionsRef}
               role="group"
@@ -428,8 +429,8 @@ export function DashboardWorkout({
               <span aria-hidden="true" className="workout-action-branch" data-joins="true" />
             </div>
           </div>
-          <div className="workout-action-footer-space" aria-hidden="true" />
-          <div ref={finishEndRef} className="h-px" aria-hidden="true" />
+          <div className="hidden" aria-hidden="true" />
+          <div ref={finishEndRef} className="hidden" aria-hidden="true" />
         </>
       )}
     </div>
