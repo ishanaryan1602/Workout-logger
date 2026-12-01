@@ -185,7 +185,7 @@ const navSections: readonly NavSection[] = [
   },
 ];
 
-const MOBILE_MENU_DURATION_MS = 190;
+const MOBILE_MENU_DURATION_MS = 250;
 
 const megaSections = navSections.filter((section) => Boolean(section.items?.length));
 
