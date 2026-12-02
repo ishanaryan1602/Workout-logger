@@ -976,7 +976,6 @@ html.light .history-mobile-glass {
   .history-entry-stagger, .history-timeline section > div[aria-hidden="true"] {
     transition: filter 200ms ease-in-out;
   }
-  body:has(.history-expand-toggle[aria-expanded="true"]) .site-header,
   .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-month-nav,
   .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-month-heading,
   .history-view:has(.history-expand-toggle[aria-expanded="true"]) .history-timeline section > div[aria-hidden="true"],
@@ -1507,4 +1506,8 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 @media (width < 640px) {
  .mobile-nav-plus.is-open svg.context-action-close {transform:none;}
  .mobile-quick-menu button[aria-pressed="true"] {color:hsl(var(--purple));}
+}
+
+@media (width < 640px) {
+ body:has(.history-expand-toggle[aria-expanded="true"]) .site-header {filter:none!important;backdrop-filter:none!important;z-index:65;}
 }
