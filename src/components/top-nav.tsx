@@ -33,6 +33,7 @@ import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { useAuth } from "@/components/auth-provider";
+import type { DayKey } from "@/types";
 
 type DropdownEntry = {
   label: string;
@@ -62,7 +63,7 @@ type MeasurementSummaryItem = {
   bodyWeightKg?: number;
 };
 
-function workoutPoints(dayKey: "push-a" | "pull-a" | "legs-a" | "legs-b"): readonly string[] {
+function workoutPoints(dayKey: DayKey): readonly string[] {
   const day = getWorkoutTemplateForDate(new Date())[dayKey];
   const sets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
   const muscles = muscleSetBreakdown(day.exercises)
@@ -102,7 +103,7 @@ const navSections: readonly NavSection[] = [
       {
         label: "Workouts",
         description: "Browse split templates and set prescriptions",
-        points: ["Push workout · 13 sets", "Pull workout · 13 sets", "Leg A & Leg B · 12 sets"],
+        points: ["Push · Pull · Legs + Shoulders", "Push + Quads", "Pull + Hamstrings + Shoulders"],
         href: "/training?section=workouts",
         icon: "workouts",
       },
@@ -143,17 +144,24 @@ const navSections: readonly NavSection[] = [
         icon: "workouts",
       },
       {
-        label: "Leg A workout",
-        description: "Leg press, leg curl, extension & shoulder press",
+        label: "Legs + Shoulders workout",
+        description: "Shoulder press, leg press, RDLs, shrugs & adduction",
         points: workoutPoints("legs-a"),
         href: "/workouts/legs-a/details",
         icon: "workouts",
       },
       {
-        label: "Leg B workout",
-        description: "Romanian deadlift, quads, hamstrings & wrist curl",
-        points: workoutPoints("legs-b"),
-        href: "/workouts/legs-b/details",
+        label: "Push + Quads workout",
+        description: "Push work with single-leg extensions and lateral raises",
+        points: workoutPoints("push-b"),
+        href: "/workouts/push-b/details",
+        icon: "workouts",
+      },
+      {
+        label: "Pull + Hamstrings + Shoulders workout",
+        description: "Pull work with shoulder press, leg curl and rear delts",
+        points: workoutPoints("pull-b"),
+        href: "/workouts/pull-b/details",
         icon: "workouts",
       },
     ],

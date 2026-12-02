@@ -32,11 +32,12 @@ import { queryClient, queryKeys } from "@/lib/query-client";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
-const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "legs-b"; dayLabel: string }> = [
+const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "push-b" | "pull-b"; dayLabel: string }> = [
   { key: "push-a", dayLabel: "Split 01" },
   { key: "pull-a", dayLabel: "Split 02" },
   { key: "legs-a", dayLabel: "Split 03" },
-  { key: "legs-b", dayLabel: "Split 04" },
+  { key: "push-b", dayLabel: "Split 04" },
+  { key: "pull-b", dayLabel: "Split 05" },
 ];
 
 export function DashboardOverview() {

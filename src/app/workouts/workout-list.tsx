@@ -10,8 +10,9 @@ import { notifyRouteNavigation } from "@/lib/route-loader";
 const workoutCards = [
   { key: "push-a" as const, label: "Push workout" },
   { key: "pull-a" as const, label: "Pull workout" },
-  { key: "legs-a" as const, label: "Leg A workout" },
-  { key: "legs-b" as const, label: "Leg B workout" },
+  { key: "legs-a" as const, label: "Legs + Shoulders workout" },
+  { key: "push-b" as const, label: "Push + Quads workout" },
+  { key: "pull-b" as const, label: "Pull + Hamstrings + Shoulders workout" },
 ];
 
 export function WorkoutList({ logMode = false }: { logMode?: boolean }) {

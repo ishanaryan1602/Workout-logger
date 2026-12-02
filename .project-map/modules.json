@@ -1682,6 +1682,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.top-nav.tsx",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.ui.tsx",
       "target": "@/lib/utils",
       "type": "IMPORTS"
