@@ -17,7 +17,7 @@ html.light body, html.light .route-loader-surface { background: #fff; }
 .top-nav, .apple-nav { pointer-events: auto; }
 .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
 .topnav-shell { position: relative; width: 100%; pointer-events: auto; }
-.topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: hsl(var(--paper) / .34); -webkit-backdrop-filter: blur(8px) saturate(110%); backdrop-filter: blur(8px) saturate(110%); opacity: 0; transition: opacity .24s ease; }
+.topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: hsl(var(--paper) / .34); -webkit-backdrop-filter: blur(3px) saturate(110%); backdrop-filter: blur(3px) saturate(110%); opacity: 0; transition: opacity .24s ease; }
 html.light .topnav-backdrop { background: hsl(var(--paper) / .28); }
 .topnav-backdrop.is-open { opacity: 1; pointer-events: auto; }
 .topnav-surface { position: relative; z-index: 1; width: 100%; border-bottom: 1px solid transparent; background-color: transparent; transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease; }
@@ -1672,4 +1672,4 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
 }
 
-@media (width < 640px) { .mobile-quick-backdrop {-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgb(0 0 0 / .10);} }
+@media (width < 640px) { .mobile-quick-backdrop {-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);background:rgb(0 0 0 / .10);} }
