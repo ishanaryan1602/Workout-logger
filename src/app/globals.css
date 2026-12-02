@@ -1303,7 +1303,7 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
  .mobile-bottom-nav {left: max(16px, env(safe-area-inset-left));right:max(16px, env(safe-area-inset-right));bottom:max(16px, env(safe-area-inset-bottom));height:60px;}
  .mobile-nav-pill {height:60px;padding:6px;}
  .mobile-nav-item {height:46px;}
- .mobile-quick-menu,.mobile-section-menu {left:0;right:0;width:auto;bottom:72px;max-height:calc(100dvh - 120px - env(safe-area-inset-bottom));overflow-y:auto;}
+ .mobile-quick-menu,.mobile-section-menu {left:0;right:0;width:auto;bottom:75.3px;max-height:calc(100dvh - 120px - env(safe-area-inset-bottom));overflow-y:auto;}
  .mobile-quick-menu :is(a,button) {padding:14px 12px;}
  body .page-content,body:has(.dashboard-page) .page-content {padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;}
 }
@@ -1387,7 +1387,7 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
    bottom:max(21px,env(safe-area-inset-bottom));
  }
  body .page-content,body:has(.dashboard-page) .page-content {
-   padding-bottom:calc(93px + env(safe-area-inset-bottom))!important;
+   padding-bottom:calc(96.3px + env(safe-area-inset-bottom))!important;
  }
 }
 
@@ -1595,7 +1595,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
   }
   .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus) {--nav-unit:calc((100% - 20px)/6.7);}
   [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) {
-    position:fixed; top:auto; bottom:calc(94px + env(safe-area-inset-bottom));
+    position:fixed; top:auto; bottom:calc(97.3px + env(safe-area-inset-bottom));
     left:max(20px, env(safe-area-inset-left)); right:max(20px, env(safe-area-inset-right));
     width:auto!important; max-width:none; margin:0; z-index:78;
     transform-origin:bottom center!important;
@@ -1636,7 +1636,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-nav-plus.is-open .mobile-action-original {opacity:0;transform:scale(.65);transition-delay:0s;}
  .mobile-nav-plus.is-open .mobile-action-cross {opacity:1;transform:scale(1);transition-delay:160ms;}
  [data-date-actions-open] > .glass-date-action-panel:has(.mobile-date-floating-panel) {
- position:fixed;top:auto;bottom:calc(94px + env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));width:auto!important;max-width:none;margin:0;transform-origin:bottom center!important;transform:translate3d(0,72px,0);opacity:0;transition:transform 420ms cubic-bezier(.25,.7,.25,1),opacity 320ms ease,visibility 0s linear 420ms;}
+ position:fixed;top:auto;bottom:calc(97.3px + env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));width:auto!important;max-width:none;margin:0;transform-origin:bottom center!important;transform:translate3d(0,72px,0);opacity:0;transition:transform 420ms cubic-bezier(.25,.7,.25,1),opacity 320ms ease,visibility 0s linear 420ms;}
  [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) {transform:translate3d(0,0,0);opacity:1;transition:none;animation:mobile-date-rise 420ms cubic-bezier(.25,.7,.25,1) both;}
  .mobile-date-floating-panel .mobile-swipe-grid {touch-action:pan-y pinch-zoom;}
  .mobile-date-floating-panel .mobile-calendar-card {overflow:hidden!important;}
@@ -1664,3 +1664,10 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 @keyframes workout-action-shake {0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.startup-loader span,.mobile-bottom-nav .mobile-nav-pill.workout-action-shake::before{animation:none;}}
+
+@media (width < 640px) {
+ .mobile-bottom-nav {height:63.3px;}
+ .mobile-bottom-nav .mobile-nav-pill:not(.is-confirming-delete) {height:63.3px;}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item,
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
+}
