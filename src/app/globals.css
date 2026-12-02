@@ -1506,6 +1506,5 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 
 @media (width < 640px) {
  .mobile-nav-plus.is-open svg.context-action-close {transform:none;}
- .history-month-nav {display:none!important;}
  .mobile-quick-menu button[aria-pressed="true"] {color:hsl(var(--purple));}
 }
