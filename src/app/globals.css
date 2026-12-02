@@ -1648,3 +1648,19 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) .calendar-transition-stack > .calendar-grid-cell {animation:none!important;}
  [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) .calendar-transition-stack {animation:none!important;}
 }
+
+/* Shared sync indicator and startup state. */
+.sync-status-control {display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex-shrink:0;min-height:32px;padding:5px 9px;border:1px solid hsl(var(--line));border-radius:9px;background:transparent;color:hsl(var(--ink));font-size:12px;font-weight:400;}
+.startup-loader {position:fixed;inset:0;display:grid;place-items:center;background:hsl(var(--paper));z-index:100;}
+.startup-loader span {width:26px;height:26px;border:2px solid hsl(var(--purple)/.18);border-top-color:hsl(var(--purple));border-radius:50%;animation:startup-spin .8s linear infinite;}
+@keyframes startup-spin {to {transform:rotate(360deg);}}
+@media (width < 640px) {
+ html:not(.light) body .mobile-bottom-nav .mobile-nav-pill::before {background:hsl(var(--purple)/.24);}
+ .mobile-bottom-nav .mobile-nav-pill {--nav-motion:360ms cubic-bezier(.25,.8,.25,1);}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item {transition:flex-grow var(--nav-motion),color var(--nav-motion);}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item > span {transition:max-width var(--nav-motion),margin-left var(--nav-motion),opacity var(--nav-motion);}
+ .mobile-bottom-nav .mobile-nav-pill::before {transition:left var(--nav-motion),width var(--nav-motion),opacity var(--nav-motion);}
+ .mobile-bottom-nav .mobile-nav-pill.workout-action-shake::before {animation:workout-action-shake .32s ease-in-out;}
+}
+@keyframes workout-action-shake {0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.startup-loader span,.mobile-bottom-nav .mobile-nav-pill.workout-action-shake::before{animation:none;}}

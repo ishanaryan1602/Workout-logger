@@ -297,10 +297,10 @@ export function DashboardOverview() {
     <div className="dashboard-page max-sm:px-[6px]">
       <div className="dashboard-profile-header mb-6 flex items-center gap-3 sm:hidden">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple/10 text-sm font-semibold text-purple" aria-hidden="true">{profileInitials}</div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-xs text-muted">{greeting}</p>
           <p className="truncate text-base font-semibold text-ink">{profileName}</p>
-        </div>
+        </div><div className="self-end"><SyncStatus /></div>
       </div>
       <PageHeader
         title="Dashboard"

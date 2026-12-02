@@ -118,7 +118,7 @@ export default function Settings() {
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm text-muted">Sync status</span>
-                <div className="rounded-lg border border-line/70"><SyncStatus /></div>
+                <SyncStatus />
               </div>
             </div>
           )}

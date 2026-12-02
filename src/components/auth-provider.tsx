@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (configured && loading && pathname !== "/login") {
     return (
       <AuthContext.Provider value={{ user, loading, configured, signOut }}>
-        <div data-session-loading="true" hidden />
+        <div data-session-loading="true" className="startup-loader" role="status" aria-label="Loading application"><span /></div>
       </AuthContext.Provider>
     );
   }

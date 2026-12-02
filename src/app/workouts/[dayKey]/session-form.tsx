@@ -191,7 +191,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
 
   const actions = (
     <>
-      <CancelButton fallbackHref="/training?section=calendar" disabled={saving} />
+      <span data-workout-form-cancel><CancelButton fallbackHref="/training?section=calendar" disabled={saving} /></span>
       <button type="button" data-open-date-picker className="card-btn-secondary h-10 rounded-xl px-3 text-sm font-medium sm:hidden">
         {editId ? "Change date" : "Choose date"}
       </button>
@@ -213,7 +213,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
   );
 
   return (
-    <form action={submit} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
+    <form data-workout-log-form action={submit} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
       <input type="hidden" name="startedAt" value={selectedDate || format(new Date(), "yyyy-MM-dd")} />
 
       <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">

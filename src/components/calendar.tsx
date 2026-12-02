@@ -152,6 +152,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
       {weekdays.map((weekday) => <div key={weekday} className={`flex items-center justify-center text-[10px] font-semibold uppercase tracking-[.14em] text-muted ${isMini ? "h-7" : "h-full"}`} role="columnheader">{weekday}</div>)}
       {days.map((day, index) => {
         const outside = !isSameMonth(day, month);
+        if (outside) return <div key={day.toISOString()} role="gridcell" aria-disabled="true" />;
         const selected = selectedDate ? isSameDay(day, selectedDate) : false;
         const workoutLogged = workoutDates.some((loggedDate) => isSameDay(day, loggedDate));
         const measurementLogged = measurementDates.some((loggedDate) => isSameDay(day, loggedDate));
@@ -186,7 +187,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
           )}
         </div>;
       })}
-      {showMarkers && !isMini && indicatorIndex >= 0 && !indicatorHasEntry && <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple max-sm:hidden sm:h-1.5 sm:w-1.5 transition-all duration-500 ease-out will-change-[left,top]" style={{ left: `${((indicatorColumn + 0.5) / 7) * 100}%`, top: `calc(var(--calendar-header-height, ${headerHeight}px) + ${indicatorRow} * var(--calendar-row-height, ${rowHeight}px) + var(--calendar-marker-offset, 48px))`, transform: "translateX(-50%)" }} />}
+      {showMarkers && !isMini && indicatorIndex >= 0 && isSameMonth(indicatorDate, month) && !indicatorHasEntry && <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple max-sm:hidden sm:h-1.5 sm:w-1.5 transition-all duration-500 ease-out will-change-[left,top]" style={{ left: `${((indicatorColumn + 0.5) / 7) * 100}%`, top: `calc(var(--calendar-header-height, ${headerHeight}px) + ${indicatorRow} * var(--calendar-row-height, ${rowHeight}px) + var(--calendar-marker-offset, 48px))`, transform: "translateX(-50%)" }} />}
     </div>
     </div>
     </div>}
@@ -235,6 +236,7 @@ export function CalendarField({ name = "measuredAt", initial }: { name?: string;
         {days.map((day) => {
           const selected = draft ? isSameDay(day, draft) : false;
           const outside = !isSameMonth(day, month);
+          if (outside) return <div key={day.toISOString()} role="gridcell" aria-disabled="true" />;
           const future = isAfter(day, today);
           return <div key={day.toISOString()} className="flex h-8 justify-center p-0" role="gridcell">
             <button type="button" aria-label={format(day, "d MMMM yyyy")} aria-pressed={selected} disabled={future} onClick={() => choose(day)} onMouseEnter={() => setHoveredDay(day)} onMouseLeave={() => setHoveredDay(undefined)} onFocus={() => setHoveredDay(day)} onBlur={() => setHoveredDay(undefined)} className={`relative mx-auto flex h-8 w-8 flex-col items-center justify-center rounded-full text-xs transition ${selected ? "font-semibold text-ink" : "text-ink"} ${outside ? "text-muted/40" : ""} ${future ? "cursor-not-allowed opacity-40" : ""}`}>
@@ -245,7 +247,7 @@ export function CalendarField({ name = "measuredAt", initial }: { name?: string;
         {(() => {
           const indicatorDay = hoveredDay ?? draft;
           const indicatorIndex = indicatorDay ? days.findIndex((day) => isSameDay(day, indicatorDay)) : -1;
-          if (indicatorIndex < 0) return null;
+          if (indicatorIndex < 0 || !isSameMonth(indicatorDay, month)) return null;
           const column = indicatorIndex % 7;
           const row = Math.floor(indicatorIndex / 7);
           return <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple max-sm:hidden transition-[left,top] duration-200 ease-out" style={{ left: `${((column + 0.5) / 7) * 100}%`, top: `${32 + row * 32 + 25}px`, transform: "translateX(-50%)" }} />;
