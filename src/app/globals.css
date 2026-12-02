@@ -1720,3 +1720,9 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  body:has(.settings-content) .mobile-page-header[data-scroll-mode="top"] {box-shadow:none!important;border-bottom-color:transparent!important;}
  body:has(.settings-content) .settings-content > section > p:first-of-type {padding-top:12px;}
 }
+
+@media (width < 640px) {
+ .mobile-workout-log-button {bottom:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 63.3px + 12px);}
+ .mobile-bottom-nav:has(.mobile-nav-pill.is-confirming-delete) {filter:drop-shadow(0 8px 14px rgb(0 0 0 / .24)) drop-shadow(0 2px 4px rgb(0 0 0 / .08));}
+ .mobile-bottom-nav .mobile-nav-pill.is-confirming-delete {border:0!important;box-shadow:none!important;}
+}
