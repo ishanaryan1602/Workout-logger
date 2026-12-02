@@ -443,7 +443,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
   return (
     <div className="sm:hidden">
       <div ref={dateControlRef} data-date-actions-open={open} className="relative z-20 flex flex-col items-center">
-        <div className={cn("relative z-10 flex items-center justify-center", align === "end" && "w-20 self-end")}>
+        <div className={cn("relative z-10 flex max-w-full items-center justify-center", align === "end" && "self-end")}>
           <div
             aria-hidden={!showCalendarHeader}
             inert={!showCalendarHeader}
@@ -485,7 +485,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
                 setOpen(false);
               }
             }}
-            className="frost-pill relative inline-flex h-8 items-center justify-center rounded-full p-0 text-xs font-medium text-ink"
+            className="frost-pill relative inline-flex h-8 max-w-full items-center justify-center overflow-hidden rounded-full p-0 text-xs font-medium text-ink"
           >
             <span
               ref={labelMeasureRef}
@@ -495,7 +495,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
               {activeLabel}
             </span>
             <span
-              className="glass-date-pill-track relative inline-flex h-[30px] items-center justify-center overflow-hidden align-middle"
+              className="glass-date-pill-track relative inline-flex h-[30px] max-w-full items-center justify-center overflow-hidden align-middle"
               style={labelWidth != null ? { width: `${labelWidth}px` } : undefined}
             >
               <span
