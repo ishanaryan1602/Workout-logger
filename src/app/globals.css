@@ -1391,3 +1391,9 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
    padding-bottom:calc(93px + env(safe-area-inset-bottom))!important;
  }
 }
+
+@media (width < 640px) {
+ body .page-content,body:has(.dashboard-page) .page-content {
+   padding-top:calc(28px + env(safe-area-inset-top, 0px))!important;
+ }
+}
