@@ -174,7 +174,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
         return <div key={day.toISOString()} style={{ animationDelay: `${Math.min(index, 35) * 12}ms` }} className={`calendar-grid-cell flex justify-center ${isMini ? "min-h-0 p-0" : "min-h-[23px] p-1"}`} role="gridcell">
           {isMini ? (
             <div className={`flex h-full w-full flex-col items-center justify-center text-xs ${outside ? "text-muted/35" : "text-ink"} ${future ? "opacity-40" : ""}`}>
-              <span className="flex h-6 w-6 items-center justify-center">{format(day, "d")}</span>
+              <span className={`flex h-6 w-6 items-center justify-center ${isSameDay(day, selectedDate ?? today) ? "max-sm:text-purple max-sm:font-semibold" : ""}`}>{format(day, "d")}</span>
               {dots}
             </div>
           ) : (
@@ -237,7 +237,7 @@ export function CalendarField({ name = "measuredAt", initial }: { name?: string;
           const future = isAfter(day, today);
           return <div key={day.toISOString()} className="flex h-8 justify-center p-0" role="gridcell">
             <button type="button" aria-label={format(day, "d MMMM yyyy")} aria-pressed={selected} disabled={future} onClick={() => choose(day)} onMouseEnter={() => setHoveredDay(day)} onMouseLeave={() => setHoveredDay(undefined)} onFocus={() => setHoveredDay(day)} onBlur={() => setHoveredDay(undefined)} className={`relative mx-auto flex h-8 w-8 flex-col items-center justify-center rounded-full text-xs transition ${selected ? "font-semibold text-ink" : "text-ink"} ${outside ? "text-muted/40" : ""} ${future ? "cursor-not-allowed opacity-40" : ""}`}>
-              <span>{format(day, "d")}</span>
+              <span className={selected ? "max-sm:text-purple max-sm:font-semibold" : ""}>{format(day, "d")}</span>
             </button>
           </div>;
         })}
@@ -247,7 +247,7 @@ export function CalendarField({ name = "measuredAt", initial }: { name?: string;
           if (indicatorIndex < 0) return null;
           const column = indicatorIndex % 7;
           const row = Math.floor(indicatorIndex / 7);
-          return <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple transition-[left,top] duration-200 ease-out" style={{ left: `${((column + 0.5) / 7) * 100}%`, top: `${32 + row * 32 + 25}px`, transform: "translateX(-50%)" }} />;
+          return <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple max-sm:hidden transition-[left,top] duration-200 ease-out" style={{ left: `${((column + 0.5) / 7) * 100}%`, top: `${32 + row * 32 + 25}px`, transform: "translateX(-50%)" }} />;
         })()}
       </div>
     </div>}
