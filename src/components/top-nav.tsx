@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
-  House, Settings, ClipboardList, Plus, ListFilter, Check, X,
+  House, Settings, ClipboardList, Plus, Settings2, Check, X,
   CalendarDays,
   ClipboardPlus,
   DatabaseBackup,
@@ -221,7 +221,7 @@ export function TopNav() {
   const emptyMeasurement = historyKind === "measurement" && currentHistory && !currentHistory.loading && !currentHistory.failed && !currentHistory.months.length;
   const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|legs-b)\/details\/?$/);
   const settingsAction = pathname.startsWith("/settings");
-  const QuickIcon = settingsAction ? UserRoundMinus : detailMatch || emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
+  const QuickIcon = settingsAction ? UserRoundMinus : detailMatch || emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
