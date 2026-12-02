@@ -254,11 +254,7 @@ export function DashboardOverview() {
 
   const workoutDates = useMemo(
     () =>
-      workouts.flatMap((item) =>
-        [item.startedAt, item.completedAt]
-          .filter((date): date is string => Boolean(date))
-          .map((date) => parseISO(date))
-      ),
+      workouts.filter((item) => item.status === "completed").map((item) => parseISO(item.startedAt)),
     [workouts]
   );
   const measurementDates = useMemo(
