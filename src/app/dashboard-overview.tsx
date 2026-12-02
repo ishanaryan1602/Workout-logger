@@ -114,6 +114,9 @@ export function DashboardOverview() {
   );
 
   const today = new Date();
+  const profileName = [user?.user_metadata?.full_name, user?.user_metadata?.name, user?.user_metadata?.display_name].find((value): value is string => typeof value === "string" && Boolean(value.trim()))?.trim() ?? user?.email?.split("@")[0] ?? "Athlete";
+  const profileInitials = profileName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
+  const greeting = today.getHours() < 12 ? "Good morning" : today.getHours() < 17 ? "Good afternoon" : "Good evening";
   const todayLogDate = format(today, "yyyy-MM-dd");
   const { dayKey: nextKey, date: nextDate } = upcomingScheduledWorkout(today);
   const nextDay = WORKOUT_TEMPLATE[nextKey];
@@ -292,10 +295,17 @@ export function DashboardOverview() {
 
   return (
     <div className="dashboard-page max-sm:px-[6px]">
+      <div className="dashboard-profile-header mb-6 flex items-center gap-3 sm:hidden">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple/10 text-sm font-semibold text-purple" aria-hidden="true">{profileInitials}</div>
+        <div className="min-w-0">
+          <p className="text-xs text-muted">{greeting}</p>
+          <p className="truncate text-base font-semibold text-ink">{profileName}</p>
+        </div>
+      </div>
       <PageHeader
         title="Dashboard"
         description="Track training consistency, weekly volume, and your next scheduled workout."
-        className="mb-8"
+        className="mb-8 max-sm:hidden"
       />
       {user && <DashboardWorkout
         key={user.id}
