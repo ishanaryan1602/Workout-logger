@@ -8,6 +8,7 @@ import { format, isValid, parseISO } from "date-fns";
 import {
   House, Settings, ClipboardList, Plus, Settings2, Check, X, Ellipsis, Pencil, Eye, Trash2,
   CalendarDays,
+  ArrowUpRight,
   ClipboardPlus,
   DatabaseBackup,
   Dumbbell,
@@ -230,7 +231,7 @@ export function TopNav() {
     window.dispatchEvent(new Event("form:request-workout-record-mode"));
     return () => window.removeEventListener("form:workout-record-mode",sync);
   },[pathname]);
-  const QuickIcon = selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch || emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
+  const QuickIcon = selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -597,7 +598,7 @@ export function TopNav() {
     <div className="mobile-bottom-nav sm:hidden">
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
-        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : settingsAction ? <button type="button" onClick={() => {setQuickOpen(false);void signOut();}}><UserRoundMinus size={19}/>Sign out</button> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ClipboardPlus size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
+        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : settingsAction ? <button type="button" onClick={() => {setQuickOpen(false);void signOut();}}><UserRoundMinus size={19}/>Sign out</button> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
         <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
