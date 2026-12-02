@@ -267,11 +267,13 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     const publish = () => window.dispatchEvent(new CustomEvent("form:history-context", { detail }));
     const select = (event: Event) => { const key = (event as CustomEvent<string | null>).detail; if (key === null || groups.some(group => group.key === key)) setActiveMonth(key); };
     const remove = (event: Event) => { const id = (event as CustomEvent<string>).detail; if (itemIcon === "workout" && items.some(item => item.id === id)) setPendingDelete(id); };
+    const clear = () => setExpandedId(null);
+    window.addEventListener("form:clear-history-selection",clear);
     window.addEventListener("form:delete-history-record", remove);
     window.addEventListener("form:request-history-context", publish);
     window.addEventListener("form:select-history-month", select);
     publish();
-    return () => { window.removeEventListener("form:delete-history-record", remove); window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
+    return () => { window.removeEventListener("form:clear-history-selection",clear); window.removeEventListener("form:delete-history-record", remove); window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
   }, [itemIcon, loading, loadFailed, groups, activeMonth, items, expandedId, getMobileEditHref, getViewHref, getAction]);
 
   const visibleGroups = displayedMonth
@@ -456,14 +458,14 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       className="history-entry-stagger relative"
                     >
                       <div aria-hidden="true" className={`mx-auto h-6 w-0 border-l-2 border-dotted border-purple/70 transition-opacity motion-reduce:transition-none sm:hidden ${displayedMonth !== null && index === 0 && monthStripAway ? "opacity-0" : ""}`} />
-                      <div className={`frost-card relative rounded-2xl p-4 max-sm:pb-7 max-sm:text-center ${isPending ? "history-pending-card sm:pr-28" : "sm:contents"}`}>
+                      <div className={`frost-card relative rounded-2xl p-4 ${itemIcon === "workout" ? "max-sm:pb-4" : "max-sm:pb-7"} max-sm:text-center ${isPending ? "history-pending-card sm:pr-28" : "sm:contents"}`}>
                         {isPending && (
                           <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full border border-caution/30 bg-caution/10 px-2 py-1 text-[10px] font-medium leading-none text-caution">
                             <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
                             Pending
                           </span>
                         )}
-                        <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }} />
+                        <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { setExpandedId(itemIcon === "workout" ? item.id : expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); if (itemIcon === "workout") window.dispatchEvent(new CustomEvent("form:open-history-actions",{detail:{id:item.id,editHref:mobileEditHref ?? action.href,viewHref:viewHref ?? action.href}})); }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
@@ -520,7 +522,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                             </div>
                           </div>
                         </div>
-                        <div className="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden">
+                        <div className={`absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2 sm:hidden ${itemIcon === "workout" ? "!hidden" : ""}`}>
                           <button type="button" disabled={inlineDeleting} aria-expanded={expandedId === item.id} className="frost-pill history-expand-toggle inline-flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-xs text-ink" onClick={() => { setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }}>
                             {expandedId === item.id ? "Show Less" : "Show More"} <ChevronDown className={`size-3 transition-transform duration-[220ms] ${expandedId === item.id ? "rotate-180" : ""}`} />
                           </button>
