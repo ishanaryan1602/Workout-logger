@@ -1679,3 +1679,14 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-bottom-nav .mobile-section-menu,
  .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;box-sizing:border-box;transform-origin:bottom center;}
 }
+
+@media (width < 640px) {
+ .mobile-bottom-nav .mobile-nav-pill.is-action-morphed {display:block;overflow:hidden;border-radius:30px;padding:6px;pointer-events:auto;transition:height 420ms cubic-bezier(.4,0,.2,1);}
+ .mobile-bottom-nav .mobile-nav-pill.is-action-morphed::before {opacity:0;}
+ .mobile-nav-action-content {display:grid;gap:0;width:100%;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom));overflow-y:auto;animation:mobile-menu-row-in 380ms ease both;}
+ .mobile-nav-action-content > :is(a,button) {display:flex;align-items:center;gap:10px;padding:14px 12px;min-height:48px;text-align:left;font-size:13px;color:hsl(var(--ink));background:none;border:0;}
+ .mobile-nav-action-content svg {flex-shrink:0;}
+ .mobile-nav-action-content a svg,.mobile-nav-action-content button[aria-pressed="true"] {color:hsl(var(--purple));}
+ .mobile-nav-action-content button:disabled {opacity:.45;}
+}
+@media (prefers-reduced-motion:reduce) {.mobile-nav-action-content {animation:none;} .mobile-bottom-nav .mobile-nav-pill {transition:none;}}
