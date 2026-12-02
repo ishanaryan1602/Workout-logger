@@ -143,6 +143,8 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     try {
       await deleteItem(pendingDelete);
       deletedIdRef.current = pendingDelete;
+      setItems(current => current.filter(item => item.id !== pendingDelete));
+      setExpandedId(null);
       setPendingDelete(null);
     } catch {
       setDeleteError("Could not delete this entry. Please try again.");
@@ -260,14 +262,17 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   }, [activeMonth, groups.length, loading]);
 
   useEffect(() => {
-    const detail = { kind: itemIcon, loading, failed: loadFailed, months: groups.map(({key,label}) => ({key,label})), activeMonth };
+    const selected = itemIcon === "workout" ? items.find(item => item.id === expandedId) : undefined;
+    const detail = { kind: itemIcon, loading, failed: loadFailed, months: groups.map(({key,label}) => ({key,label})), activeMonth, selected: selected ? { id: selected.id, editHref: getMobileEditHref?.(selected) ?? getAction(selected).href, viewHref: getViewHref?.(selected) ?? getAction(selected).href } : null };
     const publish = () => window.dispatchEvent(new CustomEvent("form:history-context", { detail }));
     const select = (event: Event) => { const key = (event as CustomEvent<string | null>).detail; if (key === null || groups.some(group => group.key === key)) setActiveMonth(key); };
+    const remove = (event: Event) => { const id = (event as CustomEvent<string>).detail; if (itemIcon === "workout" && items.some(item => item.id === id)) setPendingDelete(id); };
+    window.addEventListener("form:delete-history-record", remove);
     window.addEventListener("form:request-history-context", publish);
     window.addEventListener("form:select-history-month", select);
     publish();
-    return () => { window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
-  }, [itemIcon, loading, loadFailed, groups, activeMonth]);
+    return () => { window.removeEventListener("form:delete-history-record", remove); window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
+  }, [itemIcon, loading, loadFailed, groups, activeMonth, items, expandedId, getMobileEditHref, getViewHref, getAction]);
 
   const visibleGroups = displayedMonth
     ? groups.filter((group) => group.key === displayedMonth)
@@ -397,7 +402,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         </Dialog.Portal>
       </Dialog.Root>
       {header}
-      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
+      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:justify-center max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] ">
         {monthFilters.map((filter) => {
           const isActive = activeMonth === filter.key;
           return (
@@ -407,7 +412,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
               aria-pressed={isActive}
               onClick={() => selectMonth(filter.key)}
               style={{ "--month-pill-order": mobileOrder.indexOf(filter.key) + 1 } as React.CSSProperties}
-              className={`frost-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:[order:var(--month-pill-order)] ${
+              className={`frost-pill ${!isActive ? "max-sm:hidden" : ""} rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:[order:var(--month-pill-order)] ${
                 isActive
                   ? "border-purple/60 text-ink"
                   : "text-muted hover:border-purple/40 hover:text-ink"
@@ -521,7 +526,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           </button>
                         </div>
                       </div>
-                      <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:hidden ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
+                      <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:hidden ${itemIcon === "workout" ? "!hidden" : ""} ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
                         <div className="min-h-0 overflow-hidden -mx-3 px-3">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
                           <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card mb-3 rounded-2xl p-4 text-left scroll-mb-4">
