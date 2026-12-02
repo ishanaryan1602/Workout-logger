@@ -41,7 +41,7 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
                 </span>
                 <Plus className="mobile-workout-exercise-toggle" size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
-              <div className={`mobile-workout-exercise-description grid overflow-hidden transition-[grid-template-rows,opacity] duration-[500ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+              <div className={`mobile-workout-exercise-description grid overflow-hidden transition-[grid-template-rows,opacity] duration-[700ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                 <div className="min-h-0 overflow-hidden px-[14px] pb-[14px]">
                   <p>{purposes[exercise.id] ?? "Included to provide balanced, progressive training for this session."}</p>
                 </div>
