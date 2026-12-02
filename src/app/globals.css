@@ -1488,7 +1488,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-page-header-slot { height:36px; }
  .mobile-page-header {
    position:fixed; top:0; left:0; right:0; z-index:55;
-   padding:calc(28px + env(safe-area-inset-top,0px)) 22px 12px;
+   padding:calc(10px + env(safe-area-inset-top,0px)) 22px 12px;
    background:hsl(var(--paper)); border-bottom:1px solid transparent;
    transform:translateY(0); transition:transform 300ms cubic-bezier(.22,1,.36,1),box-shadow 220ms ease,border-color 220ms ease;
    animation:none!important; filter:none!important; backdrop-filter:none!important;
@@ -1498,4 +1498,8 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 @media (width < 640px) and (prefers-reduced-motion:reduce) {
  .mobile-page-header { transition:none; }
+}
+
+@media (width < 640px) {
+ body:has(.mobile-page-header-slot) .page-content { padding-top:calc(10px + env(safe-area-inset-top,0px))!important; }
 }
