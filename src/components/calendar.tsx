@@ -3,7 +3,7 @@
 import { SyncStatus } from "@/components/sync-status";
 
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isAfter, isSameDay, isSameMonth, startOfMonth, startOfToday, startOfWeek, subMonths } from "date-fns";
 
 const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -97,7 +97,28 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
   const indicatorColumn = indicatorIndex >= 0 ? indicatorIndex % 7 : -1;
   const indicatorRow = indicatorIndex >= 0 ? Math.floor(indicatorIndex / 7) : -1;
   const indicatorHasEntry = indicatorDate ? workoutDates.some((loggedDate) => isSameDay(loggedDate, indicatorDate)) || measurementDates.some((loggedDate) => isSameDay(loggedDate, indicatorDate)) : false;
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressTapUntil = useRef(0);
   function moveMonth(direction: "next" | "previous") { setInternalMonth((current) => direction === "next" ? addMonths(current, 1) : subMonths(current, 1)); }
+  function startSwipe(event: TouchEvent<HTMLDivElement>) {
+    swipeStart.current = !isMini && !controlledMonth && window.matchMedia("(width < 640px)").matches && event.touches.length === 1
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+  }
+  function endSwipe(event: TouchEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || event.touches.length || !event.changedTouches.length) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    suppressTapUntil.current = Date.now() + 400;
+    const direction = dx > 0 ? "previous" : "next";
+    if (direction === "next" && !canGoForward) return;
+    setHoveredDate(undefined);
+    setInternalTransition(direction);
+    moveMonth(direction);
+  }
   useEffect(() => {
     if (previousLayout.current !== layout) {
       setInternalTransition(layout);
@@ -123,7 +144,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
       </div>
     )}
     {layout === "compact" ? <CalendarAgenda month={month} entries={entries} workoutDates={workoutDates} measurementDates={measurementDates} selectedDate={selectedDate} today={today} transition={transition} onDateSelect={onDateSelect} /> : <div className={`overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${isMini ? "flex flex-1 flex-col" : "max-sm:overflow-visible sm:min-h-[580px]"}`}>
-    <div className={isMini ? "contents" : "mobile-calendar-card frost-card rounded-3xl px-4 pb-6 pt-5 max-sm:overflow-hidden sm:contents"}>
+    <div className={isMini ? "contents" : "mobile-calendar-card frost-card rounded-3xl px-4 pb-6 pt-5 max-sm:overflow-hidden max-sm:[touch-action:pan-y_pinch-zoom] sm:contents"} onTouchStart={startSwipe} onTouchEnd={endSwipe} onTouchCancel={() => { swipeStart.current = null; }} onClickCapture={(event) => { if (Date.now() < suppressTapUntil.current) { event.preventDefault(); event.stopPropagation(); } }}>
     <div key={`${format(month, "yyyy-MM")}-${layout}`} ref={gridRef} style={{ gridTemplateRows: isMini ? `${headerHeight}px repeat(${Math.ceil(days.length / 7)}, minmax(38px, 1fr))` : `var(--calendar-header-height, ${headerHeight}px) repeat(${Math.ceil(days.length / 7)}, var(--calendar-row-height, ${rowHeight}px))` }} className={`relative grid grid-cols-7 text-center ${isMini ? "flex-1 " : "max-sm:[--calendar-header-height:34px] max-sm:[--calendar-row-height:55px] max-sm:[--calendar-marker-offset:45px] "}calendar-transition-${transition === "next" || transition === "previous" ? transition : layout} ${transition==="next"?"month-slide-next":transition==="previous"?"month-slide-previous":""}`} role="grid" aria-label={format(month, "MMMM yyyy")}>
       {weekdays.map((weekday) => <div key={weekday} className={`flex items-center justify-center text-[10px] font-semibold uppercase tracking-[.14em] text-muted ${isMini ? "h-7" : "h-full"}`} role="columnheader">{weekday}</div>)}
       {days.map((day, index) => {
