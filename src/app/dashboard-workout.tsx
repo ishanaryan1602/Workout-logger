@@ -278,11 +278,11 @@ export function DashboardWorkout({
           <span className="frost-subcard flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink">
             <Dumbbell className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-semibold text-ink">
+          <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+            <h2 className="text-sm font-semibold leading-tight text-ink">
               {draft ? WORKOUT_TEMPLATE[draft.dayKey].label : "Workout logger"}
             </h2>
-            <label htmlFor={switchId} className="cursor-pointer text-xs text-muted">I’m working out</label>
+            <label htmlFor={switchId} className="cursor-pointer text-xs leading-tight text-muted">I’m working out</label>
           </div>
           <label className="relative inline-flex min-h-11 w-20 shrink-0 cursor-pointer items-center justify-center">
             <input
