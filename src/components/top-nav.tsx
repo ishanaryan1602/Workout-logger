@@ -11,12 +11,14 @@ import {
   ClipboardPlus,
   DatabaseBackup,
   Dumbbell,
-  History,
+  Clock7,
+  Landmark,
+  Notebook,
+  UserRoundMinus,
   Layers,
   LogOut,
   Palette,
   Ruler,
-  RulerDimensionLine,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
@@ -190,9 +192,9 @@ const megaSections = navSections.filter((section) => Boolean(section.items?.leng
 
 const dropdownIcons = {
   calendar: CalendarDays,
-  workouts: Dumbbell,
-  history: History,
-  measurements: RulerDimensionLine,
+  workouts: Notebook,
+  history: Clock7,
+  measurements: Clock7,
   program: Layers,
   appearance: Palette,
   backup: DatabaseBackup,
@@ -575,10 +577,10 @@ export function TopNav() {
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
-        {section.key === "settings" && user && <button type="button" onClick={() => {setMobileSection(null);void signOut();}}><LogOut size={19}/>Log out</button>}
+        {section.key === "settings" && user && <button type="button" onClick={() => {setMobileSection(null);void signOut();}}><UserRoundMinus size={19}/>Log out</button>}
       </div>)}
       <nav className="mobile-nav-pill" aria-label="Mobile navigation">
-        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Dumbbell : section.key === "workouts" ? ClipboardList : Settings; const active = !quickOpen && (mobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
+        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? ClipboardList : Settings; const active = !quickOpen && (mobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
       <button type="button" className={`mobile-nav-item mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close log menu" : "Open log menu"} aria-expanded={quickOpen} onClick={() => {setMobileSection(null);setQuickOpen(v => !v);}}><Plus size={22}/></button>
       </nav>
     </div>
@@ -773,7 +775,7 @@ export function TopNav() {
                     >
                       <span className="topnav-dropdown-main">
                         <span className="topnav-dropdown-icon">
-                          <LogOut className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                          <UserRoundMinus className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                         </span>
                         <span className="topnav-dropdown-copy">
                           <strong>Log out</strong>
