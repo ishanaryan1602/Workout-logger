@@ -80,6 +80,21 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", `${workout?.id}-${isEditing}`);
   useCardScrollSnap(scrollRef, ".workout-table-card", `${workout?.id}-${isEditing}`);
 
+  useEffect(() => {
+    const publish = () => window.dispatchEvent(new CustomEvent("form:workout-record-mode",{detail:isEditing}));
+    const act = (event: Event) => {
+      if (!workout || saving) return;
+      const action = (event as CustomEvent<string>).detail;
+      if (action === "Edit") enterEditMode();
+      if (action === "Update") void saveEdits();
+      if (action === "Change date" && isEditing) window.dispatchEvent(new Event("form:open-record-date"));
+      if (action === "Cancel") { if (isEditing) {setIsEditing(false);setHasToggledEdit(true);} else {notifyRouteNavigation();router.push("/training?section=workout-history");} }
+    };
+    window.addEventListener("form:request-workout-record-mode",publish);
+    window.addEventListener("form:workout-record-action",act);
+    publish();
+    return () => {window.removeEventListener("form:request-workout-record-mode",publish);window.removeEventListener("form:workout-record-action",act);};
+  });
   useEffect(() => { void params.then(setRoute); }, [params]);
   useEffect(() => {
     if (!route) return;
@@ -244,6 +259,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         <GlassDatePill
           date={workoutDate}
           title="Workout actions"
+          navbarActions
           actions={actions}
           onDateSelect={isEditing ? (nextDate) => setDraftDate(format(nextDate, "yyyy-MM-dd")) : undefined}
         />
