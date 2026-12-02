@@ -358,13 +358,14 @@ export function GlassExerciseLabel({ name, first, style }: { name: string; first
   );
 }
 
-export function GlassDatePill({ date, title, actions, onDateSelect, label, align = "center" }: {
+export function GlassDatePill({ date, title, actions, onDateSelect, label, align = "center", navbarActions = false }: {
   date: Date;
   title: string;
   actions: ReactNode;
   onDateSelect?: (date: Date) => void;
   label?: string;
   align?: "center" | "end";
+  navbarActions?: boolean;
 }) {
   const [panel, setPanel] = useState<"actions" | "calendar">("actions");
   const [open, setOpen] = useState(false);
@@ -377,6 +378,12 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
   const pillButtonRef = useRef<HTMLButtonElement>(null);
   const labelMeasureRef = useRef<HTMLSpanElement>(null);
 
+  useEffect(() => {
+    if (!navbarActions || !onDateSelect) return;
+    const show = () => {setCalendarMonth(startOfMonth(date));setCalendarDirection("stack");setPanel("calendar");setOpen(true);};
+    window.addEventListener("form:open-record-date",show);
+    return () => window.removeEventListener("form:open-record-date",show);
+  },[navbarActions,onDateSelect,date]);
   const showCalendarHeader = open && panel === "calendar";
   const pillMode = !open ? "date" : panel === "calendar" ? "month" : "actions";
   const dateLabel = label ?? format(date, "EEEE, d MMMM yyyy");
@@ -452,6 +459,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
             aria-controls={panelId}
             aria-label={pillMode === "actions" ? "Close actions" : label ? `${title}: ${label}` : undefined}
             onClick={() => {
+              if (navbarActions) {setOpen(false);return;}
               if (!open) {
                 setReturningFromCalendar(false);
                 setPanel("actions");
