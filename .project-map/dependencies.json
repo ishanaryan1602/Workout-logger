@@ -447,11 +447,6 @@
     },
     {
       "source": "src.app.workouts.[dayKey].details.workout-exercise-details.tsx",
-      "target": "@/features/workouts/body-map",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src.app.workouts.[dayKey].details.workout-exercise-details.tsx",
       "target": "./exercise-scroll",
       "type": "IMPORTS"
     },

@@ -14,7 +14,7 @@ export default function WorkoutDetail({ params, searchParams }: { params: Promis
   const workoutDate = date ? new Date(`${date}T12:00:00`) : new Date();
   const { current, loading } = useWorkoutProgram();
   const day = current(workoutDate)?.days[dayKey];
-  if (loading) return <div className="text-sm text-muted">Loading workout plan…</div>;
+  if (loading) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading workout plan" />;
   if (!day) return notFound();
 
   const totalSets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);

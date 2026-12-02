@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use } from "react";
 import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { DetailLayout } from "@/components/detail-layout";
 import { SessionSequence } from "../session-sequence";
@@ -80,13 +81,16 @@ export default function WorkoutDetails({ params }: { params: Promise<{ dayKey: s
   const { dayKey } = use(params);
   const { current, loading } = useWorkoutProgram();
   const day = current(new Date())?.days[dayKey];
-  if (loading) return <div className="text-sm text-muted">Loading workout plan…</div>;
+  if (loading) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading workout plan" />;
   if (!day) return notFound();
 
   const totalSets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
 
   return <DetailLayout backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} showMobileTitle description={`${day.exercises.length} exercises · ${totalSets} sets`} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
     <WorkoutExerciseDetails exercises={day.exercises} purposes={purposes} targets={targets} />
+    <Link href={`/workouts/${dayKey}`} className="mobile-workout-log-button sm:hidden">
+      <span>Log Session</span><ChevronRight size={20} strokeWidth={2} aria-hidden="true" />
+    </Link>
     <div className="workout-action-bar hidden justify-center sm:flex min-[1281px]:justify-end">
       <Link href={`/workouts/${dayKey}`} className="card-btn hidden h-10 items-center justify-center rounded-xl px-5 text-sm font-medium sm:inline-flex">
         Log this workout

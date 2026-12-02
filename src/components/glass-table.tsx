@@ -394,9 +394,10 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
     return () => {window.removeEventListener("form:close-date-picker",close);window.dispatchEvent(new CustomEvent("form:date-picker-state",{detail:false}));};
   },[showCalendarHeader]);
   const pillMode = !open ? "date" : panel === "calendar" ? "month" : "actions";
+  const datePillVisible = !open || panel === "calendar";
   const dateLabel = label ?? format(date, "EEEE, d MMMM yyyy");
   const monthLabel = format(calendarMonth, "MMMM yyyy");
-  const activeLabel = pillMode === "month" ? monthLabel : pillMode === "actions" ? "" : dateLabel;
+  const activeLabel = datePillVisible ? dateLabel : pillMode === "actions" ? "" : monthLabel;
   const canGoForward = isAfter(startOfToday(), endOfMonth(calendarMonth));
 
   useLayoutEffect(() => {
@@ -423,7 +424,9 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
       if (event.target instanceof Element && event.target.closest("[data-date-picker-close]")) return;
       if (event.target instanceof Node && !dateControlRef.current?.contains(event.target)) {
         setOpen(false);
-        if (navbarActions && panel === "calendar") window.dispatchEvent(new Event("form:date-picker-selected"));
+        if (navbarActions && panel === "calendar") {
+          window.setTimeout(() => window.dispatchEvent(new Event("form:date-picker-selected")), 240);
+        }
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -499,10 +502,10 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
               style={labelWidth != null ? { width: `${labelWidth}px` } : undefined}
             >
               <span
-                aria-hidden={pillMode !== "date"}
+                aria-hidden={!datePillVisible}
                 className={cn(
                   "glass-date-pill-label whitespace-nowrap px-4",
-                  pillMode === "date" ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
+                  datePillVisible ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
                 )}
               >
                 {label ? dateLabel : <time dateTime={format(date, "yyyy-MM-dd")}>{dateLabel}</time>}
@@ -517,10 +520,10 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
                 <X className="h-4 w-4" aria-hidden="true" />
               </span>
               <span
-                aria-hidden={pillMode !== "month"}
+                aria-hidden={pillMode !== "month" || datePillVisible}
                 className={cn(
                   "glass-date-pill-label whitespace-nowrap px-4",
-                  pillMode === "month" ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
+                  pillMode === "month" && !datePillVisible ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
                 )}
               >
                 <span
@@ -596,8 +599,8 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
                     onDateSelect?.(nextDate);
                     setReturningFromCalendar(true);
                     setPanel("actions");
-                    setOpen(false);
                     window.dispatchEvent(new Event("form:date-picker-selected"));
+                    setOpen(false);
                   }}
                 />
               </div>

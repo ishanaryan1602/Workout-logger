@@ -20,7 +20,7 @@ export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
   const { current, loading } = useWorkoutProgram();
   const program = current(new Date());
 
-  if (loading || !program) return <p className="text-sm text-muted">Loading workout plan…</p>;
+  if (loading || !program) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading workout plan" />;
   return <div className="workout-list-stagger grid gap-4 md:grid-cols-2 min-[1281px]:grid-cols-3">
     {workoutCards.map(({ key }, index) => {
       const day = program.days[key];

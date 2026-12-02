@@ -15,8 +15,6 @@ const REVEAL_LEAD_MS = 100;
 const SLOW_WAIT_MS = 8000;
 
 function hasBlockingDataBoundary() {
-  if (document.querySelector('[data-session-loading="true"]')) return true;
-
   return window.matchMedia("(width < 640px)").matches &&
     Boolean(document.querySelector('[data-mobile-route-loading="true"]'));
 }
@@ -25,12 +23,9 @@ function hasLoadingBoundary() {
   return hasBlockingDataBoundary() || Boolean(document.querySelector('[data-route-loading="true"]'));
 }
 
-const DUMBBELL_OUTLINE_PATH =
-  "M 25 33 L 47 33 L 47 21 Q 47 19 49 19 L 52 19 Q 54 19 54 21 L 54 24 L 60 24 Q 62 24 62 26 L 62 32 L 64.5 32 Q 66 32 66 33.5 L 66 38.5 Q 66 40 64.5 40 L 62 40 L 62 46 Q 62 48 60 48 L 54 48 L 54 51 Q 54 53 52 53 L 49 53 Q 47 53 47 51 L 47 39 L 25 39 L 25 51 Q 25 53 23 53 L 20 53 Q 18 53 18 51 L 18 48 L 12 48 Q 10 48 10 46 L 10 40 L 7.5 40 Q 6 40 6 38.5 L 6 33.5 Q 6 32 7.5 32 L 10 32 L 10 26 Q 10 24 12 24 L 18 24 L 18 21 Q 18 19 20 19 L 23 19 Q 25 19 25 21 Z";
-
 /**
  * Global page-transition loader that checks destination readiness in the background,
- * progressively outlines the dumbbell while loading, and finishes the 100% fill once ready.
+ * displays a consistent spinner while loading, and finishes once the destination is ready.
  */
 export function RouteLoader() {
   const pathname = usePathname();
@@ -387,33 +382,7 @@ export function RouteLoader() {
       }`}
     >
       <span className="sr-only">Loading…</span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 72 72"
-        className="block h-[216px] w-[216px] bg-transparent"
-      >
-        <path
-          d={DUMBBELL_OUTLINE_PATH}
-          fill="none"
-          stroke="hsl(var(--purple) / 0.2)"
-          strokeWidth="1.15"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          ref={progressPathRef}
-          d={DUMBBELL_OUTLINE_PATH}
-          pathLength={100}
-          fill="none"
-          stroke="hsl(var(--purple))"
-          strokeWidth="1.45"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeDasharray="100 100"
-          strokeDashoffset={100}
-          style={{ strokeOpacity: 0 }}
-        />
-      </svg>
+      <span className="loading-spinner loading-spinner-lg" aria-hidden="true" />
     </div>
   );
 }

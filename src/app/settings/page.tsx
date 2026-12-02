@@ -100,7 +100,7 @@ export default function Settings() {
             </div>
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Version</p>
-              <p className="mt-0 font-medium sm:mt-2">{planLoading || activeVersion == null ? "Loading…" : `Version ${activeVersion}`}</p>
+              <p className="mt-0 flex min-h-6 items-center font-medium sm:mt-2">{planLoading || activeVersion == null ? <span className="text-muted">Loading…</span> : `Version ${activeVersion}`}</p>
             </div>
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Duration</p>
