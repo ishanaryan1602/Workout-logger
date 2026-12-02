@@ -1441,6 +1441,6 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 
 @media (width < 640px) {
  html.light body .mobile-nav-pill {
-   box-shadow:inset 0 1px 3px rgb(15 23 42 / .045),inset 0 0 0 1px rgb(15 23 42 / .035),inset 0 -3px 8px rgb(15 23 42 / .035),0 2px 5px rgb(15 23 42 / .035),0 8px 24px rgb(15 23 42 / .075);
+   box-shadow:0 3px 8px rgb(15 23 42 / .07),0 8px 24px rgb(15 23 42 / .13);
  }
 }
