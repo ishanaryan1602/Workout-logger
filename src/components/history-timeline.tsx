@@ -88,6 +88,14 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   }, [expandedId, inlineConfirm, inlineError]);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  useEffect(() => {
+    const publish = () => window.dispatchEvent(new CustomEvent("form:history-delete-modal",{detail:{open:pendingDelete !== null,busy:deleting}}));
+    const close = () => {if (!deleting) setPendingDelete(null);};
+    window.addEventListener("form:close-history-delete-modal",close);
+    publish();
+    return () => {window.removeEventListener("form:close-history-delete-modal",close);};
+  },[pendingDelete,deleting]);
+  useEffect(() => () => {window.dispatchEvent(new CustomEvent("form:history-delete-modal",{detail:{open:false,busy:false}}));},[]);
   const [deleteError, setDeleteError] = useState("");
   const monthNavRef = useRef<HTMLElement>(null);
   const centeredScrollLeft = useRef(0);
@@ -368,6 +376,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
           <Dialog.Overlay className="history-delete-overlay glass-action-overlay fixed inset-0 z-[70] bg-paper/50 backdrop-blur-lg" />
           <Dialog.Content
             className="history-delete-dialog glass-action-dialog fixed left-1/2 top-1/2 z-[71] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl p-6 text-left outline-none"
+            onPointerDownOutside={(event) => {if (event.target instanceof Element && event.target.closest("[data-history-modal-close]")) event.preventDefault();}}
             onOpenAutoFocus={(event) => {
               event.preventDefault();
               cancelDeleteRef.current?.focus();
