@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
-  House, Settings, ClipboardList, Plus, Settings2, Check, X, Ellipsis, Pencil, Eye, Trash2,
+  House, Settings, ClipboardList, Plus, ListFilter, Check, X, Ellipsis, Pencil, Eye, Trash2,
   CalendarDays,
   ArrowUpRight,
   ClipboardPlus,
@@ -206,6 +206,15 @@ export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
+  const [confirmRecordDelete,setConfirmRecordDelete] = useState(false);
+  const [recordDeleteBusy,setRecordDeleteBusy] = useState(false);
+  const [recordDeleteError,setRecordDeleteError] = useState(false);
+  useEffect(() => {
+    const result = (event: Event) => {const success = (event as CustomEvent<{success:boolean}>).detail.success;setRecordDeleteBusy(false);setRecordDeleteError(!success);if(success){setConfirmRecordDelete(false);setQuickOpen(false);}};
+    window.addEventListener("form:workout-delete-result",result);
+    return () => window.removeEventListener("form:workout-delete-result",result);
+  },[]);
+  useEffect(() => {if(!quickOpen){setConfirmRecordDelete(false);setRecordDeleteError(false);}},[quickOpen]);
   const [datePickerOpen,setDatePickerOpen] = useState(false);
   useEffect(() => {
     const sync = (event: Event) => {const open = Boolean((event as CustomEvent<boolean>).detail);setDatePickerOpen(open);if(open)setQuickOpen(false);};
@@ -250,7 +259,7 @@ export function TopNav() {
     window.dispatchEvent(new Event("form:request-workout-record-mode"));
     return () => window.removeEventListener("form:workout-record-mode",sync);
   },[pathname]);
-  const QuickIcon = datePickerOpen || deleteModal.open ? X : selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
+  const QuickIcon = datePickerOpen || deleteModal.open ? X : selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -621,8 +630,8 @@ export function TopNav() {
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
         <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
-        </> : workoutRecord ? <>
-        {(recordEditing ? ["Change date","Update","Cancel"] : ["Edit","Cancel"]).map(label=><button key={label} type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));}}>{label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" ? <X size={19}/> : label === "Edit" ? <Pencil size={19}/> : <Check size={19}/>} {label}</button>)}
+        </> : workoutRecord && confirmRecordDelete ? <div className="px-3 py-2 text-left"><p className="text-sm font-semibold text-ink">Delete this workout?</p><p className="mt-2 text-xs text-muted">This action cannot be undone.</p>{recordDeleteError && <p className="mt-2 text-xs text-negative" role="alert">Could not delete. Try again.</p>}<div className="mt-2 flex justify-between gap-2"><button type="button" disabled={recordDeleteBusy} onClick={()=>setConfirmRecordDelete(false)}>Cancel</button><button type="button" disabled={recordDeleteBusy} onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}><span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span></button></div></div> : workoutRecord ? <>
+        {(recordEditing ? ["Change date","Update","Cancel"] : ["View","Edit","Delete"]).map(label=><button key={label} type="button" onClick={()=>{if(label === "Delete"){setConfirmRecordDelete(true);return;}setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));}}>{label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" ? <X size={19}/> : label === "Edit" ? <Pencil size={19}/> : label === "View" ? <Eye size={19}/> : label === "Delete" ? <Trash2 size={19}/> : <Check size={19}/>} {label}</button>)}
         </> : historyKind ? <>
         {[{key:null,label:"All months"},...(currentHistory?.months ?? [])].map(month => <button key={month.key ?? "all"} type="button" aria-pressed={(currentHistory?.activeMonth ?? null) === month.key} onClick={() => {window.dispatchEvent(new CustomEvent("form:select-history-month",{detail:month.key}));setQuickOpen(false);}}><CalendarDays size={19}/><span className="flex-1">{month.label}</span>{(currentHistory?.activeMonth ?? null) === month.key && <Check size={16}/>}</button>)}
         </> : <>
