@@ -172,7 +172,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     );
   }, [items, getDate]);
 
-  const filterableMonths = groups.length > 1 ? groups : [];
+  const filterableMonths = groups;
   const activeMonth = filterableMonths.some(({ key }) => key === requestedMonth) ? requestedMonth : null;
   const displayedMonth = filterableMonths.some(({ key }) => key === transitionMonth) ? transitionMonth : null;
 
@@ -258,6 +258,16 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     observer.observe(nav);
     return () => observer.disconnect();
   }, [activeMonth, groups.length, loading]);
+
+  useEffect(() => {
+    const detail = { kind: itemIcon, loading, failed: loadFailed, months: groups.map(({key,label}) => ({key,label})), activeMonth };
+    const publish = () => window.dispatchEvent(new CustomEvent("form:history-context", { detail }));
+    const select = (event: Event) => { const key = (event as CustomEvent<string | null>).detail; if (key === null || groups.some(group => group.key === key)) setActiveMonth(key); };
+    window.addEventListener("form:request-history-context", publish);
+    window.addEventListener("form:select-history-month", select);
+    publish();
+    return () => { window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
+  }, [itemIcon, loading, loadFailed, groups, activeMonth]);
 
   const visibleGroups = displayedMonth
     ? groups.filter((group) => group.key === displayedMonth)
@@ -387,7 +397,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         </Dialog.Portal>
       </Dialog.Root>
       {header}
-      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
+      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative hidden sm:flex flex-wrap gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:before:order-first max-sm:before:w-1/2 max-sm:before:shrink-0 max-sm:after:order-last max-sm:after:w-1/2 max-sm:after:shrink-0">
         {monthFilters.map((filter) => {
           const isActive = activeMonth === filter.key;
           return (
