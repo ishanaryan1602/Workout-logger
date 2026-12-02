@@ -222,7 +222,14 @@ export function TopNav() {
   const emptyMeasurement = historyKind === "measurement" && currentHistory && !currentHistory.loading && !currentHistory.failed && !currentHistory.months.length;
   const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|legs-b)\/details\/?$/);
   const settingsAction = pathname.startsWith("/settings");
-  const selectedWorkout = historyKind === "workout" ? currentHistory?.selected : null;
+  const [tappedWorkout,setTappedWorkout] = useState<{id:string;editHref:string;viewHref:string}|null>(null);
+  useEffect(() => {
+    const open = (event: Event) => {setTappedWorkout((event as CustomEvent<{id:string;editHref:string;viewHref:string}>).detail);setMobileSection(null);setQuickOpen(true);};
+    window.addEventListener("form:open-history-actions",open);
+    return () => window.removeEventListener("form:open-history-actions",open);
+  },[]);
+  useEffect(() => {if (!quickOpen) {setTappedWorkout(null);window.dispatchEvent(new Event("form:clear-history-selection"));}},[quickOpen,pathname]);
+  const selectedWorkout = tappedWorkout ?? (historyKind === "workout" ? currentHistory?.selected : null);
   const workoutRecord = /^\/workouts\/[^/]+\/history\/[^/]+\/?$/.test(pathname);
   const [recordEditing,setRecordEditing] = useState(false);
   useEffect(() => {
