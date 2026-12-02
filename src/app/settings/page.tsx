@@ -85,8 +85,8 @@ export default function Settings() {
     >
       {active === "program" && (
         <section>
-          <h2 className="text-xl font-medium">Program</h2>
-          <p className="mt-2 max-w-lg text-sm leading-6 text-muted">
+          <h2 className="hidden text-xl font-medium sm:block">Program</h2>
+          <p className="sm:mt-2 max-w-lg text-sm leading-6 text-muted">
             Your active training plan and its current block. Workout templates remain versioned so
             past sessions keep their original structure.
           </p>
@@ -126,8 +126,8 @@ export default function Settings() {
       )}
       {active === "appearance" && (
         <section>
-          <h2 className="text-xl font-medium">Appearance</h2>
-          <p className="mt-2 text-sm text-muted">
+          <h2 className="hidden text-xl font-medium sm:block">Appearance</h2>
+          <p className="sm:mt-2 text-sm text-muted">
             Mode and font for the whole workspace. Crimson red is the fixed highlight accent.
           </p>
           <div className="mt-7">
@@ -137,8 +137,8 @@ export default function Settings() {
       )}
       {active === "backup" && (
         <section>
-          <h2 className="text-xl font-medium">Backup &amp; restore</h2>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
+          <h2 className="hidden text-xl font-medium sm:block">Backup &amp; restore</h2>
+          <p className="sm:mt-3 max-w-lg text-sm leading-6 text-muted">
             Export JSON or CSV directly from your Supabase records, or restore a JSON backup.
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
