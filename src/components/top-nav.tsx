@@ -206,6 +206,12 @@ export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
+  const [deleteModal,setDeleteModal] = useState({open:false,busy:false});
+  useEffect(() => {
+    const sync = (event: Event) => {const detail = (event as CustomEvent<{open:boolean;busy:boolean}>).detail;setDeleteModal(detail);if(detail.open) setQuickOpen(false);};
+    window.addEventListener("form:history-delete-modal",sync);
+    return () => window.removeEventListener("form:history-delete-modal",sync);
+  },[]);
   const [trainingSection,setTrainingSection] = useState("");
   const [historyContext,setHistoryContext] = useState<{kind:string;loading:boolean;failed:boolean;months:{key:string;label:string}[];activeMonth:string|null;selected?:{id:string;editHref:string;viewHref:string}|null}|null>(null);
   useEffect(() => {
@@ -238,7 +244,7 @@ export function TopNav() {
     window.dispatchEvent(new Event("form:request-workout-record-mode"));
     return () => window.removeEventListener("form:workout-record-mode",sync);
   },[pathname]);
-  const QuickIcon = selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
+  const QuickIcon = deleteModal.open ? X : selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -624,7 +630,7 @@ export function TopNav() {
       </div>)}
       <nav className="mobile-nav-pill" aria-label="Mobile navigation">
         {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? ClipboardList : Settings; const active = !quickOpen && (mobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
-      <button type="button" className={`mobile-nav-item mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {setMobileSection(null);setQuickOpen(v => !v);}}>{quickOpen && QuickIcon !== Plus ? <X size={22} className="context-action-close"/> : <QuickIcon size={22}/>}</button>
+      <button type="button" className={`mobile-nav-item mobile-nav-plus ${quickOpen ? "is-open" : ""}`} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}>{quickOpen && QuickIcon !== Plus ? <X size={22} className="context-action-close"/> : <QuickIcon size={22}/>}</button>
       </nav>
     </div>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
