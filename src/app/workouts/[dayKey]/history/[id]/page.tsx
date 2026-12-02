@@ -7,7 +7,7 @@ import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
-import { getWorkoutById, updateWorkout } from "@/features/workouts/repository";
+import { getWorkoutById, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -85,6 +85,18 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
     const act = (event: Event) => {
       if (!workout || saving) return;
       const action = (event as CustomEvent<string>).detail;
+      if (action === "Delete") {
+        setSaving(true);
+        void deleteWorkout(workout.id).then(() => {
+          window.dispatchEvent(new CustomEvent("form:workout-delete-result",{detail:{success:true}}));
+          notifyRouteNavigation();router.push("/training?section=workout-history");
+        }).catch(() => {
+          setSaving(false);
+          window.dispatchEvent(new CustomEvent("form:workout-delete-result",{detail:{success:false}}));
+        });
+        return;
+      }
+      if (action === "View" && isEditing) {setIsEditing(false);setHasToggledEdit(true);}
       if (action === "Edit") enterEditMode();
       if (action === "Update") void saveEdits();
       if (action === "Change date" && isEditing) window.dispatchEvent(new Event("form:open-record-date"));
