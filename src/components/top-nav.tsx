@@ -571,8 +571,8 @@ export function TopNav() {
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
         {draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : <>
-        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
-        <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><Ruler size={19}/>Log measurement</Link>
+        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><Notebook size={19}/>Log workout</Link>
+        <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><Notebook size={19}/>Log measurement</Link>
         </>}
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
