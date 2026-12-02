@@ -1190,9 +1190,8 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   .mobile-workout-exercise-card.is-expanded .mobile-workout-exercise-row { color:hsl(var(--ink)); }
   .mobile-workout-exercise-toggle { flex:0 0 auto; transform-box:fill-box; transform-origin:center; transition:transform 320ms cubic-bezier(.22,1,.36,1); will-change:transform; }
   .mobile-workout-exercise-card.is-expanded .mobile-workout-exercise-toggle { transform:rotate(45deg); }
-  .mobile-workout-exercise-description { display:grid; grid-template-rows:0fr; padding:0 14px; overflow:hidden; color:hsl(var(--muted)); font-size:12px; font-weight:400; line-height:1.5; opacity:0; transition:grid-template-rows 260ms cubic-bezier(.22,1,.36,1), padding 260ms cubic-bezier(.22,1,.36,1), opacity 180ms ease; }
-  .mobile-workout-exercise-description > p { min-height:0; margin:0; overflow:hidden; }
-  .mobile-workout-exercise-description.is-visible { grid-template-rows:1fr; padding:0 14px 14px; opacity:1; animation:mobile-workout-exercise-open 360ms cubic-bezier(.22,1,.36,1) both; animation-delay:120ms; }
+  .mobile-workout-exercise-description { color:hsl(var(--muted)); font-size:12px; font-weight:400; line-height:1.5; }
+  .mobile-workout-exercise-description > div > p { margin:0; }
   .mobile-workout-log-button { position:fixed; left:max(20px, env(safe-area-inset-left)); right:max(20px, env(safe-area-inset-right)); bottom:calc(84px + env(safe-area-inset-bottom)); z-index:60; display:flex; height:50px; align-items:center; justify-content:space-between; border-radius:16px; background:hsl(var(--negative)); padding:0 20px; color:white; font-size:14px; font-weight:600; box-shadow:none; }
   body:has(.mobile-quick-menu.is-open) .mobile-workout-log-button { visibility:hidden; opacity:0; pointer-events:none; }
 
@@ -1208,13 +1207,8 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
   to { opacity:1; transform:translateY(0); }
 }
 
-@keyframes mobile-workout-exercise-open {
-  from { grid-template-rows:0fr; padding-bottom:0; opacity:0; }
-  to { grid-template-rows:1fr; padding-bottom:14px; opacity:1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .mobile-workout-exercise-card, .mobile-workout-exercise-description.is-visible { animation:none; }
+  .mobile-workout-exercise-card { animation:none; }
 }
 
 /* Notifications must remain readable over every page and theme. */

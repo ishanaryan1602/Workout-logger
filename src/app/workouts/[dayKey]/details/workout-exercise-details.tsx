@@ -41,8 +41,10 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
                 </span>
                 <Plus className="mobile-workout-exercise-toggle" size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
-              <div className={`mobile-workout-exercise-description ${isActive ? "is-visible" : ""}`}>
-                <p>{purposes[exercise.id] ?? "Included to provide balanced, progressive training for this session."}</p>
+              <div className={`mobile-workout-exercise-description grid overflow-hidden transition-[grid-template-rows,opacity] duration-[500ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <div className="min-h-0 overflow-hidden px-[14px] pb-[14px]">
+                  <p>{purposes[exercise.id] ?? "Included to provide balanced, progressive training for this session."}</p>
+                </div>
               </div>
             </div>
           );
@@ -50,7 +52,7 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
       </div>
     )}
     <ExerciseScroll>
-      {selectedExercise && <section id={selectedExercise.id} key={selectedExercise.id} className="workout-exercise-item workout-selected overflow-hidden rounded-xl">
+      {selectedExercise && <section id={selectedExercise.id} className="workout-exercise-item workout-selected overflow-hidden rounded-xl">
         <div className="flex flex-col items-center gap-2 py-3 text-center"><div className="hidden w-full min-w-0 max-w-3xl sm:block"><p className="workout-description-copy text-xs leading-5 text-muted min-[1281px]:text-sm min-[1281px]:leading-6">{selectedPurpose}</p><div className="workout-target-pills mt-2 hidden flex-wrap justify-center gap-1.5 sm:flex">{(targets[selectedExercise.id] ?? ["Full body"]).map((target) => <span key={target} className="frost-pill rounded-full px-2 py-1 text-[10px] text-muted">{target}</span>)}</div></div>{selectedExercise.finisher && <span className="shrink-0 rounded-md bg-caution/10 px-2 py-1 text-[10px] text-caution">Finisher</span>}</div>
         {selectedExercise.finisher && <p className="pb-3 text-center text-xs leading-5 text-caution">{selectedExercise.finisher}</p>}
       </section>}
