@@ -82,6 +82,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
   const [internalLayout, setInternalLayout] = useState<"stack" | "compact">("stack");
   const layout = controlledLayout ?? internalLayout;
   const isMini = variant === "compact";
+  const swipeEnabled = !isMini && !controlledMonth && !hideHeader && layout === "stack";
   const rowHeight = isMini ? 38 : 90;
   const headerHeight = isMini ? 28 : 40;
   const [internalTransition, setInternalTransition] = useState<"stack" | "compact" | "next" | "previous">("stack");
@@ -101,7 +102,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
   const suppressTapUntil = useRef(0);
   function moveMonth(direction: "next" | "previous") { setInternalMonth((current) => direction === "next" ? addMonths(current, 1) : subMonths(current, 1)); }
   function startSwipe(event: TouchEvent<HTMLDivElement>) {
-    swipeStart.current = !isMini && !controlledMonth && window.matchMedia("(width < 640px)").matches && event.touches.length === 1
+    swipeStart.current = swipeEnabled && window.matchMedia("(width < 640px)").matches && event.touches.length === 1
       ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
   }
   function endSwipe(event: TouchEvent<HTMLDivElement>) {
@@ -137,7 +138,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
   return <div className={isMini ? "flex h-full w-full flex-col" : "w-full"} onMouseLeave={() => setHoveredDate(undefined)}>
     {showMarkers && <div className="flex justify-end"><SyncStatus contextual /></div>}
     {!isMini && !hideHeader && (
-      <div className="flex items-center justify-center gap-6 pb-4 pt-0 sm:gap-24 sm:pb-[50px]">
+      <div className={`${swipeEnabled ? "hidden sm:flex" : "flex"} items-center justify-center gap-6 pb-4 pt-0 sm:gap-24 sm:pb-[50px]`}>
         <button type="button" aria-label="Previous month" onClick={() => { setInternalTransition("previous"); moveMonth("previous"); }} className="card-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-ink"><svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="m15 18-6-6 6-6" /></svg></button>
         <p className="min-w-32 text-center text-sm font-semibold tracking-tight">{format(month, "MMMM yyyy")}</p>
         <button type="button" aria-label="Next month" disabled={!canGoForward} onClick={() => { setInternalTransition("next"); moveMonth("next"); }} className="card-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-ink disabled:pointer-events-none disabled:opacity-30"><svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" /></svg></button>
@@ -145,7 +146,8 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
     )}
     {layout === "compact" ? <CalendarAgenda month={month} entries={entries} workoutDates={workoutDates} measurementDates={measurementDates} selectedDate={selectedDate} today={today} transition={transition} onDateSelect={onDateSelect} /> : <div className={`overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${isMini ? "flex flex-1 flex-col" : "max-sm:overflow-visible sm:min-h-[580px]"}`}>
     <div className={isMini ? "contents" : "mobile-calendar-card frost-card rounded-3xl px-4 pb-6 pt-5 max-sm:overflow-hidden max-sm:[touch-action:pan-y_pinch-zoom] sm:contents"} onTouchStart={startSwipe} onTouchEnd={endSwipe} onTouchCancel={() => { swipeStart.current = null; }} onClickCapture={(event) => { if (Date.now() < suppressTapUntil.current) { event.preventDefault(); event.stopPropagation(); } }}>
-    <div key={`${format(month, "yyyy-MM")}-${layout}`} ref={gridRef} style={{ gridTemplateRows: isMini ? `${headerHeight}px repeat(${Math.ceil(days.length / 7)}, minmax(38px, 1fr))` : `var(--calendar-header-height, ${headerHeight}px) repeat(${Math.ceil(days.length / 7)}, var(--calendar-row-height, ${rowHeight}px))` }} className={`relative grid grid-cols-7 text-center ${isMini ? "flex-1 " : "max-sm:[--calendar-header-height:34px] max-sm:[--calendar-row-height:55px] max-sm:[--calendar-marker-offset:45px] "}calendar-transition-${transition === "next" || transition === "previous" ? transition : layout} ${transition==="next"?"month-slide-next":transition==="previous"?"month-slide-previous":""}`} role="grid" aria-label={format(month, "MMMM yyyy")}>
+    {swipeEnabled && <p className="mb-3 text-center text-sm font-semibold tracking-tight sm:hidden" aria-live="polite">{format(month, "MMMM yyyy")}</p>}
+    <div key={`${format(month, "yyyy-MM")}-${layout}`} ref={gridRef} style={{ gridTemplateRows: isMini ? `${headerHeight}px repeat(${Math.ceil(days.length / 7)}, minmax(38px, 1fr))` : `var(--calendar-header-height, ${headerHeight}px) repeat(${Math.ceil(days.length / 7)}, var(--calendar-row-height, ${rowHeight}px))` }} className={`relative grid grid-cols-7 text-center ${swipeEnabled ? "mobile-swipe-grid " : ""}${isMini ? "flex-1 " : "max-sm:[--calendar-header-height:34px] max-sm:[--calendar-row-height:55px] max-sm:[--calendar-marker-offset:45px] "}calendar-transition-${transition === "next" || transition === "previous" ? transition : layout} ${transition==="next"?"month-slide-next":transition==="previous"?"month-slide-previous":""}`} role="grid" aria-label={format(month, "MMMM yyyy")}>
       {weekdays.map((weekday) => <div key={weekday} className={`flex items-center justify-center text-[10px] font-semibold uppercase tracking-[.14em] text-muted ${isMini ? "h-7" : "h-full"}`} role="columnheader">{weekday}</div>)}
       {days.map((day, index) => {
         const outside = !isSameMonth(day, month);
