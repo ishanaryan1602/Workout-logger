@@ -160,13 +160,13 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
             {workoutLogged && (
               <span
                 aria-label="Workout logged"
-                className={`rounded-full bg-purple ${isMini ? "h-[3px] w-[3px]" : "h-1.5 w-1.5"}`}
+                className={`rounded-full bg-purple ${!isMini && isSameDay(day, selectedDate ?? today) ? "max-sm:shadow-[0_0_7px_2px_hsl(var(--purple)/.55)]" : ""} ${isMini ? "h-[3px] w-[3px]" : "h-1 w-1 sm:h-1.5 sm:w-1.5"}`}
               />
             )}
             {measurementLogged && (
               <span
                 aria-label="Measurement logged"
-                className={`rounded-full bg-rose-400 ${isMini ? "h-[3px] w-[3px]" : "h-1.5 w-1.5"}`}
+                className={`rounded-full bg-rose-400 ${!isMini && isSameDay(day, selectedDate ?? today) ? "max-sm:shadow-[0_0_7px_2px_hsl(var(--purple)/.55)]" : ""} ${isMini ? "h-[3px] w-[3px]" : "h-1 w-1 sm:h-1.5 sm:w-1.5"}`}
               />
             )}
           </span>
@@ -179,13 +179,13 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
             </div>
           ) : (
             <button type="button" aria-label={format(day, "d MMMM yyyy")} aria-pressed={selected} disabled={future} onClick={() => onDateSelect?.(day)} onMouseEnter={() => setHoveredDate(day)} onFocus={() => setHoveredDate(day)} className={`group relative flex min-h-[19px] h-full w-full flex-col items-center justify-start rounded-lg pt-2 text-xs transition sm:text-sm ${selected ? "font-semibold text-ink" : "text-ink"} ${outside ? "text-muted/35" : ""} ${future ? "cursor-not-allowed opacity-35" : ""}`}>
-              <span className={`flex h-8 w-8 items-center justify-center ${selected ? "max-sm:rounded-full max-sm:bg-purple/15" : ""}`}>{format(day, "d")}</span>
+              <span className={`flex h-8 w-8 items-center justify-center `}>{format(day, "d")}</span>
               {dots}
             </button>
           )}
         </div>;
       })}
-      {showMarkers && !isMini && indicatorIndex >= 0 && !indicatorHasEntry && <span aria-hidden="true" className="pointer-events-none absolute h-1.5 w-1.5 rounded-full bg-purple transition-all duration-500 ease-out will-change-[left,top]" style={{ left: `${((indicatorColumn + 0.5) / 7) * 100}%`, top: `calc(var(--calendar-header-height, ${headerHeight}px) + ${indicatorRow} * var(--calendar-row-height, ${rowHeight}px) + var(--calendar-marker-offset, 48px))`, transform: "translateX(-50%)" }} />}
+      {showMarkers && !isMini && indicatorIndex >= 0 && !indicatorHasEntry && <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple max-sm:shadow-[0_0_7px_2px_hsl(var(--purple)/.55)] sm:h-1.5 sm:w-1.5 transition-all duration-500 ease-out will-change-[left,top]" style={{ left: `${((indicatorColumn + 0.5) / 7) * 100}%`, top: `calc(var(--calendar-header-height, ${headerHeight}px) + ${indicatorRow} * var(--calendar-row-height, ${rowHeight}px) + var(--calendar-marker-offset, 48px))`, transform: "translateX(-50%)" }} />}
     </div>
     </div>
     </div>}
