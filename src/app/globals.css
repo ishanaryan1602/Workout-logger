@@ -1429,3 +1429,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  outline:2px solid hsl(var(--purple));
  outline-offset:2px;
 }
+
+@media (width < 640px) {
+ html.light body .mobile-nav-pill,
+ html.light body .mobile-quick-menu {
+   border-color:transparent;
+   background:hsl(var(--paper));
+   box-shadow:0 2px 5px rgb(15 23 42 / .035),0 8px 24px rgb(15 23 42 / .075);
+ }
+}
