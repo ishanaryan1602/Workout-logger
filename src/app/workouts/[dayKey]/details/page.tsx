@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { WORKOUT_TEMPLATE, prescribedSetTotal } from "@/features/workouts/data/template";
 import { DetailLayout } from "@/components/detail-layout";
 import { SessionSequence } from "../session-sequence";
@@ -82,10 +81,6 @@ export default async function WorkoutDetails({ params }: { params: Promise<{ day
   const totalSets = prescribedSetTotal(dayKey as keyof typeof WORKOUT_TEMPLATE);
 
   return <DetailLayout backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} showMobileTitle description={`${day.exercises.length} exercises · ${totalSets} sets`} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
-    <Link href={`/workouts/${dayKey}`} className="ml-[6px] inline-flex min-h-11 self-start items-center gap-2 text-sm font-medium text-ink no-underline sm:hidden">
-      Log this workout
-      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-    </Link>
     <WorkoutExerciseDetails exercises={day.exercises} purposes={purposes} targets={targets} />
     <div className="workout-action-bar hidden justify-center sm:flex min-[1281px]:justify-end">
       <Link href={`/workouts/${dayKey}`} className="card-btn hidden h-10 items-center justify-center rounded-xl px-5 text-sm font-medium sm:inline-flex">
