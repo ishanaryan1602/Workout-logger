@@ -1503,3 +1503,9 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 @media (width < 640px) {
  body:has(.mobile-page-header-slot) .page-content { padding-top:calc(10px + env(safe-area-inset-top,0px))!important; }
 }
+
+@media (width < 640px) {
+ .mobile-nav-plus.is-open svg.context-action-close {transform:none;}
+ .history-month-nav {display:none!important;}
+ .mobile-quick-menu button[aria-pressed="true"] {color:hsl(var(--purple));}
+}
