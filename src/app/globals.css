@@ -1626,3 +1626,20 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action svg {transform:none!important;}
   .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;}
 }
+
+/* Stable icon layers and shared calendar motion. */
+@media (width < 640px) {
+ .mobile-nav-plus .mobile-action-icon {position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity 420ms ease,transform 420ms cubic-bezier(.4,0,.2,1);}
+ .mobile-nav-plus .mobile-action-icon svg {transform:none!important;}
+ .mobile-nav-plus .mobile-action-original {opacity:1;}
+ .mobile-nav-plus .mobile-action-cross {opacity:0;transform:rotate(-45deg);}
+ .mobile-nav-plus.is-open .mobile-action-original {opacity:0;}
+ .mobile-nav-plus.is-open .mobile-action-cross {opacity:1;transform:rotate(0deg);}
+ [data-date-actions-open] > .glass-date-action-panel:has(.mobile-date-floating-panel) {
+ position:fixed;top:auto;bottom:calc(94px + env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));width:auto!important;max-width:none;margin:0;transform-origin:bottom center!important;transform:translate3d(0,72px,0)!important;transition:transform 420ms cubic-bezier(.25,.7,.25,1),opacity 320ms ease,visibility 0s linear 420ms;}
+ [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) {transform:translate3d(0,0,0)!important;transition-delay:0s;animation:mobile-date-rise 420ms cubic-bezier(.25,.7,.25,1) both;}
+ .mobile-date-floating-panel .mobile-swipe-grid {touch-action:pan-y pinch-zoom;}
+ .mobile-date-floating-panel .mobile-calendar-card {overflow:hidden!important;}
+}
+@keyframes mobile-date-rise {from {transform:translate3d(0,72px,0);opacity:0;}to {transform:translate3d(0,0,0);opacity:1;}}
+@media (prefers-reduced-motion:reduce) {.mobile-nav-plus .mobile-action-icon,[data-date-actions-open] > .glass-date-action-panel:has(.mobile-date-floating-panel) {transition:none!important;animation:none!important;}}
