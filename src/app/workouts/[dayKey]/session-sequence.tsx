@@ -1,6 +1,6 @@
 "use client";
 
-import type { ExerciseTemplate } from "@/features/workouts/data/template";
+import type { ProgramExercise as ExerciseTemplate } from "@/features/workouts/data/program-repository";
 import { useEffect, useRef, useState } from "react";
 import { SectionSidebar } from "@/components/section-sidebar";
 

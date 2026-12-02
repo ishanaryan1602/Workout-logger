@@ -204,7 +204,9 @@
       "id": "src.app.workouts.[dayKey].details.page.tsx",
       "path": "src/app/workouts/[dayKey]/details/page.tsx",
       "type": "Route",
-      "symbols": [],
+      "symbols": [
+        "WorkoutDetails"
+      ],
       "purpose": "Application route",
       "feature": "workouts"
     },
@@ -232,7 +234,9 @@
       "id": "src.app.workouts.[dayKey].page.tsx",
       "path": "src/app/workouts/[dayKey]/page.tsx",
       "type": "Route",
-      "symbols": [],
+      "symbols": [
+        "WorkoutDetail"
+      ],
       "purpose": "Application route",
       "feature": "workouts"
     },
@@ -591,6 +595,34 @@
       "feature": "workouts"
     },
     {
+      "id": "src.features.workouts.data.program-context.tsx",
+      "path": "src/features/workouts/data/program-context.tsx",
+      "type": "Service",
+      "symbols": [
+        "WorkoutProgramProvider",
+        "useWorkoutProgram"
+      ],
+      "purpose": "Project module",
+      "feature": "workouts"
+    },
+    {
+      "id": "src.features.workouts.data.program-repository.ts",
+      "path": "src/features/workouts/data/program-repository.ts",
+      "type": "Service",
+      "symbols": [
+        "ProgramExercise",
+        "ProgramDay",
+        "WorkoutProgram",
+        "clearWorkoutProgramCache",
+        "programForDate",
+        "programDayForDate",
+        "programDay",
+        "nextProgramDay"
+      ],
+      "purpose": "Project module",
+      "feature": "workouts"
+    },
+    {
       "id": "src.features.workouts.data.template.test.ts",
       "path": "src/features/workouts/data/template.test.ts",
       "type": "Test",
@@ -893,7 +925,7 @@
     },
     {
       "source": "src.app.dashboard-focus.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -913,7 +945,7 @@
     },
     {
       "source": "src.app.dashboard-next-session.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -958,7 +990,7 @@
     },
     {
       "source": "src.app.dashboard-overview.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -993,7 +1025,7 @@
     },
     {
       "source": "src.app.dashboard-program-chart.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1028,7 +1060,7 @@
     },
     {
       "source": "src.app.dashboard-workout.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1103,7 +1135,7 @@
     },
     {
       "source": "src.app.log.page.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1283,7 +1315,7 @@
     },
     {
       "source": "src.app.settings.page.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1298,7 +1330,7 @@
     },
     {
       "source": "src.app.workouts.[dayKey].details.page.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1318,7 +1350,7 @@
     },
     {
       "source": "src.app.workouts.[dayKey].details.workout-exercise-details.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1348,7 +1380,7 @@
     },
     {
       "source": "src.app.workouts.[dayKey].history.[id].page.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1398,7 +1430,7 @@
     },
     {
       "source": "src.app.workouts.[dayKey].page.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1418,7 +1450,7 @@
     },
     {
       "source": "src.app.workouts.[dayKey].session-form.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1473,7 +1505,7 @@
     },
     {
       "source": "src.app.workouts.[dayKey].session-sequence.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1508,7 +1540,7 @@
     },
     {
       "source": "src.app.workouts.workout-list.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1529,6 +1561,11 @@
     {
       "source": "src.components.app-shell.tsx",
       "target": "@/components/top-nav",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.components.app-shell.tsx",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1658,12 +1695,7 @@
     },
     {
       "source": "src.components.top-nav.tsx",
-      "target": "@/features/workouts/data/muscles",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src.components.top-nav.tsx",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
     {
@@ -1684,11 +1716,6 @@
     {
       "source": "src.components.top-nav.tsx",
       "target": "@/components/auth-provider",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src.components.top-nav.tsx",
-      "target": "@/types",
       "type": "IMPORTS"
     },
     {
@@ -1798,7 +1825,37 @@
     },
     {
       "source": "src.features.workouts.data.muscles.ts",
+      "target": "./program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.data.program-context.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.data.program-context.tsx",
+      "target": "./program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.data.program-repository.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.data.program-repository.ts",
+      "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.data.program-repository.ts",
       "target": "./template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.features.workouts.data.program-repository.ts",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {
@@ -1813,7 +1870,7 @@
     },
     {
       "source": "src.features.workouts.draft-repository.ts",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1848,7 +1905,7 @@
     },
     {
       "source": "src.features.workouts.repository.ts",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1953,7 +2010,7 @@
     },
     {
       "source": "src.lib.sync-engine.ts",
-      "target": "@/features/workouts/data/template",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {

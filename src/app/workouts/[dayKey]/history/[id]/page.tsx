@@ -6,7 +6,7 @@ import { notFound, useRouter } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
-import { getWorkoutTemplate } from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { getWorkoutById, listWorkouts, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
@@ -86,6 +86,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   }, [isEditing]);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const { programs, loading: planLoading } = useWorkoutProgram();
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", `${workout?.id}-${isEditing}`);
   useCardScrollSnap(scrollRef, ".workout-table-card", `${workout?.id}-${isEditing}`);
 
@@ -127,7 +128,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         }
         const url = new URL(window.location.href);
         if (url.searchParams.get("edit") === "1") {
-          const template = getWorkoutTemplate(loaded.templateVersion === 2 ? 2 : 1)[route.dayKey as keyof ReturnType<typeof getWorkoutTemplate>];
+          const template = programs.find((program) => program.version === loaded.templateVersion)?.days[route.dayKey];
           setDrafts(buildDraftEntries(loaded, template?.exercises ?? []));
           setDraftDate(format(new Date(loaded.startedAt), "yyyy-MM-dd"));
           setIsEditing(true);
@@ -138,7 +139,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         setSelectedExerciseId(loaded.exercises[0]?.exerciseId);
       })
       .catch(() => setError(true));
-  }, [route]);
+  }, [programs, route]);
   useEffect(() => {
     const syncSelection = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
@@ -153,9 +154,10 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   }, [isEditing, workout?.id]);
 
   if (error) notFound();
-  if (!route || !workout) return <div data-mobile-route-loading="true" className="workout-detail mx-auto hidden w-full text-sm text-muted sm:block">Loading workout…</div>;
+  if (planLoading || !route || !workout) return <div data-mobile-route-loading="true" className="workout-detail mx-auto hidden w-full text-sm text-muted sm:block">Loading workout…</div>;
 
-  const day = getWorkoutTemplate(workout.templateVersion === 2 ? 2 : 1)[route.dayKey as keyof ReturnType<typeof getWorkoutTemplate>];
+  const day = programs.find((program) => program.version === workout.templateVersion)?.days[route.dayKey];
+  if (!day) return <div className="text-sm text-muted">Workout plan unavailable.</div>;
   const label = day?.label ?? workout.dayKey;
   const workoutDate = isEditing && draftDate ? new Date(`${draftDate}T12:00:00`) : new Date(workout.startedAt);
   const date = format(workoutDate, "d MMM yyyy");
@@ -384,25 +386,22 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                             </label>
                           </td>
                         </>
-                      ) : (
+                      ) : savedSet ? (
                         <>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet && <>{savedSet.weight} <span className="text-xs text-muted">kg</span></>}
+                            {savedSet.weight} <span className="text-xs text-muted">kg</span>
                           </td>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet ? (
-                              <>{savedSet.repetitions} <span className="text-xs text-muted">reps</span></>
-                            ) : (
-                              <span className="block text-[11px] leading-4 text-muted">
-                                <span className="block">Set {index + 1}</span>
-                                <span className="block">Not logged</span>
-                              </span>
-                            )}
+                            {savedSet.repetitions} <span className="text-xs text-muted">reps</span>
                           </td>
                           <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet?.actualRIR != null && <>{savedSet.actualRIR} <span className="text-xs text-muted">RIR</span></>}
+                            {savedSet.actualRIR != null && <>{savedSet.actualRIR} <span className="text-xs text-muted">RIR</span></>}
                           </td>
                         </>
+                      ) : (
+                        <td colSpan={4} className="px-3 py-3 text-center text-[11px] leading-4 text-muted">
+                          Set {index + 1} · Not logged
+                        </td>
                       )}
                     </GlassTableRow>
                   );

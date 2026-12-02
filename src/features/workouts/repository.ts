@@ -1,8 +1,8 @@
 import {
-  getProgramVersionForDate,
-  getWorkoutTemplate,
-  type WorkoutProgramVersion,
-} from "@/features/workouts/data/template";
+  loadWorkoutPrograms,
+  programDay,
+  programForDate,
+} from "@/features/workouts/data/program-repository";
 import { workoutSessionSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { AuthenticationRequiredError, getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
@@ -17,6 +17,7 @@ export type WorkoutSetRow = {
   exercise_id: string;
   exercise_name: string;
   prescribed_sets: number;
+  exercise_order?: number | null;
   set_number: number;
   weight: number | string;
   repetitions: number;
@@ -37,7 +38,7 @@ export type WorkoutSessionRow = {
 
 export type SaveWorkoutInput = {
   dayKey: DayKey;
-  templateVersion?: WorkoutProgramVersion;
+  templateVersion?: number;
   startedAt: string;
   completedAt?: string;
   notes?: string;
@@ -48,12 +49,13 @@ export type SaveWorkoutInput = {
 };
 
 const SESSION_SELECT =
-  "id, day_key, template_version, started_at, completed_at, status, notes, workout_sets(exercise_id, exercise_name, prescribed_sets, set_number, weight, repetitions, actual_rir, completed)";
+  "id, day_key, template_version, started_at, completed_at, status, notes, workout_sets(exercise_id, exercise_name, prescribed_sets, exercise_order, set_number, weight, repetitions, actual_rir, completed)";
 const SESSION_META_SELECT = "id, day_key, template_version, started_at, completed_at, status, notes";
-const SET_SELECT = "session_id, exercise_id, exercise_name, prescribed_sets, set_number, weight, repetitions, actual_rir, completed";
+const SET_SELECT = "session_id, exercise_id, exercise_name, prescribed_sets, exercise_order, set_number, weight, repetitions, actual_rir, completed";
 
 export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRecord {
   const grouped = new Map<string, LoggedExercise>();
+  const exerciseOrder = new Map<string, number>();
   const sortedSets = [...(row.workout_sets ?? [])].sort((a, b) => a.set_number - b.set_number);
 
   for (const setRow of sortedSets) {
@@ -72,16 +74,16 @@ export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRec
       completed: setRow.completed && Number(setRow.repetitions) > 0,
     });
     grouped.set(setRow.exercise_id, existing);
+    if (setRow.exercise_order != null) exerciseOrder.set(setRow.exercise_id, setRow.exercise_order);
   }
 
-  const templateOrder = (getWorkoutTemplate(row.template_version === 2 ? 2 : 1)[row.day_key]?.exercises ?? []).map((e) => e.id);
   const exercises = Array.from(grouped.values()).sort((a, b) => {
-    const idxA = templateOrder.indexOf(a.exerciseId);
-    const idxB = templateOrder.indexOf(b.exerciseId);
-    if (idxA === -1 && idxB === -1) return 0;
-    if (idxA === -1) return 1;
-    if (idxB === -1) return -1;
-    return idxA - idxB;
+    const orderA = exerciseOrder.get(a.exerciseId);
+    const orderB = exerciseOrder.get(b.exerciseId);
+    if (orderA != null && orderB != null) return orderA - orderB;
+    if (orderA != null) return -1;
+    if (orderB != null) return 1;
+    return a.exerciseId.localeCompare(b.exerciseId);
   });
 
   return {
@@ -171,12 +173,20 @@ export async function getWorkoutById(id: string): Promise<WorkoutSessionRecord |
   if (sessionError) throw sessionError;
   if (!session) throw new AuthenticationRequiredError();
   const local = await readLocalWorkout(session.user.id, id);
+  try {
+    // Detail and edit screens need the authoritative record immediately. A
+    // background refresh is not enough because those pages do not subscribe
+    // to the query cache after their initial load.
+    const remote = await refreshWorkoutById(id, session.user.id);
+    if (remote) return remote;
+  } catch (error) {
+    // Preserve offline/local-first behavior when the database cannot be read.
+    if (!local) throw error;
+  }
   if (local) {
     queryClient.setQueryData(queryKeys.workout(session.user.id, id), local);
-    void refreshWorkoutById(id, session.user.id).catch(() => undefined);
-    return local;
   }
-  return refreshWorkoutById(id, session.user.id);
+  return local;
 }
 
 async function refreshWorkoutById(id: string, userId: string): Promise<WorkoutSessionRecord | null> {
@@ -203,9 +213,11 @@ async function refreshWorkoutById(id: string, userId: string): Promise<WorkoutSe
 export async function finishWorkoutDraft(draft: WorkoutDraft): Promise<WorkoutSessionRecord> {
   const completedAt = new Date().toISOString();
   const exercises = draft.exercises.filter((exercise) => exercise.sets.length > 0);
+  const templateVersion = programForDate(await loadWorkoutPrograms(), draft.startedAt)?.version;
+  if (templateVersion == null) throw new Error("Workout program is unavailable");
   const input = workoutSessionSchema.parse({
     dayKey: draft.dayKey,
-    templateVersion: getProgramVersionForDate(draft.startedAt),
+    templateVersion,
     startedAt: draft.startedAt,
     completedAt,
     exercises,
@@ -216,7 +228,7 @@ export async function finishWorkoutDraft(draft: WorkoutDraft): Promise<WorkoutSe
   const workout: WorkoutSessionRecord = {
     id: draft.id,
     dayKey: draft.dayKey,
-    templateVersion: input.templateVersion ?? getProgramVersionForDate(draft.startedAt),
+    templateVersion: input.templateVersion ?? templateVersion,
     startedAt: draft.startedAt,
     completedAt,
     status: "completed",
@@ -238,8 +250,11 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
   invalidateList();
   const payload = workoutSessionSchema.parse(input);
   const user = await requireAuthenticatedUser();
-  const templateVersion = payload.templateVersion ?? getProgramVersionForDate(payload.startedAt);
-  const template = getWorkoutTemplate(templateVersion);
+  const programs = await loadWorkoutPrograms();
+  const templateVersion = payload.templateVersion ?? programForDate(programs, payload.startedAt)?.version;
+  if (templateVersion == null) throw new Error("Workout program is unavailable");
+  const template = programDay(programs, templateVersion, payload.dayKey);
+  if (!template) throw new Error("Workout day is unavailable");
   const localWorkout: WorkoutSessionRecord = {
     id: newMutationId(),
     dayKey: payload.dayKey,
@@ -248,7 +263,7 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
     completedAt: (payload.completedAt ?? new Date()).toISOString(),
     status: "completed",
     notes: payload.notes,
-    exercises: template[payload.dayKey].exercises.map((exercise) => ({
+    exercises: template.exercises.map((exercise) => ({
       exerciseId: exercise.id,
       exerciseName: exercise.name,
       prescribedSets: exercise.sets,
@@ -262,7 +277,7 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
     return localWorkout;
   }
   const supabase = getSupabaseClient();
-  const day = template[payload.dayKey];
+  const day = template;
 
   const { data: session, error: sessionError } = await supabase
     .from("workout_sessions")
@@ -291,6 +306,7 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
       exercise_id: exercise.id,
       exercise_name: exercise.name,
       prescribed_sets: exercise.sets,
+      exercise_order: day.exercises.findIndex((item) => item.id === exercise.id) + 1,
       set_number: set.setNumber,
       weight: set.weight,
       repetitions: set.repetitions,
@@ -322,18 +338,20 @@ export async function updateWorkout(
   const user = await requireAuthenticatedUser();
   const existing = await getWorkoutById(id);
   if (!existing) throw new Error("Workout not found");
-  const templateVersion = existing.templateVersion === 2 ? 2 : 1;
-  const template = getWorkoutTemplate(templateVersion);
+  const programs = await loadWorkoutPrograms();
+  const templateVersion = existing.templateVersion;
+  const template = programDay(programs, templateVersion, existing.dayKey);
+  if (!template) throw new Error("Workout program is unavailable");
   const localWorkout: WorkoutSessionRecord = {
     ...existing,
     startedAt: payload.startedAt.toISOString(),
     completedAt: (payload.completedAt ?? new Date()).toISOString(),
     notes: payload.notes,
-    exercises: template[existing.dayKey].exercises.map((exercise) => ({
-      exerciseId: exercise.id,
-      exerciseName: exercise.name,
-      prescribedSets: exercise.sets,
-      sets: payload.exercises.find((entry) => entry.exerciseId === exercise.id)?.sets ?? [],
+    exercises: existing.exercises.map((exercise) => ({
+      exerciseId: exercise.exerciseId,
+      exerciseName: exercise.exerciseName,
+      prescribedSets: exercise.prescribedSets,
+      sets: payload.exercises.find((entry) => entry.exerciseId === exercise.exerciseId)?.sets ?? [],
     })),
   };
   if (await saveLocalWorkout(user.id, localWorkout, "workout.update", { input: payload, id })) {
@@ -363,7 +381,7 @@ export async function updateWorkout(
     ])
   );
   const templateMeta = new Map(
-    template[existing.dayKey].exercises.map((exercise) => [
+    template.exercises.map((exercise) => [
       exercise.id,
       { name: exercise.name, prescribedSets: exercise.sets },
     ])
@@ -381,6 +399,7 @@ export async function updateWorkout(
       exercise_id: entry.exerciseId,
       exercise_name: meta.name,
       prescribed_sets: meta.prescribedSets,
+      exercise_order: template.exercises.findIndex((exercise) => exercise.id === entry.exerciseId) + 1,
       set_number: set.setNumber,
       weight: set.weight,
       repetitions: set.repetitions,

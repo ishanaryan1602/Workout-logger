@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { PageDescription, PageHeading } from "@/components/ui";
-import { getWorkoutTemplateForDate, nextWorkoutKey } from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { WorkoutSessionRecord } from "@/types";
 
 export function DashboardNextSession() {
   const [workouts, setWorkouts] = useState<WorkoutSessionRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const { next, loading: planLoading } = useWorkoutProgram();
 
   useEffect(() => {
     listWorkouts()
@@ -18,8 +19,10 @@ export function DashboardNextSession() {
       .finally(() => setLoaded(true));
   }, []);
 
-  const dayKey = useMemo(() => nextWorkoutKey(workouts), [workouts]);
-  const day = getWorkoutTemplateForDate(new Date())[dayKey];
+  const scheduled = next(new Date());
+  const dayKey = scheduled?.day.dayKey;
+  const day = scheduled?.day;
+  if (planLoading || !day || !dayKey) return null;
   const setTotal = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
 
   return (

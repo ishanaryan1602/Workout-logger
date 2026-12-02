@@ -1,0 +1,167 @@
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/config";
+import { VERSION_2_START_DATE, WORKOUT_TEMPLATES } from "./template";
+import type { DayKey } from "@/types";
+
+export type ProgramExercise = {
+  id: string;
+  name: string;
+  sets: number;
+  repRange?: string;
+  notes?: string;
+  finisher?: string;
+};
+
+export type ProgramDay = {
+  dayKey: DayKey;
+  label: string;
+  weekday: number;
+  isRestDay: boolean;
+  sortOrder: number;
+  exercises: ProgramExercise[];
+};
+
+export type WorkoutProgram = {
+  version: number;
+  name: string;
+  effectiveFrom: string;
+  durationWeeks: number;
+  days: Record<string, ProgramDay>;
+};
+
+type ProgramExerciseRow = {
+  exercise_id: string;
+  exercise_name: string;
+  prescribed_sets: number;
+  rep_range: string | null;
+  notes: string | null;
+  finisher: string | null;
+  sort_order: number;
+};
+
+type ProgramDayRow = {
+  day_key: DayKey;
+  label: string;
+  weekday: number;
+  is_rest_day: boolean;
+  sort_order: number;
+  workout_program_exercises: ProgramExerciseRow[] | null;
+};
+
+type ProgramVersionRow = {
+  version: number;
+  name: string;
+  effective_from: string;
+  duration_weeks: number;
+  workout_program_days: ProgramDayRow[] | null;
+};
+
+let plansPromise: Promise<WorkoutProgram[]> | undefined;
+
+function localWorkoutPrograms(): WorkoutProgram[] {
+  const schedules: Record<number, Record<DayKey, number>> = {
+    1: {
+      "push-a": 1, "pull-a": 2, "legs-a": 3, "push-b": 4, "pull-b": 5, "legs-b": 6,
+    },
+    2: {
+      "push-a": 1, "pull-a": 2, "legs-a": 3, "push-b": 5, "pull-b": 6, "legs-b": 0,
+    },
+  };
+
+  return ([1, 2] as const).map((version) => ({
+    version,
+    name: "PPL Hypertrophy",
+    effectiveFrom: version === 2 ? VERSION_2_START_DATE : "2020-01-01",
+    durationWeeks: 16,
+    days: Object.fromEntries(Object.entries(WORKOUT_TEMPLATES[version]).map(([dayKey, template]) => [dayKey, {
+      dayKey: dayKey as DayKey,
+      label: template.label,
+      weekday: schedules[version][dayKey as DayKey],
+      isRestDay: false,
+      sortOrder: schedules[version][dayKey as DayKey] || 7,
+      exercises: template.exercises.map((exercise) => ({ ...exercise })),
+    }])),
+  }));
+}
+
+function mapRows(rows: ProgramVersionRow[]): WorkoutProgram[] {
+  return rows.map((row) => ({
+    version: row.version,
+    name: row.name,
+    effectiveFrom: row.effective_from,
+    durationWeeks: row.duration_weeks,
+    days: Object.fromEntries(
+      (row.workout_program_days ?? []).map((day) => [day.day_key, {
+        dayKey: day.day_key,
+        label: day.label,
+        weekday: day.weekday,
+        isRestDay: day.is_rest_day,
+        sortOrder: day.sort_order,
+        exercises: (day.workout_program_exercises ?? [])
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((exercise) => ({
+            id: exercise.exercise_id,
+            name: exercise.exercise_name,
+            sets: exercise.prescribed_sets,
+            repRange: exercise.rep_range ?? undefined,
+            notes: exercise.notes ?? undefined,
+            finisher: exercise.finisher ?? undefined,
+          })),
+      }])
+    ),
+  }));
+}
+
+export function clearWorkoutProgramCache() {
+  plansPromise = undefined;
+}
+
+export async function loadWorkoutPrograms(): Promise<WorkoutProgram[]> {
+  // Keep the planner usable in local/demo mode. Authenticated deployments use
+  // the database catalog below, while the static templates remain the source
+  // of truth when no Supabase client is configured yet.
+  if (!isSupabaseConfigured()) return localWorkoutPrograms();
+  if (plansPromise) return plansPromise;
+  plansPromise = (async () => {
+    const { data, error } = await getSupabaseClient()
+      .from("workout_program_versions")
+      .select("version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, sort_order))")
+      .order("version", { ascending: true });
+    if (error) throw error;
+    return mapRows((data ?? []) as ProgramVersionRow[]);
+  })();
+  try {
+    return await plansPromise;
+  } catch (error) {
+    plansPromise = undefined;
+    throw error;
+  }
+}
+
+export function programForDate(programs: WorkoutProgram[], date: Date | string): WorkoutProgram | undefined {
+  const dateKey = typeof date === "string"
+    ? date.slice(0, 10)
+    : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return [...programs]
+    .filter((program) => program.effectiveFrom <= dateKey)
+    .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
+}
+
+export function programDayForDate(programs: WorkoutProgram[], date: Date): ProgramDay | undefined {
+  const program = programForDate(programs, date);
+  return program ? Object.values(program.days).find((day) => day.weekday === date.getDay() && !day.isRestDay) : undefined;
+}
+
+export function programDay(programs: WorkoutProgram[], version: number, dayKey: string): ProgramDay | undefined {
+  return programs.find((program) => program.version === version)?.days[dayKey];
+}
+
+export function nextProgramDay(programs: WorkoutProgram[], date: Date): { day: ProgramDay; date: Date; isToday: boolean } | undefined {
+  const candidate = new Date(date);
+  for (let offset = 0; offset < 8; offset += 1) {
+    const day = programDayForDate(programs, candidate);
+    if (day) return { day, date: new Date(candidate), isToday: offset === 0 };
+    candidate.setDate(candidate.getDate() + 1);
+  }
+  return undefined;
+}

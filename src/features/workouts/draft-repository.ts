@@ -1,4 +1,4 @@
-import { getWorkoutTemplateForDate } from "@/features/workouts/data/template";
+import { loadWorkoutPrograms, programForDate } from "@/features/workouts/data/program-repository";
 import { loggedSetSchema } from "@/features/workouts/schemas";
 import { getLocalDatabase, newMutationId, type WorkoutDraft } from "@/lib/local-db";
 import type { DayKey, LoggedSet, WorkoutSessionRecord } from "@/types";
@@ -24,7 +24,7 @@ export async function startWorkoutDraft(userId: string, dayKey: DayKey): Promise
       dayKey,
       startedAt: new Date().toISOString(),
       revision: 0,
-      exercises: getWorkoutTemplateForDate(new Date())[dayKey].exercises.map((exercise) => ({
+      exercises: (programForDate(await loadWorkoutPrograms(), new Date())?.days[dayKey]?.exercises ?? []).map((exercise) => ({
         exerciseId: exercise.id,
         exerciseName: exercise.name,
         prescribedSets: exercise.sets,

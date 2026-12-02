@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AuthProvider } from "@/components/auth-provider";
 import { TopNav } from "@/components/top-nav";
+import { WorkoutProgramProvider } from "@/features/workouts/data/program-context";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -11,6 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <AuthProvider>
+      <WorkoutProgramProvider>
       <div className="min-h-screen">
         {!isLoginRoute && (
           <header className="site-header">
@@ -27,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </main>
       </div>
+      </WorkoutProgramProvider>
     </AuthProvider>
   );
 }

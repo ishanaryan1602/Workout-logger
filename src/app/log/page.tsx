@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, isSameDay, parseISO } from "date-fns";
 import { Calendar } from "@/components/calendar";
-import { getWorkoutTemplateForDate, workoutKeyForDate } from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { WorkoutList } from "../workouts/workout-list";
 import { WorkoutHistory } from "../workouts/history";
 import { MeasurementHistory } from "../measurements/history";
@@ -30,6 +30,7 @@ export default function LogPage() {
   const [returnMeasurement, setReturnMeasurement] = useState(false);
   const [workoutLogMode, setWorkoutLogMode] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>();
+  const { current, dayForDate, loading: planLoading } = useWorkoutProgram();
 
   function loadMeasurements() {
     setLoading(true);
@@ -101,9 +102,9 @@ export default function LogPage() {
   const loggedWorkout = workouts.find((workout) =>
     workout.status === "completed" && isSameDay(parseISO(workout.startedAt), summaryDate)
   );
-  const scheduledWorkout = workoutKeyForDate(summaryDate);
+  const scheduledWorkout = dayForDate(summaryDate)?.dayKey;
   const workoutKey = loggedWorkout?.dayKey ?? scheduledWorkout;
-  const workoutTemplate = workoutKey ? getWorkoutTemplateForDate(summaryDate)[workoutKey] : undefined;
+  const workoutTemplate = workoutKey ? current(summaryDate)?.days[workoutKey] : undefined;
   const workoutLabel = workoutTemplate?.label ?? (workoutKey ? "Workout" : "Rest day");
   const exerciseCount = loggedWorkout?.exercises.length ?? workoutTemplate?.exercises.length ?? 0;
   const setCount = loggedWorkout
@@ -143,7 +144,7 @@ export default function LogPage() {
             <p className="mt-2 pl-3 text-sm text-muted">
               {workoutKey
                 ? `${exerciseCount} ${exerciseCount === 1 ? "exercise" : "exercises"} · ${setCount} ${setCount === 1 ? "set" : "sets"} · ${loggedWorkout ? "Logged" : "Not logged"}`
-                : `Next session: ${getWorkoutTemplateForDate(summaryDate)["push-a"].label}`}
+                : `Next session: ${current(summaryDate)?.days["push-a"]?.label ?? "Workout"}`}
             </p>
           </div>
         </Link>

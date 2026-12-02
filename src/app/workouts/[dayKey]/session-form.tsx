@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
-import type { ExerciseTemplate } from "@/features/workouts/data/template";
+import type { ProgramExercise as ExerciseTemplate } from "@/features/workouts/data/program-repository";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";

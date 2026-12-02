@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { listWorkouts } from "@/features/workouts/repository";
-import { getWorkoutTemplate } from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import type { WorkoutSessionRecord } from "@/types";
 
 function localDateKey(value: string | Date) {
@@ -12,6 +12,7 @@ function localDateKey(value: string | Date) {
 
 export function DashboardProgramChart() {
   const [workouts, setWorkouts] = useState<WorkoutSessionRecord[]>([]);
+  const { programs, loading: planLoading } = useWorkoutProgram();
 
   useEffect(() => {
     listWorkouts().then(setWorkouts).catch(() => setWorkouts([]));
@@ -26,7 +27,7 @@ export function DashboardProgramChart() {
     const focusKey = todayWorkout?.dayKey ?? sorted[0]?.dayKey ?? "push-a";
     const focusVersion = todayWorkout?.templateVersion ?? sorted[0]?.templateVersion ?? 2;
     const labels = Object.fromEntries(
-      Object.entries(getWorkoutTemplate(focusVersion === 2 ? 2 : 1)).map(([key, value]) => [key, value.label])
+      Object.entries(programs.find((program) => program.version === focusVersion)?.days ?? {}).map(([key, value]) => [key, value.label])
     );
     const allSessions = sorted.filter((workout) => workout.dayKey === focusKey).reverse();
     const sessions = allSessions.slice(-16);
@@ -75,7 +76,9 @@ export function DashboardProgramChart() {
         return score ? Math.max(12, Math.round((score / maxScore) * 100)) : 0;
       }),
     };
-  }, [workouts]);
+  }, [programs, workouts]);
+
+  if (planLoading) return null;
 
   return (
     <div className="relative min-h-44 rounded-2xl bg-transparent p-5">

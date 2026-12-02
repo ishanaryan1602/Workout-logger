@@ -163,7 +163,9 @@
       "id": "src.app.workouts.[dayKey].details.page.tsx",
       "path": "src/app/workouts/[dayKey]/details/page.tsx",
       "type": "Route",
-      "symbols": []
+      "symbols": [
+        "WorkoutDetails"
+      ]
     },
     {
       "id": "src.app.workouts.[dayKey].details.workout-exercise-details.tsx",
@@ -185,7 +187,9 @@
       "id": "src.app.workouts.[dayKey].page.tsx",
       "path": "src/app/workouts/[dayKey]/page.tsx",
       "type": "Route",
-      "symbols": []
+      "symbols": [
+        "WorkoutDetail"
+      ]
     },
     {
       "id": "src.app.workouts.[dayKey].session-form.tsx",
@@ -475,6 +479,30 @@
         "muscleHighlightsForExercises",
         "MuscleSetBreakdownItem",
         "muscleSetBreakdown"
+      ]
+    },
+    {
+      "id": "src.features.workouts.data.program-context.tsx",
+      "path": "src/features/workouts/data/program-context.tsx",
+      "type": "Service",
+      "symbols": [
+        "WorkoutProgramProvider",
+        "useWorkoutProgram"
+      ]
+    },
+    {
+      "id": "src.features.workouts.data.program-repository.ts",
+      "path": "src/features/workouts/data/program-repository.ts",
+      "type": "Service",
+      "symbols": [
+        "ProgramExercise",
+        "ProgramDay",
+        "WorkoutProgram",
+        "clearWorkoutProgramCache",
+        "programForDate",
+        "programDayForDate",
+        "programDay",
+        "nextProgramDay"
       ]
     },
     {

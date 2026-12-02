@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
@@ -23,17 +23,11 @@ import {
   Palette,
   Ruler,
 } from "lucide-react";
-import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
-import {
-  getProgramVersionForDate,
-  getWorkoutTemplateForDate,
-  nextWorkoutKey,
-} from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { useAuth } from "@/components/auth-provider";
-import type { DayKey } from "@/types";
 
 type DropdownEntry = {
   label: string;
@@ -63,23 +57,13 @@ type MeasurementSummaryItem = {
   bodyWeightKg?: number;
 };
 
-function workoutPoints(dayKey: DayKey): readonly string[] {
-  const day = getWorkoutTemplateForDate(new Date())[dayKey];
-  const sets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
-  const muscles = muscleSetBreakdown(day.exercises)
-    .slice(0, 3)
-    .map((item) => item.label)
-    .join(", ");
-  return [`${day.exercises.length} exercises · ${sets} sets`, muscles];
-}
-
 function formatSummaryDate(raw: string | undefined) {
   if (!raw) return null;
   const parsed = parseISO(raw);
   return isValid(parsed) ? format(parsed, "d MMM yyyy") : null;
 }
 
-const navSections: readonly NavSection[] = [
+const baseNavSections: readonly NavSection[] = [
   {
     key: "dashboard",
     label: "Dashboard",
@@ -132,35 +116,35 @@ const navSections: readonly NavSection[] = [
       {
         label: "Push workout",
         description: "Incline & flat press, recline curl, lateral raise & crunch",
-        points: workoutPoints("push-a"),
+        points: [],
         href: "/workouts/push-a/details",
         icon: "workouts",
       },
       {
         label: "Pull workout",
         description: "Lat pulldown, triceps pushdown, rows, Kelso shrugs & curls",
-        points: workoutPoints("pull-a"),
+        points: [],
         href: "/workouts/pull-a/details",
         icon: "workouts",
       },
       {
         label: "Legs + Shoulders workout",
         description: "Shoulder press, leg press, RDLs, shrugs & adduction",
-        points: workoutPoints("legs-a"),
+        points: [],
         href: "/workouts/legs-a/details",
         icon: "workouts",
       },
       {
         label: "Push + Quads workout",
         description: "Push work with single-leg extensions and lateral raises",
-        points: workoutPoints("push-b"),
+        points: [],
         href: "/workouts/push-b/details",
         icon: "workouts",
       },
       {
         label: "Pull + Hamstrings + Shoulders workout",
         description: "Pull work with shoulder press, leg curl and rear delts",
-        points: workoutPoints("pull-b"),
+        points: [],
         href: "/workouts/pull-b/details",
         icon: "workouts",
       },
@@ -176,7 +160,7 @@ const navSections: readonly NavSection[] = [
       {
         label: "Program",
         description: "Active PPL Hypertrophy plan and block details",
-        points: [`Version ${getProgramVersionForDate(new Date())} · 16-week split`, "Current block · Week 01"],
+        points: ["Active program · 16-week split", "Current block · Week 01"],
         href: "/settings#program",
         icon: "program",
       },
@@ -198,8 +182,6 @@ const navSections: readonly NavSection[] = [
   },
 ];
 
-const megaSections = navSections.filter((section) => Boolean(section.items?.length));
-
 const dropdownIcons = {
   calendar: CalendarDays,
   workouts: Notebook,
@@ -214,6 +196,38 @@ export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
+  const { current, next } = useWorkoutProgram();
+  const activeProgram = current(new Date());
+  const navSections = useMemo<readonly NavSection[]>(() => baseNavSections.map((section) => {
+    if (!activeProgram) return section;
+    if (section.key === "workouts") return {
+      ...section,
+      items: Object.values(activeProgram.days)
+        .filter((day) => !day.isRestDay)
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((day) => ({
+          label: day.label,
+          description: `${day.exercises.length} exercises · ${day.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets`,
+          points: [day.exercises.slice(0, 3).map((exercise) => exercise.name).join(" · "), day.exercises.length + " exercises"],
+          href: `/workouts/${day.dayKey}/details`,
+          icon: "workouts" as const,
+        })),
+    };
+    if (section.key === "training") return {
+      ...section,
+      items: section.items?.map((item) => item.label === "Workouts"
+        ? { ...item, points: Object.values(activeProgram.days).filter((day) => !day.isRestDay).map((day) => day.label) }
+        : item),
+    };
+    if (section.key === "settings") return {
+      ...section,
+      items: section.items?.map((item) => item.label === "Program"
+        ? { ...item, points: [`Version ${activeProgram.version} · ${activeProgram.durationWeeks}-week plan`, "Database-backed workout catalog"] }
+        : item),
+    };
+    return section;
+  }), [activeProgram]);
+  const megaSections = useMemo(() => navSections.filter((section) => Boolean(section.items?.length)), [navSections]);
   const [signingOut, setSigningOut] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [confirmRecordDelete,setConfirmRecordDelete] = useState(false);
@@ -473,7 +487,7 @@ export function TopNav() {
     Promise.all([listWorkouts(), listMeasurements()])
       .then(([workoutRows, measurementRows]) => {
         setWorkouts(workoutRows);
-        setNextWorkoutHref(`/workouts/${nextWorkoutKey(workoutRows)}`);
+        setNextWorkoutHref(`/workouts/${next(new Date())?.day.dayKey ?? "push-a"}`);
         setMeasurements(measurementRows);
       })
       .catch(() => undefined);

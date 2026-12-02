@@ -1,4 +1,4 @@
-import type { ExerciseTemplate } from "./template";
+import type { ProgramExercise as ExerciseTemplate } from "./program-repository";
 
 export type MuscleGroup =
   | "chest"

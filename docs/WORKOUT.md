@@ -2,7 +2,9 @@
 
 Version 1 remains the historical plan. Version 2 starts on **30 November 2026**; sessions dated before that use Version 1 and sessions dated on or after that date use Version 2.
 
-Version 2 runs Monday Push, Tuesday Pull, Wednesday Legs + Shoulders, Thursday Rest, Friday Push + Quads, Saturday Pull + Hamstrings + Shoulders, and Sunday Rest. Rest days may include optional low-intensity cardio.
+Version 2 runs Monday Push, Tuesday Pull, Wednesday Legs, Friday Push Hybrid, and Saturday Pull Hybrid. Thursday and Sunday are rest days and may include optional low-intensity cardio.
+
+The Version 2 plan is database-owned. Its Legs session uses Stiff-Leg Deadlift and Cable Wrist Curl; the hybrid names and exercise prescriptions are stored in the program catalog migration.
 
 ### Active workouts on the dashboard
 

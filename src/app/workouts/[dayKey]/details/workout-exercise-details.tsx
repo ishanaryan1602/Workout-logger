@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ExerciseTemplate } from "@/features/workouts/data/template";
+import type { ProgramExercise as ExerciseTemplate } from "@/features/workouts/data/program-repository";
 import { WorkoutBodyMap } from "@/features/workouts/body-map";
 import { ExerciseScroll } from "./exercise-scroll";
 
@@ -21,7 +21,7 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
 
   return <div className="flex min-h-0 flex-1 flex-col justify-center">
     {selectedExercise && (
-      <div role="group" aria-label="Exercises" className="mb-[65px] flex flex-wrap gap-2 sm:hidden">
+      <div role="group" aria-label="Exercises" className="mb-[65px] flex flex-wrap justify-center gap-2 text-center sm:hidden">
         {exercises.map((exercise) => {
           const isActive = exercise.id === selectedExercise.id;
           return (

@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { use } from "react";
 import { notFound } from "next/navigation";
-import { getWorkoutTemplateForDate } from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { DetailLayout } from "@/components/detail-layout";
 import { SessionSequence } from "../session-sequence";
 import { WorkoutExerciseDetails } from "./workout-exercise-details";
@@ -73,10 +76,12 @@ const targets: Record<string, string[]> = {
   "romanian-deadlift": ["Hamstrings", "Glutes", "Lower back"],
 };
 
-export default async function WorkoutDetails({ params }: { params: Promise<{ dayKey: string }> }) {
-  const { dayKey } = await params;
-  const day = getWorkoutTemplateForDate(new Date())[dayKey as keyof ReturnType<typeof getWorkoutTemplateForDate>];
-  if (!day) notFound();
+export default function WorkoutDetails({ params }: { params: Promise<{ dayKey: string }> }) {
+  const { dayKey } = use(params);
+  const { current, loading } = useWorkoutProgram();
+  const day = current(new Date())?.days[dayKey];
+  if (loading) return <div className="text-sm text-muted">Loading workout plan…</div>;
+  if (!day) return notFound();
 
   const totalSets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
 

@@ -21,12 +21,7 @@ import {
 import { Calendar } from "@/components/calendar";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
-import {
-  getWorkoutTemplate,
-  getWorkoutTemplateForDate,
-  getProgramVersionForDate,
-  upcomingScheduledWorkout,
-} from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { listMeasurements } from "@/features/measurements/repository";
 import { queryClient, queryKeys } from "@/lib/query-client";
@@ -59,6 +54,7 @@ export function DashboardOverview() {
   const [dataReady, setDataReady] = useState(false);
   const [graphProgress, setGraphProgress] = useState(0);
   const [activeChartIndex, setActiveChartIndex] = useState<number | null>(null);
+  const { programs, current, next, loading: planLoading } = useWorkoutProgram();
 
   useEffect(() => {
     let active = true;
@@ -116,17 +112,27 @@ export function DashboardOverview() {
   );
 
   const today = new Date();
+  const activeProgram = current(today);
+  const nextSchedule = next(today);
   const profileName = [user?.user_metadata?.full_name, user?.user_metadata?.name, user?.user_metadata?.display_name].find((value): value is string => typeof value === "string" && Boolean(value.trim()))?.trim() ?? user?.email?.split("@")[0] ?? "Athlete";
   const profileInitials = profileName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
   const greeting = today.getHours() < 12 ? "Good morning" : today.getHours() < 17 ? "Good afternoon" : "Good evening";
   const todayLogDate = format(today, "yyyy-MM-dd");
-  const { dayKey: nextKey, date: nextDate } = upcomingScheduledWorkout(today);
-  const nextDay = getWorkoutTemplateForDate(nextDate)[nextKey];
+  const nextDay = nextSchedule?.day ?? {
+    dayKey: "push-a" as const,
+    label: "Push workout",
+    weekday: 1,
+    isRestDay: false,
+    sortOrder: 1,
+    exercises: [],
+  };
+  const nextKey = nextDay.dayKey;
+  const nextDate = nextSchedule?.date ?? today;
   const mobileSessionMuscles = muscleSetBreakdown(nextDay.exercises)
     .slice(0, 2)
     .map((m) => m.label)
     .join(" · ");
-  const completedToday = format(nextDate, "yyyy-MM-dd") === todayLogDate && workouts.some(w => w.status === "completed" && isSameDay(parseISO(w.startedAt), today) && getWorkoutTemplate(w.templateVersion === 2 ? 2 : 1)[w.dayKey]?.label === nextDay.label);
+  const completedToday = format(nextDate, "yyyy-MM-dd") === todayLogDate && workouts.some(w => w.status === "completed" && isSameDay(parseISO(w.startedAt), today) && programs.find((program) => program.version === w.templateVersion)?.days[w.dayKey]?.label === nextDay.label);
   const useManualLog = completedToday || today.getDay() === 0;
   const nextIsToday = format(nextDate, "yyyy-MM-dd") === todayLogDate;
   const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
@@ -139,9 +145,6 @@ export function DashboardOverview() {
     start.setHours(0, 0, 0, 0);
     return workouts.filter((item) => new Date(item.startedAt) >= start).length;
   }, [workouts]);
-
-  const weeklyTarget = getProgramVersionForDate(today) === 2 ? 5 : 6;
-  const weeklyPercent = Math.min(100, Math.round((workoutsThisWeek / weeklyTarget) * 100));
 
   const totalSetsLogged = useMemo(
     () =>
@@ -199,7 +202,7 @@ export function DashboardOverview() {
       }
 
       const splitNames = dayWorkouts
-        .map((session) => getWorkoutTemplate(session.templateVersion === 2 ? 2 : 1)[session.dayKey]?.label.replace(" workout", "") ?? session.dayKey)
+        .map((session) => programs.find((program) => program.version === session.templateVersion)?.days[session.dayKey]?.label ?? session.dayKey)
         .join(", ");
 
       return {
@@ -215,7 +218,7 @@ export function DashboardOverview() {
         splitNames,
       };
     });
-  }, [workouts]);
+  }, [workouts, programs]);
 
   const svgSeries = useMemo(() => {
     const width = 800;
@@ -290,6 +293,11 @@ export function DashboardOverview() {
     if (daysUntilSaturday === 0) return "Pending today";
     return `In ${daysUntilSaturday} ${daysUntilSaturday === 1 ? "day" : "days"}`;
   }, [measurements]);
+
+  if (planLoading || !activeProgram || !nextSchedule) return null;
+
+  const weeklyTarget = Object.values(activeProgram.days).filter((day) => !day.isRestDay).length;
+  const weeklyPercent = Math.min(100, Math.round((workoutsThisWeek / weeklyTarget) * 100));
 
   const ringRadius = 38;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -649,7 +657,7 @@ export function DashboardOverview() {
           <h2 className="mb-2.5 text-base font-medium tracking-tight text-ink">Workout splits</h2>
           <div className="grid gap-4 sm:grid-cols-2 min-[1281px]:grid-cols-4">
             {SPLIT_CARDS.map(({ key, dayLabel }) => {
-              const split = getWorkoutTemplateForDate(today)[key];
+              const split = activeProgram.days[key];
               const isNext = key === nextKey;
               const muscles = muscleSetBreakdown(split.exercises)
                 .slice(0, 2)
@@ -772,7 +780,7 @@ export function DashboardOverview() {
             <div className="mt-3 space-y-1.5">
               {sortedWorkouts.length > 0 ? (
                 sortedWorkouts.slice(0, 3).map((item) => {
-                  const split = getWorkoutTemplate(item.templateVersion === 2 ? 2 : 1)[item.dayKey];
+                  const split = programs.find((program) => program.version === item.templateVersion)?.days[item.dayKey];
                   const setsCount = item.exercises.reduce(
                     (sum, exercise) => sum + exercise.sets.filter((set) => set.completed).length,
                     0

@@ -1,5 +1,5 @@
 import { measurementSchema, workoutSessionSchema } from "@/features/workouts/schemas";
-import { getProgramVersionForDate, getWorkoutTemplate } from "@/features/workouts/data/template";
+import { loadWorkoutPrograms, programDay, programForDate } from "@/features/workouts/data/program-repository";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { getLocalDatabase, type PendingMutation } from "@/lib/local-db";
 import { getSyncState, setSyncState } from "@/lib/sync-state";
@@ -10,9 +10,14 @@ export function retryDelay(attempts: number): number {
   return Math.min(60 * 60_000, 2 ** Math.min(attempts, 12) * 1_000);
 }
 
-function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof workoutSessionSchema.parse>) {
-  const template = getWorkoutTemplate(input.templateVersion ?? getProgramVersionForDate(input.startedAt))[input.dayKey];
-  return input.exercises.flatMap((exercise) => exercise.sets.map((set) => {
+async function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof workoutSessionSchema.parse>) {
+  const programs = await loadWorkoutPrograms();
+  const version = input.templateVersion ?? programForDate(programs, input.startedAt)?.version;
+  const template = version == null ? undefined : programDay(programs, version, input.dayKey);
+  if (!template || version == null) throw new Error("Workout program is unavailable");
+  return {
+    version,
+    rows: input.exercises.flatMap((exercise) => exercise.sets.map((set) => {
     const metadata = template.exercises.find((item) => item.id === exercise.exerciseId);
     return {
     session_id: id,
@@ -20,13 +25,15 @@ function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof work
     exercise_id: exercise.exerciseId,
     exercise_name: metadata?.name ?? exercise.exerciseId,
     prescribed_sets: metadata?.sets ?? exercise.sets.length,
+    exercise_order: template.exercises.findIndex((item) => item.id === exercise.exerciseId) + 1,
     set_number: set.setNumber,
     weight: set.weight,
     repetitions: set.repetitions,
     actual_rir: set.actualRIR ?? null,
     completed: set.completed,
     };
-  }));
+    })),
+  };
 }
 
 async function processMutation(mutation: PendingMutation): Promise<void> {
@@ -39,11 +46,11 @@ async function processMutation(mutation: PendingMutation): Promise<void> {
       return;
     }
     const input = workoutSessionSchema.parse(payload.input);
-    const rows = dbWorkoutRows(mutation.userId, mutation.entityId, input);
+    const { rows, version } = await dbWorkoutRows(mutation.userId, mutation.entityId, input);
     const { error } = await supabase.rpc("save_workout", {
       p_session_id: mutation.entityId,
       p_day_key: input.dayKey,
-      p_template_version: input.templateVersion ?? getProgramVersionForDate(input.startedAt),
+      p_template_version: version,
       p_started_at: input.startedAt.toISOString(),
       p_completed_at: (input.completedAt ?? new Date()).toISOString(),
       p_notes: input.notes ?? null,

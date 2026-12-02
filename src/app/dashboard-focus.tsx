@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowUpRight, CalendarCheck, Check, Clock3 } from "lucide-react";
 import { listMeasurements } from "@/features/measurements/repository";
-import { getProgramVersionForDate, getWorkoutTemplateForDate, nextWorkoutKey } from "@/features/workouts/data/template";
+import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -16,6 +16,7 @@ function localDateKey(value: string | Date) {
 export function DashboardFocus() {
   const [workouts, setWorkouts] = useState<WorkoutSessionRecord[]>([]);
   const [measurements, setMeasurements] = useState<MeasurementRecord[]>([]);
+  const { programs, current, next } = useWorkoutProgram();
 
   useEffect(() => {
     Promise.all([listWorkouts(), listMeasurements()])
@@ -31,9 +32,8 @@ export function DashboardFocus() {
 
   const todayKey = localDateKey(new Date());
   const todayWorkout = workouts.find((workout) => localDateKey(workout.startedAt) === todayKey);
-  const currentWorkoutKey = todayWorkout?.dayKey ?? nextWorkoutKey(workouts);
-  const currentWorkoutLabel =
-    getWorkoutTemplateForDate(new Date())[currentWorkoutKey as keyof ReturnType<typeof getWorkoutTemplateForDate>]?.label ?? "Current workout";
+  const currentWorkoutKey = todayWorkout?.dayKey ?? next(new Date())?.day.dayKey ?? "push-a";
+  const currentWorkoutLabel = programs.find((program) => program.version === (todayWorkout?.templateVersion ?? current(new Date())?.version))?.days[currentWorkoutKey]?.label ?? "Current workout";
   const today = new Date();
   const measurementToday = measurements.some(
     (measurement) => localDateKey(measurement.measuredAt) === todayKey
@@ -54,7 +54,7 @@ export function DashboardFocus() {
     start.setHours(0, 0, 0, 0);
     return workouts.filter((workout) => new Date(workout.startedAt) >= start).length;
   }, [workouts]);
-  const weeklyTarget = getProgramVersionForDate(new Date()) === 2 ? 5 : 6;
+  const weeklyTarget = Object.values(current(new Date())?.days ?? {}).filter((day) => !day.isRestDay).length || 5;
 
   return (
     <>
