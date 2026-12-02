@@ -1679,3 +1679,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  body:has(.mobile-date-floating-panel) .mobile-page-header {z-index:95;filter:none!important;backdrop-filter:none!important;}
  body:has(.mobile-date-floating-panel) .mobile-page-header-slot {filter:none!important;}
 }
+
+/* Fixed mobile headers must not inherit the reveal animation's containing block. */
+@media (width < 640px) {
+ .page-content > .mobile-page-header-slot,
+ .mobile-page-header-slot {animation:none!important;transform:none!important;filter:none!important;contain:none!important;will-change:auto!important;}
+ body:has(.settings-content) .mobile-page-header {left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 22px 12px;}
+ body:has(.settings-content) .mobile-page-header[data-scroll-mode="top"] {box-shadow:none!important;border-bottom-color:transparent!important;}
+ body:has(.settings-content) .settings-content > section > p:first-of-type {padding-top:12px;}
+}
