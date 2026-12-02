@@ -1542,3 +1542,9 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-pill {pointer-events:none!important;}
  body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-pill [data-history-modal-close="true"] {pointer-events:auto!important;}
 }
+
+@media (width < 640px) {
+ body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .site-header {filter:none!important;backdrop-filter:none!important;z-index:80!important;}
+ body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .mobile-nav-pill {pointer-events:none!important;}
+ body:has([data-date-actions-open="true"] .glass-date-calendar-panel) [data-date-picker-close="true"] {pointer-events:auto!important;background:hsl(var(--purple)/.10)!important;color:hsl(var(--purple))!important;}
+}
