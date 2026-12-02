@@ -205,6 +205,7 @@ export async function finishWorkoutDraft(draft: WorkoutDraft): Promise<WorkoutSe
   const exercises = draft.exercises.filter((exercise) => exercise.sets.length > 0);
   const input = workoutSessionSchema.parse({
     dayKey: draft.dayKey,
+    templateVersion: getProgramVersionForDate(draft.startedAt),
     startedAt: draft.startedAt,
     completedAt,
     exercises,
@@ -215,7 +216,7 @@ export async function finishWorkoutDraft(draft: WorkoutDraft): Promise<WorkoutSe
   const workout: WorkoutSessionRecord = {
     id: draft.id,
     dayKey: draft.dayKey,
-    templateVersion: 1,
+    templateVersion: input.templateVersion ?? getProgramVersionForDate(draft.startedAt),
     startedAt: draft.startedAt,
     completedAt,
     status: "completed",

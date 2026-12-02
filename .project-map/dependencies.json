@@ -402,6 +402,11 @@
     },
     {
       "source": "src.app.settings.page.tsx",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.settings.page.tsx",
       "target": "@/lib/toast",
       "type": "IMPORTS"
     },

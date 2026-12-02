@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import {
+  getProgramVersionForDate,
   getWorkoutTemplateForDate,
   nextWorkoutKey,
 } from "@/features/workouts/data/template";
@@ -167,7 +168,7 @@ const navSections: readonly NavSection[] = [
       {
         label: "Program",
         description: "Active PPL Hypertrophy plan and block details",
-        points: ["Version 1 · 16-week split", "Current block · Week 01"],
+        points: [`Version ${getProgramVersionForDate(new Date())} · 16-week split`, "Current block · Week 01"],
         href: "/settings#program",
         icon: "program",
       },

@@ -6,6 +6,7 @@ import { SectionPageLayout } from "@/components/section-page-layout";
 import { SyncStatus } from "@/components/sync-status";
 import { ThemeSettings } from "@/components/theme-settings";
 import { downloadBackup, restoreBackupJson } from "@/features/backup/export-restore";
+import { getProgramVersionForDate } from "@/features/workouts/data/template";
 import { toast } from "@/lib/toast";
 
 const settingsSections = [
@@ -19,6 +20,7 @@ export default function Settings() {
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "restore" | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const activeVersion = getProgramVersionForDate(new Date());
 
   useEffect(() => {
     const syncSection = () => {
@@ -97,7 +99,7 @@ export default function Settings() {
             </div>
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Version</p>
-              <p className="mt-0 font-medium sm:mt-2">Version 1</p>
+              <p className="mt-0 font-medium sm:mt-2">Version {activeVersion}</p>
             </div>
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Duration</p>
