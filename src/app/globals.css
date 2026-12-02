@@ -1483,3 +1483,19 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
     border: 1px solid hsl(var(--line) / .65);
   }
 }
+
+@media (width < 640px) {
+ .mobile-page-header-slot { height:36px; }
+ .mobile-page-header {
+   position:fixed; top:0; left:0; right:0; z-index:55;
+   padding:calc(28px + env(safe-area-inset-top,0px)) 22px 12px;
+   background:hsl(var(--paper)); border-bottom:1px solid transparent;
+   transform:translateY(0); transition:transform 300ms cubic-bezier(.22,1,.36,1),box-shadow 220ms ease,border-color 220ms ease;
+   animation:none!important; filter:none!important; backdrop-filter:none!important;
+ }
+ .mobile-page-header[data-scroll-mode="hidden"] { transform:translateY(-100%); pointer-events:none; }
+ .mobile-page-header[data-scroll-mode="shown"] { border-bottom-color:hsl(var(--line)/.65); box-shadow:0 4px 16px rgb(0 0 0 / .09); }
+}
+@media (width < 640px) and (prefers-reduced-motion:reduce) {
+ .mobile-page-header { transition:none; }
+}
