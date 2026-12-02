@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, MobilePageHeader } from "@/components/ui";
 import {
   SectionSidebar,
   SidebarGrid,
@@ -49,7 +49,8 @@ export function SectionPageLayout({
 
   const layout = (
     <>
-      <PageHeader eyebrow={eyebrow} title={title} description={description} />
+      <MobilePageHeader title={contentAriaLabel ?? items.find(([id]) => id === activeId)?.[1] ?? title} />
+      <PageHeader eyebrow={eyebrow} title={title} description={description} className="max-sm:hidden" />
       <SidebarGrid
         className={fixedViewport ? "training-layout min-h-0 flex-1" : undefined}
         sidebarWidthClass={sidebarWidthClass}
