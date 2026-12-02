@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
-  House, Settings, ClipboardList, Plus,
+  House, Settings, ClipboardList, Plus, ListFilter, Check, X,
   CalendarDays,
   ClipboardPlus,
   DatabaseBackup,
@@ -205,6 +205,24 @@ export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
+  const [trainingSection,setTrainingSection] = useState("");
+  const [historyContext,setHistoryContext] = useState<{kind:string;loading:boolean;failed:boolean;months:{key:string;label:string}[];activeMonth:string|null}|null>(null);
+  useEffect(() => {
+    const sync = () => {setTrainingSection(new URLSearchParams(window.location.search).get("section") ?? "calendar");setQuickOpen(false);window.dispatchEvent(new Event("form:request-history-context"));};
+    const receive = (event: Event) => setHistoryContext((event as CustomEvent).detail);
+    window.addEventListener("form:history-context",receive);
+    window.addEventListener("form:section-sync",sync);
+    window.addEventListener("popstate",sync);
+    sync();
+    return () => {window.removeEventListener("form:history-context",receive);window.removeEventListener("form:section-sync",sync);window.removeEventListener("popstate",sync);};
+  },[pathname]);
+  const historyKind = pathname.startsWith("/training") ? trainingSection === "workout-history" ? "workout" : trainingSection === "measurement-history" ? "measurement" : null : null;
+  const currentHistory = historyContext?.kind === historyKind ? historyContext : null;
+  const emptyMeasurement = historyKind === "measurement" && currentHistory && !currentHistory.loading && !currentHistory.failed && !currentHistory.months.length;
+  const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|legs-b)\/details\/?$/);
+  const settingsAction = pathname.startsWith("/settings");
+  const QuickIcon = settingsAction ? UserRoundMinus : detailMatch || emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
+
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
     if (!quickOpen) return;
@@ -570,7 +588,9 @@ export function TopNav() {
     <div className="mobile-bottom-nav sm:hidden">
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
-        {draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : <>
+        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : settingsAction ? <button type="button" onClick={() => {setQuickOpen(false);void signOut();}}><UserRoundMinus size={19}/>Sign out</button> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ClipboardPlus size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : historyKind ? <>
+        {[{key:null,label:"All months"},...(currentHistory?.months ?? [])].map(month => <button key={month.key ?? "all"} type="button" aria-pressed={(currentHistory?.activeMonth ?? null) === month.key} onClick={() => {window.dispatchEvent(new CustomEvent("form:select-history-month",{detail:month.key}));setQuickOpen(false);}}><CalendarDays size={19}/><span className="flex-1">{month.label}</span>{(currentHistory?.activeMonth ?? null) === month.key && <Check size={16}/>}</button>)}
+        </> : <>
         <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
         <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link>
         </>}
@@ -581,7 +601,7 @@ export function TopNav() {
       </div>)}
       <nav className="mobile-nav-pill" aria-label="Mobile navigation">
         {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? ClipboardList : Settings; const active = !quickOpen && (mobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
-      <button type="button" className={`mobile-nav-item mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close log menu" : "Open log menu"} aria-expanded={quickOpen} onClick={() => {setMobileSection(null);setQuickOpen(v => !v);}}><Plus size={22}/></button>
+      <button type="button" className={`mobile-nav-item mobile-nav-plus ${quickOpen ? "is-open" : ""}`} aria-label={quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {setMobileSection(null);setQuickOpen(v => !v);}}>{quickOpen && QuickIcon !== Plus ? <X size={22} className="context-action-close"/> : <QuickIcon size={22}/>}</button>
       </nav>
     </div>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
