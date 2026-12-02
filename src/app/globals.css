@@ -1397,3 +1397,22 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
    padding-top:calc(28px + env(safe-area-inset-top, 0px))!important;
  }
 }
+
+@media (width < 640px) and (prefers-reduced-motion:no-preference) {
+ .mobile-nav-pill {--nav-motion:420ms cubic-bezier(.4,0,.2,1);}
+ .mobile-nav-pill::before {transition:left var(--nav-motion),width var(--nav-motion);}
+ .mobile-nav-pill .mobile-nav-item {transition:flex-grow var(--nav-motion),color 300ms ease;}
+ .mobile-nav-pill .mobile-nav-item span {transition:max-width var(--nav-motion),margin-left var(--nav-motion),opacity 300ms ease;}
+ .mobile-quick-menu {
+   transform:translate3d(0,18px,0) scale(.96);
+   transition:transform 420ms cubic-bezier(.25,.7,.25,1),opacity 320ms ease,visibility 0s linear 420ms;
+ }
+ .mobile-quick-menu.is-open {transform:translate3d(0,0,0) scale(1);transition-delay:0s;}
+ .mobile-quick-menu.is-open > :is(a,button) {animation:mobile-menu-row-in 380ms cubic-bezier(.25,.7,.25,1) both;}
+ .mobile-quick-menu.is-open > :nth-child(2) {animation-delay:35ms;}
+ .mobile-quick-menu.is-open > :nth-child(3) {animation-delay:70ms;}
+ .mobile-quick-menu.is-open > :nth-child(4) {animation-delay:105ms;}
+ .mobile-quick-backdrop {transition:opacity 320ms ease,visibility 0s linear 420ms;}
+ .mobile-quick-backdrop.is-open {transition-delay:0s;}
+ .mobile-nav-plus svg {transition:transform 420ms cubic-bezier(.4,0,.2,1);}
+}
