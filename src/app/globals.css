@@ -1511,3 +1511,29 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 @media (width < 640px) {
  body:has(.history-expand-toggle[aria-expanded="true"]) .site-header {filter:none!important;backdrop-filter:none!important;z-index:65;}
 }
+
+/* Keep history confirmation centered independently of Tailwind translate utilities. */
+@media (width < 640px) {
+ .history-delete-dialog {
+   position:fixed!important;
+   top:50dvh!important;
+   left:50%!important;
+   translate:none!important;
+   transform:translate(-50%,-50%);
+   background:hsl(var(--paper))!important;
+   background-image:none!important;
+   z-index:90!important;
+ }
+ .history-delete-overlay {
+   top:calc(58px + env(safe-area-inset-top,0px))!important;
+   bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;
+   background:hsl(var(--paper)/.18)!important;
+   z-index:70!important;
+ }
+ body:has(.history-delete-dialog[data-state="open"]) .site-header {
+   filter:none!important; backdrop-filter:none!important; z-index:80!important;
+ }
+ body:has(.history-delete-dialog[data-state="open"]) .mobile-page-header {
+   transform:none!important; visibility:visible!important; filter:none!important; z-index:81!important;
+ }
+}
