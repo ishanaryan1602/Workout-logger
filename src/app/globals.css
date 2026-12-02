@@ -1444,3 +1444,20 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
    box-shadow:0 3px 8px rgb(15 23 42 / .07),0 8px 24px rgb(15 23 42 / .13);
  }
 }
+
+@keyframes mobile-calendar-from-right {
+  from { transform: translate3d(32%,0,0); opacity: .45; }
+  to { transform: translate3d(0,0,0); opacity: 1; }
+}
+@keyframes mobile-calendar-from-left {
+  from { transform: translate3d(-32%,0,0); opacity: .45; }
+  to { transform: translate3d(0,0,0); opacity: 1; }
+}
+@media (width < 640px) {
+  .mobile-swipe-grid .calendar-grid-cell { animation: none !important; }
+  .mobile-swipe-grid.month-slide-next { animation: mobile-calendar-from-right 380ms cubic-bezier(.22,1,.36,1) both !important; }
+  .mobile-swipe-grid.month-slide-previous { animation: mobile-calendar-from-left 380ms cubic-bezier(.22,1,.36,1) both !important; }
+}
+@media (width < 640px) and (prefers-reduced-motion: reduce) {
+  .mobile-swipe-grid:is(.month-slide-next,.month-slide-previous) { animation: none !important; }
+}
