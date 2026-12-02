@@ -1548,3 +1548,10 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .mobile-nav-pill {pointer-events:none!important;}
  body:has([data-date-actions-open="true"] .glass-date-calendar-panel) [data-date-picker-close="true"] {pointer-events:auto!important;background:hsl(var(--purple)/.10)!important;color:hsl(var(--purple))!important;}
 }
+
+@media (width < 640px) {
+ .mobile-nav-pill [data-date-picker-close="true"] {background:transparent!important;}
+ .mobile-nav-plus.is-open .modal-close-rotate {transform:rotate(45deg);animation:modal-close-turn 420ms cubic-bezier(.4,0,.2,1) both;}
+}
+@keyframes modal-close-turn {from {transform:rotate(0deg);} to {transform:rotate(45deg);}}
+@media (prefers-reduced-motion:reduce) {.mobile-nav-plus.is-open .modal-close-rotate {animation:none;}}
