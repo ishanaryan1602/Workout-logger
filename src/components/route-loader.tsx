@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { WifiOff, WifiLow } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { isNavigableUrl, ROUTE_START_EVENT } from "@/lib/route-loader";
 
@@ -11,7 +12,7 @@ const SHOW_DELAY_MS = 150;
 const COMPLETE_HOLD_MS = 0;
 const EXIT_DURATION_MS = 100;
 const REVEAL_LEAD_MS = 100;
-const MAX_WAIT_MS = 1800;
+const SLOW_WAIT_MS = 8000;
 
 function hasBlockingDataBoundary() {
   if (document.querySelector('[data-session-loading="true"]')) return true;
@@ -35,6 +36,9 @@ export function RouteLoader() {
   const pathname = usePathname();
   const [phase, setPhase] = useState<LoaderPhase>("idle");
   const [overlayShown, setOverlayShown] = useState(false);
+  const [networkIssue, setNetworkIssue] = useState(false);
+  const [online, setOnline] = useState(true);
+  const destinationRef = useRef("");
   const overlayShownRef = useRef(false);
   const showTimerRef = useRef<number | null>(null);
 
@@ -69,6 +73,7 @@ export function RouteLoader() {
     (next: LoaderPhase) => {
       phaseRef.current = next;
       if (next === "idle") {
+        setNetworkIssue(false);
         overlayShownRef.current = false;
         setOverlayShown(false);
         setRouteTransitionActive(false);
@@ -167,7 +172,7 @@ export function RouteLoader() {
         return;
       }
 
-      if (pageReadyRef.current && hasBlockingDataBoundary()) pageReadyRef.current = false;
+      if (pageReadyRef.current && hasLoadingBoundary()) pageReadyRef.current = false;
       if (!pageReadyRef.current) {
         const loadingBoundaryActive = hasLoadingBoundary();
         if (loadingBoundaryActive) {
@@ -178,7 +183,7 @@ export function RouteLoader() {
           const urlChanged = currentUrl !== initialUrlRef.current;
           if (urlChanged || sawLoadingBoundaryRef.current) {
             readyFramesRef.current += 1;
-            if (readyFramesRef.current >= 1) {
+            if (readyFramesRef.current >= 3) {
               pageReadyRef.current = true;
             }
           }
@@ -217,6 +222,7 @@ export function RouteLoader() {
       if (phaseRef.current === "visible") return;
       clearTimers();
       initialUrlRef.current = fromUrl;
+      setNetworkIssue(false);
       progressRef.current = 0;
       shownAtRef.current = performance.now();
       sawLoadingBoundaryRef.current = hasLoadingBoundary();
@@ -245,9 +251,8 @@ export function RouteLoader() {
 
       safetyTimerRef.current = window.setTimeout(() => {
         safetyTimerRef.current = null;
-        applyProgressVisuals(100);
-        startExitSequence();
-      }, MAX_WAIT_MS);
+        setNetworkIssue(true);
+      }, SLOW_WAIT_MS);
     },
     [applyProgressVisuals, clearTimers, runProgressLoop, setPhaseSync, setRouteTransitionActive, startExitSequence]
   );
@@ -291,10 +296,12 @@ export function RouteLoader() {
         return;
       }
 
+      destinationRef.current = destination.pathname + destination.search;
       startNavigation(window.location.pathname + window.location.search);
     }
 
     function onProgrammaticStart() {
+      destinationRef.current = "";
       startNavigation(window.location.pathname + window.location.search);
     }
 
@@ -321,7 +328,7 @@ export function RouteLoader() {
       boundaryWasActive = loadingBoundaryActive;
     });
 
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-route-loading", "data-session-loading", "data-mobile-route-loading"] });
     if (hasLoadingBoundary() && phaseRef.current === "idle") {
       startNavigation(lastSettledUrlRef.current);
     }
@@ -340,7 +347,26 @@ export function RouteLoader() {
     };
   }, [clearTimers, startNavigation, setPhaseSync]);
 
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    const reconnect = () => { update(); if (phaseRef.current === "visible" && destinationRef.current) window.location.assign(destinationRef.current); };
+    update();
+    window.addEventListener("offline", update);
+    window.addEventListener("online", reconnect);
+    return () => { window.removeEventListener("offline", update); window.removeEventListener("online", reconnect); };
+  }, []);
+
   if (phase === "idle" || !overlayShown) return null;
+  if (networkIssue && phase === "visible") return (
+    <div className="route-loader-surface fixed inset-0 z-[25] flex items-center justify-center px-6 pb-24 sm:pb-0" role="status">
+      <div className="flex max-w-sm flex-col items-center gap-3 text-center text-ink">
+        <div className="rounded-xl bg-current/5 p-3">{online ? <WifiLow size={24}/> : <WifiOff size={24}/>}</div>
+        <div><p className="text-sm font-semibold">{online ? "Slow internet connection" : "No internet connection"}</p><p className="mt-2 text-xs leading-relaxed text-muted">{online ? "This page is taking longer to load. Please check your connection." : "You’re currently offline. Reconnect to load this page."}</p></div>
+        <div className="flex gap-2"><button className="rounded-lg bg-ink px-4 py-2 text-xs font-medium text-paper" onClick={() => window.location.assign(destinationRef.current || window.location.href)}>Try again</button><button className="rounded-lg border border-line px-4 py-2 text-xs" onClick={() => { clearTimers(); setPhaseSync("idle"); window.location.assign(initialUrlRef.current || "/"); }}>Go back</button></div>
+        <p className="text-[10px] text-muted">Automatically retries when connected</p>
+      </div>
+    </div>
+  );
 
   const transitionStyle = {
     transitionDuration: phase === "exiting" ? `${EXIT_DURATION_MS}ms` : "200ms",
