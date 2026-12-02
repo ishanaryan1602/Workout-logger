@@ -509,7 +509,8 @@
         "PageDescription",
         "PageHeader",
         "HeroSplit",
-        "StatCard"
+        "StatCard",
+        "MobilePageHeader"
       ],
       "purpose": "Project module",
       "feature": "ui.tsx"
@@ -603,10 +604,18 @@
       "type": "Service",
       "symbols": [
         "ExerciseTemplate",
+        "WorkoutProgramVersion",
+        "VERSION_2_START_DATE",
         "KELSO_SHRUGS_FINISHER",
+        "WORKOUT_TEMPLATES",
         "WORKOUT_TEMPLATE",
+        "getWorkoutTemplate",
+        "getProgramVersionForDate",
+        "getWorkoutTemplateForDate",
         "prescribedSetTotal",
         "WORKOUT_BY_WEEKDAY",
+        "VERSION_2_WORKOUT_BY_WEEKDAY",
+        "workoutKeyForDate",
         "upcomingScheduledWorkout",
         "nextWorkoutKey"
       ],
@@ -960,6 +969,11 @@
     {
       "source": "src.app.dashboard-overview.tsx",
       "target": "@/features/measurements/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-overview.tsx",
+      "target": "@/lib/query-client",
       "type": "IMPORTS"
     },
     {
@@ -1459,12 +1473,22 @@
     },
     {
       "source": "src.app.workouts.history.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.workouts.history.tsx",
       "target": "@/components/history-timeline",
       "type": "IMPORTS"
     },
     {
       "source": "src.app.workouts.history.tsx",
       "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.workouts.history.tsx",
+      "target": "@/lib/local-db",
       "type": "IMPORTS"
     },
     {
@@ -1558,6 +1582,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.history-timeline.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.query-provider.tsx",
       "target": "@/lib/query-client",
       "type": "IMPORTS"
@@ -1619,11 +1648,6 @@
     },
     {
       "source": "src.components.top-nav.tsx",
-      "target": "@/components/auth-provider",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src.components.top-nav.tsx",
       "target": "@/features/workouts/data/muscles",
       "type": "IMPORTS"
     },
@@ -1649,7 +1673,7 @@
     },
     {
       "source": "src.components.top-nav.tsx",
-      "target": "@/components/sync-status",
+      "target": "@/components/auth-provider",
       "type": "IMPORTS"
     },
     {

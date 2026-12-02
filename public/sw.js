@@ -1,4 +1,4 @@
-const CACHE_NAME = "form-shell-v1";
+const CACHE_NAME = "form-shell-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 

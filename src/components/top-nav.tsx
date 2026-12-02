@@ -25,9 +25,8 @@ import {
 } from "lucide-react";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import {
-  WORKOUT_TEMPLATE,
+  getWorkoutTemplateForDate,
   nextWorkoutKey,
-  prescribedSetTotal,
 } from "@/features/workouts/data/template";
 import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
@@ -63,8 +62,8 @@ type MeasurementSummaryItem = {
 };
 
 function workoutPoints(dayKey: "push-a" | "pull-a" | "legs-a" | "legs-b"): readonly string[] {
-  const day = WORKOUT_TEMPLATE[dayKey];
-  const sets = prescribedSetTotal(dayKey);
+  const day = getWorkoutTemplateForDate(new Date())[dayKey];
+  const sets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
   const muscles = muscleSetBreakdown(day.exercises)
     .slice(0, 3)
     .map((item) => item.label)

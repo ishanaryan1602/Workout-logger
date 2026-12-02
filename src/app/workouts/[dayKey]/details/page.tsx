@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { WORKOUT_TEMPLATE, prescribedSetTotal } from "@/features/workouts/data/template";
+import { getWorkoutTemplateForDate } from "@/features/workouts/data/template";
 import { DetailLayout } from "@/components/detail-layout";
 import { SessionSequence } from "../session-sequence";
 import { WorkoutExerciseDetails } from "./workout-exercise-details";
@@ -75,10 +75,10 @@ const targets: Record<string, string[]> = {
 
 export default async function WorkoutDetails({ params }: { params: Promise<{ dayKey: string }> }) {
   const { dayKey } = await params;
-  const day = WORKOUT_TEMPLATE[dayKey as keyof typeof WORKOUT_TEMPLATE];
+  const day = getWorkoutTemplateForDate(new Date())[dayKey as keyof ReturnType<typeof getWorkoutTemplateForDate>];
   if (!day) notFound();
 
-  const totalSets = prescribedSetTotal(dayKey as keyof typeof WORKOUT_TEMPLATE);
+  const totalSets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
 
   return <DetailLayout backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} showMobileTitle description={`${day.exercises.length} exercises · ${totalSets} sets`} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
     <WorkoutExerciseDetails exercises={day.exercises} purposes={purposes} targets={targets} />

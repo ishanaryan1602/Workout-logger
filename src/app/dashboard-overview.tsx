@@ -22,8 +22,8 @@ import { Calendar } from "@/components/calendar";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import {
-  WORKOUT_TEMPLATE,
-  prescribedSetTotal,
+  getWorkoutTemplate,
+  getWorkoutTemplateForDate,
   upcomingScheduledWorkout,
 } from "@/features/workouts/data/template";
 import { notifyRouteNavigation } from "@/lib/route-loader";
@@ -119,9 +119,14 @@ export function DashboardOverview() {
   const greeting = today.getHours() < 12 ? "Good morning" : today.getHours() < 17 ? "Good afternoon" : "Good evening";
   const todayLogDate = format(today, "yyyy-MM-dd");
   const { dayKey: nextKey, date: nextDate } = upcomingScheduledWorkout(today);
-  const nextDay = WORKOUT_TEMPLATE[nextKey];
-  const completedToday = format(nextDate, "yyyy-MM-dd") === todayLogDate && workouts.some(w => w.status === "completed" && isSameDay(parseISO(w.startedAt), today) && WORKOUT_TEMPLATE[w.dayKey].label === nextDay.label);
+  const nextDay = getWorkoutTemplateForDate(nextDate)[nextKey];
+  const mobileSessionMuscles = muscleSetBreakdown(nextDay.exercises)
+    .slice(0, 2)
+    .map((m) => m.label)
+    .join(" · ");
+  const completedToday = format(nextDate, "yyyy-MM-dd") === todayLogDate && workouts.some(w => w.status === "completed" && isSameDay(parseISO(w.startedAt), today) && getWorkoutTemplate(w.templateVersion === 2 ? 2 : 1)[w.dayKey]?.label === nextDay.label);
   const useManualLog = completedToday || today.getDay() === 0;
+  const nextIsToday = format(nextDate, "yyyy-MM-dd") === todayLogDate;
   const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
 
   const workoutsThisWeek = useMemo(() => {
@@ -191,7 +196,7 @@ export function DashboardOverview() {
       }
 
       const splitNames = dayWorkouts
-        .map((session) => WORKOUT_TEMPLATE[session.dayKey]?.label.replace(" workout", "") ?? session.dayKey)
+        .map((session) => getWorkoutTemplate(session.templateVersion === 2 ? 2 : 1)[session.dayKey]?.label.replace(" workout", "") ?? session.dayKey)
         .join(", ");
 
       return {
@@ -317,7 +322,27 @@ export function DashboardOverview() {
       />}
       <div data-dashboard-summary className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
-
+        <Link
+          href={nextWorkoutHref}
+          onClick={notifyRouteNavigation}
+          className="dashboard-mobile-today block sm:hidden max-sm:order-1"
+        >
+          <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <Badge tone="positive">{nextIsToday ? "Today" : "Tomorrow"}</Badge>
+                <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
+              </div>
+              <h3 className="mt-3 text-base font-medium tracking-tight text-ink">
+                {nextDay.label}
+              </h3>
+              <p className="mt-0.5 text-xs text-muted">{mobileSessionMuscles}</p>
+            </div>
+            <p className="mt-3 text-xs font-medium text-muted">
+              {nextDay.exercises.length} exercises · {nextDay.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets
+            </p>
+          </Card>
+        </Link>
 
         <section
           aria-label="Training summary metrics"
@@ -621,7 +646,7 @@ export function DashboardOverview() {
           <h2 className="mb-2.5 text-base font-medium tracking-tight text-ink">Workout splits</h2>
           <div className="grid gap-4 sm:grid-cols-2 min-[1281px]:grid-cols-4">
             {SPLIT_CARDS.map(({ key, dayLabel }) => {
-              const split = WORKOUT_TEMPLATE[key];
+              const split = getWorkoutTemplateForDate(today)[key];
               const isNext = key === nextKey;
               const muscles = muscleSetBreakdown(split.exercises)
                 .slice(0, 2)
@@ -654,7 +679,7 @@ export function DashboardOverview() {
                       <p className="mt-0.5 text-xs text-muted">{muscles}</p>
                     </div>
                     <p className="mt-3 text-xs font-medium text-muted">
-                      {split.exercises.length} exercises · {prescribedSetTotal(key)} sets
+                      {split.exercises.length} exercises · {split.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets
                     </p>
                   </Card>
                 </Link>
@@ -744,7 +769,7 @@ export function DashboardOverview() {
             <div className="mt-3 space-y-1.5">
               {sortedWorkouts.length > 0 ? (
                 sortedWorkouts.slice(0, 3).map((item) => {
-                  const split = WORKOUT_TEMPLATE[item.dayKey];
+                  const split = getWorkoutTemplate(item.templateVersion === 2 ? 2 : 1)[item.dayKey];
                   const setsCount = item.exercises.reduce(
                     (sum, exercise) => sum + exercise.sets.filter((set) => set.completed).length,
                     0

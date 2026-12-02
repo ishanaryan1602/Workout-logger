@@ -1,12 +1,8 @@
-# Workout template
+# Workout templates
 
-Program: **PPL Hypertrophy — Version 1**, 16 weeks, target 1 RIR, schedule Monday Push / Tuesday Pull / Wednesday Legs A / Thursday Push / Friday Pull / Saturday Legs B / Rest. Push days have 11 prescribed working sets; Pull days have 13; Legs days have 12.
+Version 1 remains the historical plan. Version 2 starts on **30 November 2026**; sessions dated before that use Version 1 and sessions dated on or after that date use Version 2.
 
-Push A/B: Smith Incline Press 2, Machine Flat Press 2, Lateral Raise 2, Single-Arm Triceps Pushdown 3, Cable Crunch 2.
-
-Pull A/B: Lat Pulldown 2, Chest-Supported Row 2, Single-Arm Lat Pulldown 2, Reverse Pec Deck 2, Barbell Curl 3, Reverse Curl 2.
-
-Legs A: DB Shoulder Press 2, Leg Press 2, Leg Curl 2, Leg Extension 2, DB Shrugs 2, Cable Wrist Curl 2. Legs B: DB Shoulder Press 2, Romanian Deadlift 2, Leg Extension 2, Leg Curl 2, DB Shrugs 2, Cable Wrist Curl 2. The template is data-driven and seed-safe.
+Version 2 runs Monday Push, Tuesday Pull, Wednesday Legs + Shoulders, Thursday Rest, Friday Push + Quads, Saturday Pull + Hamstrings + Shoulders, and Sunday Rest. Rest days may include optional low-intensity cardio.
 
 ### Active workouts on the dashboard
 
@@ -25,3 +21,5 @@ one swipeable footer. At the end of the exercise list, dotted branches connect
 **Resume workout** and **Discard draft** to **Finish workout**. Turning off the
 workout switch slides the floating footer to **Resume workout** and **Discard draft**.
 Finished history is available independently of the draft.
+
+Workout sessions store their template version and exercise snapshots, so changing the active plan never rewrites previous workout history.

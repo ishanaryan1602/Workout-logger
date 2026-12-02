@@ -6,7 +6,7 @@ import { notFound, useRouter } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
-import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import { getWorkoutTemplate } from "@/features/workouts/data/template";
 import { getWorkoutById, listWorkouts, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
@@ -127,7 +127,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         }
         const url = new URL(window.location.href);
         if (url.searchParams.get("edit") === "1") {
-          const template = WORKOUT_TEMPLATE[route.dayKey as keyof typeof WORKOUT_TEMPLATE];
+          const template = getWorkoutTemplate(loaded.templateVersion === 2 ? 2 : 1)[route.dayKey as keyof ReturnType<typeof getWorkoutTemplate>];
           setDrafts(buildDraftEntries(loaded, template?.exercises ?? []));
           setDraftDate(format(new Date(loaded.startedAt), "yyyy-MM-dd"));
           setIsEditing(true);
@@ -155,7 +155,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   if (error) notFound();
   if (!route || !workout) return <div data-mobile-route-loading="true" className="workout-detail mx-auto hidden w-full text-sm text-muted sm:block">Loading workout…</div>;
 
-  const day = WORKOUT_TEMPLATE[route.dayKey as keyof typeof WORKOUT_TEMPLATE];
+  const day = getWorkoutTemplate(workout.templateVersion === 2 ? 2 : 1)[route.dayKey as keyof ReturnType<typeof getWorkoutTemplate>];
   const label = day?.label ?? workout.dayKey;
   const workoutDate = isEditing && draftDate ? new Date(`${draftDate}T12:00:00`) : new Date(workout.startedAt);
   const date = format(workoutDate, "d MMM yyyy");

@@ -97,6 +97,11 @@
     },
     {
       "source": "src.app.dashboard-overview.tsx",
+      "target": "@/lib/query-client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-overview.tsx",
       "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
@@ -592,12 +597,22 @@
     },
     {
       "source": "src.app.workouts.history.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.workouts.history.tsx",
       "target": "@/components/history-timeline",
       "type": "IMPORTS"
     },
     {
       "source": "src.app.workouts.history.tsx",
       "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.workouts.history.tsx",
+      "target": "@/lib/local-db",
       "type": "IMPORTS"
     },
     {
@@ -691,6 +706,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src.components.history-timeline.tsx",
+      "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src.components.query-provider.tsx",
       "target": "@/lib/query-client",
       "type": "IMPORTS"
@@ -752,11 +772,6 @@
     },
     {
       "source": "src.components.top-nav.tsx",
-      "target": "@/components/auth-provider",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src.components.top-nav.tsx",
       "target": "@/features/workouts/data/muscles",
       "type": "IMPORTS"
     },
@@ -782,7 +797,7 @@
     },
     {
       "source": "src.components.top-nav.tsx",
-      "target": "@/components/sync-status",
+      "target": "@/components/auth-provider",
       "type": "IMPORTS"
     },
     {

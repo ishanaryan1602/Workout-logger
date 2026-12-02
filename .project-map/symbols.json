@@ -412,7 +412,8 @@
         "PageDescription",
         "PageHeader",
         "HeroSplit",
-        "StatCard"
+        "StatCard",
+        "MobilePageHeader"
       ]
     },
     {
@@ -488,10 +489,18 @@
       "type": "Service",
       "symbols": [
         "ExerciseTemplate",
+        "WorkoutProgramVersion",
+        "VERSION_2_START_DATE",
         "KELSO_SHRUGS_FINISHER",
+        "WORKOUT_TEMPLATES",
         "WORKOUT_TEMPLATE",
+        "getWorkoutTemplate",
+        "getProgramVersionForDate",
+        "getWorkoutTemplateForDate",
         "prescribedSetTotal",
         "WORKOUT_BY_WEEKDAY",
+        "VERSION_2_WORKOUT_BY_WEEKDAY",
+        "workoutKeyForDate",
         "upcomingScheduledWorkout",
         "nextWorkoutKey"
       ]

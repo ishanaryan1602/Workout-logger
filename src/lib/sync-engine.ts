@@ -1,5 +1,5 @@
 import { measurementSchema, workoutSessionSchema } from "@/features/workouts/schemas";
-import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import { getProgramVersionForDate, getWorkoutTemplate } from "@/features/workouts/data/template";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { getLocalDatabase, type PendingMutation } from "@/lib/local-db";
 import { getSyncState, setSyncState } from "@/lib/sync-state";
@@ -11,7 +11,7 @@ export function retryDelay(attempts: number): number {
 }
 
 function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof workoutSessionSchema.parse>) {
-  const template = WORKOUT_TEMPLATE[input.dayKey];
+  const template = getWorkoutTemplate(input.templateVersion ?? getProgramVersionForDate(input.startedAt))[input.dayKey];
   return input.exercises.flatMap((exercise) => exercise.sets.map((set) => {
     const metadata = template.exercises.find((item) => item.id === exercise.exerciseId);
     return {
@@ -43,7 +43,7 @@ async function processMutation(mutation: PendingMutation): Promise<void> {
     const { error } = await supabase.rpc("save_workout", {
       p_session_id: mutation.entityId,
       p_day_key: input.dayKey,
-      p_template_version: 1,
+      p_template_version: input.templateVersion ?? getProgramVersionForDate(input.startedAt),
       p_started_at: input.startedAt.toISOString(),
       p_completed_at: (input.completedAt ?? new Date()).toISOString(),
       p_notes: input.notes ?? null,

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { format } from "date-fns";
 import { ArrowUpRight, Dumbbell, Plus } from "lucide-react";
-import { WORKOUT_TEMPLATE, prescribedSetTotal } from "@/features/workouts/data/template";
+import { getWorkoutTemplateForDate } from "@/features/workouts/data/template";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 
 const workoutCards = [
@@ -19,7 +19,7 @@ export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
 
   return <div className="workout-list-stagger grid gap-4 md:grid-cols-2 min-[1281px]:grid-cols-3">
     {workoutCards.map(({ key, label }, index) => {
-      const day = WORKOUT_TEMPLATE[key];
+      const day = getWorkoutTemplateForDate(new Date())[key];
       const href = (logMode ? `/workouts/${key}?date=${todayKey}` : `/workouts/${key}/details`) as Route;
       return <Link href={href} onClick={notifyRouteNavigation} key={key} style={{ animationDelay: `${index * 70}ms` }} className="frost-card group relative flex min-h-48 flex-col justify-between overflow-hidden rounded-[1.5rem] p-6 transition duration-300 ease-out hover:-translate-y-0.5 hover:border-purple/50">
         <div className="relative">
@@ -36,7 +36,7 @@ export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
           <h2 className="mt-7 text-xl font-medium tracking-tight text-ink">{label}</h2>
           <p className="mt-2 text-sm leading-6 text-muted">{day.exercises.length} exercises for a focused {label.toLowerCase()} session.</p>
         </div>
-        <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><div className="min-w-0"><div className="flex min-w-0 flex-wrap items-center gap-1.5">{day.exercises.slice(0, 3).map((exercise) => <span key={exercise.id} title={exercise.name} className="frost-pill w-fit max-w-[6.75rem] shrink truncate rounded-full px-2 py-1 text-[11px] text-muted min-[420px]:max-w-[8rem] md:max-w-[7.25rem] min-[1281px]:max-w-[9rem]">{exercise.name}</span>)}{day.exercises.length > 3 && <span className="frost-pill w-fit shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[11px] text-muted">+{day.exercises.length - 3} more</span>}</div></div><span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted">{prescribedSetTotal(key)} sets</span></div>
+        <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><div className="min-w-0"><div className="flex min-w-0 flex-wrap items-center gap-1.5">{day.exercises.slice(0, 3).map((exercise) => <span key={exercise.id} title={exercise.name} className="frost-pill w-fit max-w-[6.75rem] shrink truncate rounded-full px-2 py-1 text-[11px] text-muted min-[420px]:max-w-[8rem] md:max-w-[7.25rem] min-[1281px]:max-w-[9rem]">{exercise.name}</span>)}{day.exercises.length > 3 && <span className="frost-pill w-fit shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[11px] text-muted">+{day.exercises.length - 3} more</span>}</div></div><span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted">{day.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets</span></div>
       </Link>;
     })}
   </div>;

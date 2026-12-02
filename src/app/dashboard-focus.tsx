@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowUpRight, CalendarCheck, Check, Clock3 } from "lucide-react";
 import { listMeasurements } from "@/features/measurements/repository";
-import { WORKOUT_TEMPLATE, nextWorkoutKey } from "@/features/workouts/data/template";
+import { getWorkoutTemplateForDate, nextWorkoutKey } from "@/features/workouts/data/template";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -33,7 +33,7 @@ export function DashboardFocus() {
   const todayWorkout = workouts.find((workout) => localDateKey(workout.startedAt) === todayKey);
   const currentWorkoutKey = todayWorkout?.dayKey ?? nextWorkoutKey(workouts);
   const currentWorkoutLabel =
-    WORKOUT_TEMPLATE[currentWorkoutKey as keyof typeof WORKOUT_TEMPLATE]?.label ?? "Current workout";
+    getWorkoutTemplateForDate(new Date())[currentWorkoutKey as keyof ReturnType<typeof getWorkoutTemplateForDate>]?.label ?? "Current workout";
   const today = new Date();
   const measurementToday = measurements.some(
     (measurement) => localDateKey(measurement.measuredAt) === todayKey

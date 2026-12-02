@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KELSO_SHRUGS_FINISHER, WORKOUT_TEMPLATE, nextWorkoutKey, prescribedSetTotal, upcomingScheduledWorkout } from "./template";
+import { getProgramVersionForDate, getWorkoutTemplate, KELSO_SHRUGS_FINISHER, WORKOUT_TEMPLATE, nextWorkoutKey, prescribedSetTotal, upcomingScheduledWorkout } from "./template";
 
 describe("PPL template", () => {
   it("matches the prescribed set totals", () => {
@@ -55,12 +55,30 @@ describe("PPL template", () => {
 
   it("cycles workout rotation from latest session", () => {
     expect(nextWorkoutKey([])).toBe("push-a");
-    expect(nextWorkoutKey([{ dayKey: "push-a", startedAt: "2026-11-20T12:00:00Z" }])).toBe("pull-a");
+    expect(nextWorkoutKey([{ dayKey: "push-a", startedAt: "2026-11-20T12:00:00Z" }], new Date(2026, 10, 25))).toBe("pull-a");
     expect(
       nextWorkoutKey([
         { dayKey: "legs-b", startedAt: "2026-11-22T12:00:00Z" },
         { dayKey: "push-a", startedAt: "2026-11-20T12:00:00Z" },
-      ])
+      ], new Date(2026, 10, 25))
     ).toBe("push-a");
+  });
+
+  it("starts Version 2 on 30 December without changing Version 1", () => {
+    expect(getProgramVersionForDate("2026-11-29")).toBe(1);
+    expect(getProgramVersionForDate("2026-11-30")).toBe(2);
+    expect(getWorkoutTemplate(1)["legs-a"].exercises.map((exercise) => exercise.name)).toEqual([
+      "DB Shoulder Press", "Leg Press", "Leg Curl", "Leg Extension", "DB Shrugs", "Cable Wrist Curl",
+    ]);
+    expect(getWorkoutTemplate(2)["legs-a"].exercises.map((exercise) => exercise.name)).toEqual([
+      "DB Shoulder Press", "Leg Press", "Romanian Deadlift", "DB Shrugs", "Hip Adduction Machine",
+    ]);
+  });
+
+  it("schedules Version 2 rest days and training days correctly", () => {
+    expect(upcomingScheduledWorkout(new Date(2026, 10, 30, 12))).toMatchObject({ dayKey: "push-a", isToday: true });
+    expect(upcomingScheduledWorkout(new Date(2026, 11, 3, 12))).toMatchObject({ dayKey: "push-b", isToday: false });
+    expect(upcomingScheduledWorkout(new Date(2027, 0, 3, 12))).toMatchObject({ dayKey: "push-a", isToday: false });
+    expect(nextWorkoutKey([{ dayKey: "legs-a", startedAt: "2026-12-02T12:00:00+05:30" }])).toBe("push-b");
   });
 });

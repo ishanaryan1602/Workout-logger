@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PageDescription, PageHeading } from "@/components/ui";
-import { WORKOUT_TEMPLATE, nextWorkoutKey, prescribedSetTotal } from "@/features/workouts/data/template";
+import { getWorkoutTemplateForDate, nextWorkoutKey } from "@/features/workouts/data/template";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { WorkoutSessionRecord } from "@/types";
 
@@ -19,7 +19,8 @@ export function DashboardNextSession() {
   }, []);
 
   const dayKey = useMemo(() => nextWorkoutKey(workouts), [workouts]);
-  const day = WORKOUT_TEMPLATE[dayKey];
+  const day = getWorkoutTemplateForDate(new Date())[dayKey];
+  const setTotal = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
 
   return (
     <div className="hero-copy-stagger">
@@ -35,7 +36,7 @@ export function DashboardNextSession() {
       </PageHeading>
       <PageDescription className="mt-5 max-w-md">
         {day
-          ? `${prescribedSetTotal(dayKey)} working sets built around controlled reps, consistent effort, and steady progress.`
+          ? `${setTotal} working sets built around controlled reps, consistent effort, and steady progress.`
           : "Checking your training rotation…"}
       </PageDescription>
       <div className="mt-8 flex flex-wrap items-center gap-4">

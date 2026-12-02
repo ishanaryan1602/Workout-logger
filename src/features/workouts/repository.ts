@@ -1,4 +1,8 @@
-import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
+import {
+  getProgramVersionForDate,
+  getWorkoutTemplate,
+  type WorkoutProgramVersion,
+} from "@/features/workouts/data/template";
 import { workoutSessionSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { AuthenticationRequiredError, getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
@@ -33,6 +37,7 @@ export type WorkoutSessionRow = {
 
 export type SaveWorkoutInput = {
   dayKey: DayKey;
+  templateVersion?: WorkoutProgramVersion;
   startedAt: string;
   completedAt?: string;
   notes?: string;
@@ -69,7 +74,7 @@ export function mapSessionRowToRecord(row: WorkoutSessionRow): WorkoutSessionRec
     grouped.set(setRow.exercise_id, existing);
   }
 
-  const templateOrder = (WORKOUT_TEMPLATE[row.day_key]?.exercises ?? []).map((e) => e.id);
+  const templateOrder = (getWorkoutTemplate(row.template_version === 2 ? 2 : 1)[row.day_key]?.exercises ?? []).map((e) => e.id);
   const exercises = Array.from(grouped.values()).sort((a, b) => {
     const idxA = templateOrder.indexOf(a.exerciseId);
     const idxB = templateOrder.indexOf(b.exerciseId);
@@ -232,15 +237,17 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
   invalidateList();
   const payload = workoutSessionSchema.parse(input);
   const user = await requireAuthenticatedUser();
+  const templateVersion = payload.templateVersion ?? getProgramVersionForDate(payload.startedAt);
+  const template = getWorkoutTemplate(templateVersion);
   const localWorkout: WorkoutSessionRecord = {
     id: newMutationId(),
     dayKey: payload.dayKey,
-    templateVersion: 1,
+    templateVersion,
     startedAt: payload.startedAt.toISOString(),
     completedAt: (payload.completedAt ?? new Date()).toISOString(),
     status: "completed",
     notes: payload.notes,
-    exercises: WORKOUT_TEMPLATE[payload.dayKey].exercises.map((exercise) => ({
+    exercises: template[payload.dayKey].exercises.map((exercise) => ({
       exerciseId: exercise.id,
       exerciseName: exercise.name,
       prescribedSets: exercise.sets,
@@ -254,14 +261,14 @@ export async function createWorkout(input: SaveWorkoutInput): Promise<WorkoutSes
     return localWorkout;
   }
   const supabase = getSupabaseClient();
-  const day = WORKOUT_TEMPLATE[payload.dayKey];
+  const day = template[payload.dayKey];
 
   const { data: session, error: sessionError } = await supabase
     .from("workout_sessions")
     .insert({
       user_id: user.id,
       day_key: payload.dayKey,
-      template_version: 1,
+      template_version: templateVersion,
       started_at: payload.startedAt.toISOString(),
       completed_at: (payload.completedAt ?? new Date()).toISOString(),
       status: "completed",
@@ -314,12 +321,14 @@ export async function updateWorkout(
   const user = await requireAuthenticatedUser();
   const existing = await getWorkoutById(id);
   if (!existing) throw new Error("Workout not found");
+  const templateVersion = existing.templateVersion === 2 ? 2 : 1;
+  const template = getWorkoutTemplate(templateVersion);
   const localWorkout: WorkoutSessionRecord = {
     ...existing,
     startedAt: payload.startedAt.toISOString(),
     completedAt: (payload.completedAt ?? new Date()).toISOString(),
     notes: payload.notes,
-    exercises: WORKOUT_TEMPLATE[existing.dayKey].exercises.map((exercise) => ({
+    exercises: template[existing.dayKey].exercises.map((exercise) => ({
       exerciseId: exercise.id,
       exerciseName: exercise.name,
       prescribedSets: exercise.sets,
@@ -353,7 +362,7 @@ export async function updateWorkout(
     ])
   );
   const templateMeta = new Map(
-    WORKOUT_TEMPLATE[existing.dayKey].exercises.map((exercise) => [
+    template[existing.dayKey].exercises.map((exercise) => [
       exercise.id,
       { name: exercise.name, prescribedSets: exercise.sets },
     ])
