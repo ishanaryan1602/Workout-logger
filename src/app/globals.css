@@ -1555,3 +1555,14 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 @keyframes modal-close-turn {from {transform:rotate(0deg);} to {transform:rotate(45deg);}}
 @media (prefers-reduced-motion:reduce) {.mobile-nav-plus.is-open .modal-close-rotate {animation:none;}}
+
+@media (width < 640px) {
+ .mobile-nav-pill {align-self:flex-end;transition:height 420ms cubic-bezier(.4,0,.2,1);}
+ .mobile-nav-pill.is-confirming-delete {height:auto;min-height:60px;display:block;overflow:hidden;border-radius:30px;padding:12px;animation:nav-confirm-expand 420ms cubic-bezier(.4,0,.2,1) both;}
+ .mobile-nav-pill.is-confirming-delete::before {display:none;}
+ .mobile-nav-confirm-content {width:100%;animation:mobile-menu-row-in 380ms ease both;}
+ .mobile-nav-confirm-content button {flex:1;border-radius:9999px;min-height:42px;background:hsl(var(--line)/.2);font-size:13px;}
+ .mobile-nav-confirm-content button:last-child {background:hsl(var(--purple)/.10);}
+}
+@keyframes nav-confirm-expand {from {clip-path:inset(calc(100% - 60px) 0 0 0 round 30px);} to {clip-path:inset(0 round 30px);}}
+@media (prefers-reduced-motion:reduce) {.mobile-nav-pill.is-confirming-delete,.mobile-nav-confirm-content {animation:none;}}
