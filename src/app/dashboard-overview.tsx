@@ -472,13 +472,13 @@ export function DashboardOverview() {
                   </p>
                 </div>
                 {highlightedPoint && (
-                  <Badge tone="neutral">
+                  <div className="hidden sm:block"><Badge tone="neutral">
                     {highlightedPoint.isFuture
                       ? `${highlightedPoint.fullLabel} · Upcoming`
                       : highlightedPoint.daySessions > 0
                         ? `${highlightedPoint.fullLabel} · ${highlightedPoint.splitNames} · ${highlightedPoint.daySets} sets (${highlightedPoint.cumulativeSessions}/6)`
                         : `${highlightedPoint.fullLabel} · ${highlightedPoint.cumulativeSessions}/6 sessions · ${highlightedPoint.cumulativeSets} sets`}
-                  </Badge>
+                  </Badge></div>
                 )}
               </div>
 
