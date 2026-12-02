@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowUpRight, CalendarCheck, Check, Clock3 } from "lucide-react";
 import { listMeasurements } from "@/features/measurements/repository";
-import { getWorkoutTemplateForDate, nextWorkoutKey } from "@/features/workouts/data/template";
+import { getProgramVersionForDate, getWorkoutTemplateForDate, nextWorkoutKey } from "@/features/workouts/data/template";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -54,6 +54,7 @@ export function DashboardFocus() {
     start.setHours(0, 0, 0, 0);
     return workouts.filter((workout) => new Date(workout.startedAt) >= start).length;
   }, [workouts]);
+  const weeklyTarget = getProgramVersionForDate(new Date()) === 2 ? 5 : 6;
 
   return (
     <>
@@ -67,7 +68,7 @@ export function DashboardFocus() {
               Weekly workout target
             </p>
             <h2 className="mt-5 text-2xl font-medium tracking-tight">
-              {workoutsThisWeek} of 6 sessions logged
+              {workoutsThisWeek} of {weeklyTarget} sessions logged
             </h2>
           </div>
           <span className="rounded-full bg-purple/10 px-2.5 py-1 text-xs font-medium text-purple">
@@ -78,13 +79,13 @@ export function DashboardFocus() {
           <div className="h-2 overflow-hidden rounded-full bg-purple/10">
             <span
               className="block h-full rounded-full bg-purple transition-all"
-              style={{ width: `${Math.min(100, (workoutsThisWeek / 6) * 100)}%` }}
+              style={{ width: `${Math.min(100, (workoutsThisWeek / weeklyTarget) * 100)}%` }}
             />
           </div>
           <p className="mt-3 text-sm text-muted">
-            {workoutsThisWeek >= 6
+            {workoutsThisWeek >= weeklyTarget
               ? "Weekly target reached."
-              : `${6 - workoutsThisWeek} more ${6 - workoutsThisWeek === 1 ? "session" : "sessions"} to reach this week’s target.`}
+              : `${weeklyTarget - workoutsThisWeek} more ${weeklyTarget - workoutsThisWeek === 1 ? "session" : "sessions"} to reach this week’s target.`}
           </p>
         </div>
         <Link

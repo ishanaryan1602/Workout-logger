@@ -24,6 +24,7 @@ import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import {
   getWorkoutTemplate,
   getWorkoutTemplateForDate,
+  getProgramVersionForDate,
   upcomingScheduledWorkout,
 } from "@/features/workouts/data/template";
 import { notifyRouteNavigation } from "@/lib/route-loader";
@@ -139,7 +140,8 @@ export function DashboardOverview() {
     return workouts.filter((item) => new Date(item.startedAt) >= start).length;
   }, [workouts]);
 
-  const weeklyPercent = Math.min(100, Math.round((workoutsThisWeek / 6) * 100));
+  const weeklyTarget = getProgramVersionForDate(today) === 2 ? 5 : 6;
+  const weeklyPercent = Math.min(100, Math.round((workoutsThisWeek / weeklyTarget) * 100));
 
   const totalSetsLogged = useMemo(
     () =>
@@ -444,7 +446,7 @@ export function DashboardOverview() {
                   </svg>
                   <div className="absolute flex flex-col items-center text-center">
                     <span className="text-xl font-semibold leading-none tabular-nums text-positive">
-                      {workoutsThisWeek}/6
+                      {workoutsThisWeek}/{weeklyTarget}
                     </span>
                     <span className="mt-1 text-[11px] text-muted">Sessions</span>
                   </div>
@@ -508,8 +510,8 @@ export function DashboardOverview() {
                     {highlightedPoint.isFuture
                       ? `${highlightedPoint.fullLabel} · Upcoming`
                       : highlightedPoint.daySessions > 0
-                        ? `${highlightedPoint.fullLabel} · ${highlightedPoint.splitNames} · ${highlightedPoint.daySets} sets (${highlightedPoint.cumulativeSessions}/6)`
-                        : `${highlightedPoint.fullLabel} · ${highlightedPoint.cumulativeSessions}/6 sessions · ${highlightedPoint.cumulativeSets} sets`}
+                        ? `${highlightedPoint.fullLabel} · ${highlightedPoint.splitNames} · ${highlightedPoint.daySets} sets (${highlightedPoint.cumulativeSessions}/${weeklyTarget})`
+                        : `${highlightedPoint.fullLabel} · ${highlightedPoint.cumulativeSessions}/${weeklyTarget} sessions · ${highlightedPoint.cumulativeSets} sets`}
                   </Badge></div>
                 )}
               </div>

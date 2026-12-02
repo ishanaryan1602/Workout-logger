@@ -2,16 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { listWorkouts } from "@/features/workouts/repository";
+import { getWorkoutTemplate } from "@/features/workouts/data/template";
 import type { WorkoutSessionRecord } from "@/types";
-
-const labels: Record<string, string> = {
-  "push-a": "Push workout",
-  "pull-a": "Pull workout",
-  "legs-a": "Leg A workout",
-  "push-b": "Push workout",
-  "pull-b": "Pull workout",
-  "legs-b": "Leg B workout",
-};
 
 function localDateKey(value: string | Date) {
   const date = new Date(value);
@@ -32,6 +24,10 @@ export function DashboardProgramChart() {
     const today = localDateKey(new Date());
     const todayWorkout = sorted.find((workout) => localDateKey(workout.startedAt) === today);
     const focusKey = todayWorkout?.dayKey ?? sorted[0]?.dayKey ?? "push-a";
+    const focusVersion = todayWorkout?.templateVersion ?? sorted[0]?.templateVersion ?? 2;
+    const labels = Object.fromEntries(
+      Object.entries(getWorkoutTemplate(focusVersion === 2 ? 2 : 1)).map(([key, value]) => [key, value.label])
+    );
     const allSessions = sorted.filter((workout) => workout.dayKey === focusKey).reverse();
     const sessions = allSessions.slice(-16);
     const strengthScores = allSessions
@@ -63,6 +59,7 @@ export function DashboardProgramChart() {
     const maxScore = Math.max(...sessionScores, 0);
     return {
       focusKey,
+      labels,
       sessions,
       change,
       trend:
@@ -83,14 +80,14 @@ export function DashboardProgramChart() {
   return (
     <div className="relative min-h-44 rounded-2xl bg-transparent p-5">
       <div className="flex items-center justify-between text-xs text-muted">
-        <span>{labels[progress.focusKey] ?? progress.focusKey} progress</span>
+        <span>{progress.labels[progress.focusKey] ?? progress.focusKey} progress</span>
         <span>{progress.sessions.length} logged</span>
       </div>
       <div className="mt-7 flex h-24 items-end gap-1.5">
         {progress.bars.map((value, index) => (
           <span
             key={index}
-            title={value ? `${labels[progress.focusKey]} · ${value}% complete` : "Not logged"}
+            title={value ? `${progress.labels[progress.focusKey]} · ${value}% complete` : "Not logged"}
             className={`flex-1 rounded-t-md transition-colors ${value ? "bg-purple" : "bg-purple/10"}`}
             style={{
               height: `${Math.max(8, value)}%`,

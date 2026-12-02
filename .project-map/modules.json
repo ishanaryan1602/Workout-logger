@@ -993,6 +993,11 @@
     },
     {
       "source": "src.app.dashboard-program-chart.tsx",
+      "target": "@/features/workouts/data/template",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src.app.dashboard-program-chart.tsx",
       "target": "@/types",
       "type": "IMPORTS"
     },
