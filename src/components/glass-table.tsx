@@ -583,8 +583,9 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
               >
                 <Calendar
                   month={calendarMonth}
-                  selectedDate={date}
-                  workoutDates={workoutDates}
+                  selectedDate={navbarActions ? undefined : date}
+                  workoutDates={navbarActions ? [] : workoutDates}
+                  showMarkers={!navbarActions}
                   showSyncStatus={false}
                   hideHeader
                   monthTransition={calendarDirection}
