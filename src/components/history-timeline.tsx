@@ -365,9 +365,9 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         if (!open && !deleting) setPendingDelete(null);
       }}>
         <Dialog.Portal>
-          <Dialog.Overlay className="glass-action-overlay fixed inset-0 z-[70] bg-paper/50 backdrop-blur-lg" />
+          <Dialog.Overlay className="history-delete-overlay glass-action-overlay fixed inset-0 z-[70] bg-paper/50 backdrop-blur-lg" />
           <Dialog.Content
-            className="glass-action-dialog fixed left-1/2 top-1/2 z-[71] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl p-6 text-left outline-none"
+            className="history-delete-dialog glass-action-dialog fixed left-1/2 top-1/2 z-[71] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl p-6 text-left outline-none"
             onOpenAutoFocus={(event) => {
               event.preventDefault();
               cancelDeleteRef.current?.focus();
