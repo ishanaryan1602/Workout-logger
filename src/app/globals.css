@@ -1614,3 +1614,9 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
     pointer-events:auto!important; color:hsl(var(--purple))!important;
   }
 }
+
+@media (width < 640px) {
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {opacity:1;}
+  .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;transform-origin:bottom right;}
+  .mobile-bottom-nav .mobile-signout-menu > button {white-space:nowrap;}
+}
