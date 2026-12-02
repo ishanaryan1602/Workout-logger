@@ -7,6 +7,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { notifyRouteNavigation } from "@/lib/route-loader";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
 
@@ -65,6 +67,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const deletedIdRef = useRef<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const historyRouter = useRouter();
   const [inlineConfirm, setInlineConfirm] = useState<string | null>(null);
   const [inlineDeleting, setInlineDeleting] = useState(false);
   const [inlineError, setInlineError] = useState("");
@@ -474,7 +477,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                             Pending
                           </span>
                         )}
-                        <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { setExpandedId(itemIcon === "workout" ? item.id : expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); if (itemIcon === "workout") window.dispatchEvent(new CustomEvent("form:open-history-actions",{detail:{id:item.id,editHref:mobileEditHref ?? action.href,viewHref:viewHref ?? action.href}})); }} />
+                        <button type="button" disabled={inlineDeleting} aria-label={"Toggle actions for " + format(parseISO(getDate(item)), "d MMMM yyyy")} aria-expanded={expandedId === item.id} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple sm:hidden" onClick={() => { if (itemIcon === "workout") {notifyRouteNavigation();historyRouter.push((viewHref ?? action.href) as Route);return;} setExpandedId(expandedId === item.id ? null : item.id); setInlineConfirm(null); setInlineError(""); }} />
                         <div className="flex items-start gap-3 max-sm:flex-col max-sm:items-center">
                           <div className="relative shrink-0">
                           <span className="frost-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted">
