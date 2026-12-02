@@ -7,7 +7,12 @@ import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef
 import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { isSameDay, addDays } from "date-fns";
-import { WORKOUT_TEMPLATE, upcomingScheduledWorkout, WORKOUT_BY_WEEKDAY } from "@/features/workouts/data/template";
+import {
+  getWorkoutTemplate,
+  getWorkoutTemplateForDate,
+  upcomingScheduledWorkout,
+  workoutKeyForDate,
+} from "@/features/workouts/data/template";
 import {
   discardWorkoutDraft,
   logDraftSet,
@@ -27,13 +32,12 @@ type SetValues = { weight: string; reps: string };
 const workoutOptions = [
   { key: "push-a", label: "Push" },
   { key: "pull-a", label: "Pull" },
-  { key: "legs-a", label: "Leg A" },
-  { key: "legs-b", label: "Leg B" },
+  { key: "legs-a", label: "Legs + Shoulders" },
+  { key: "push-b", label: "Push + Quads" },
+  { key: "pull-b", label: "Pull + Hamstrings + Shoulders" },
 ] as const;
 
 function splitKey(day: DayKey) {
-  if (day === "push-b") return "push-a";
-  if (day === "pull-b") return "pull-a";
   return day;
 }
 
@@ -262,7 +266,7 @@ export function DashboardWorkout({
   }
 
   const today = new Date();
-  const todaySplit = WORKOUT_BY_WEEKDAY[today.getDay()];
+  const todaySplit = workoutKeyForDate(today);
   const completed = todaySplit ? history.find((workout) =>
     workout.status === "completed" && splitKey(workout.dayKey) === splitKey(todaySplit) &&
     isSameDay(new Date(workout.startedAt), today)
@@ -280,12 +284,12 @@ export function DashboardWorkout({
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-ink">{completed ? "Workout completed" : "Rest day"}</h2>
-              <p className="text-xs text-muted">{completed ? `${WORKOUT_TEMPLATE[completed.dayKey].label.replace(" workout", "")} · ${exercises} exercises · ${sets} sets` : "No workout scheduled today"}</p>
+          <p className="text-xs text-muted">{completed ? `${getWorkoutTemplate(completed.templateVersion === 2 ? 2 : 1)[completed.dayKey].label.replace(" workout", "")} · ${exercises} exercises · ${sets} sets` : "No workout scheduled today"}</p>
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between border-t border-line/55 pt-3">
             <span className="text-xs font-medium text-muted">Next workout</span>
-            <Badge>{WORKOUT_TEMPLATE[next.dayKey].label.replace(" workout", "")}</Badge>
+            <Badge>{getWorkoutTemplateForDate(next.date)[next.dayKey].label.replace(" workout", "")}</Badge>
           </div>
         </Card>
       </div>
@@ -301,7 +305,7 @@ export function DashboardWorkout({
           </span>
           <div className="min-w-0 flex-1 flex flex-col gap-0.5">
             <h2 className="text-sm font-semibold leading-tight text-ink">
-              {draft ? WORKOUT_TEMPLATE[draft.dayKey].label : "Workout logger"}
+              {draft ? getWorkoutTemplateForDate(new Date(draft.startedAt))[draft.dayKey].label : "Workout logger"}
             </h2>
             <label htmlFor={switchId} className="cursor-pointer text-xs leading-tight text-muted">I’m working out</label>
           </div>
@@ -376,7 +380,7 @@ export function DashboardWorkout({
           <p className="mb-4 text-center text-xs text-muted">Previous weights and reps are prefilled when available. Tap Log set to record what you did.</p>
           {draft.exercises.map((exercise, index) => {
             const revealStyle = { "--exercise-reveal-delay": `${index * 180}ms` } as CSSProperties;
-            const finisher = WORKOUT_TEMPLATE[draft.dayKey].exercises.find(({ id }) => id === exercise.exerciseId)?.finisher;
+            const finisher = getWorkoutTemplateForDate(new Date(draft.startedAt))[draft.dayKey].exercises.find(({ id }) => id === exercise.exerciseId)?.finisher;
             return (
               <section key={exercise.exerciseId} aria-label={exercise.exerciseName} className="workout-page-exercises">
                 <GlassExerciseLabel name={exercise.exerciseName} first={index === 0} style={revealStyle} />
