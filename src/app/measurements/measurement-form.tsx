@@ -166,7 +166,7 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
                   columns={3}
                   active={field === activeField}
                   onSelect={() => selectField(field)}
-                  className="measurement-section"
+                  className={cn("measurement-section", existing && "history-detail-bordered")}
                 >
                   <GlassTableRow comfortable>
                     <td className="hidden px-3 py-3 text-xs sm:table-cell font-light text-ink sm:whitespace-nowrap sm:px-4 min-[1281px]:text-sm min-[1281px]:font-normal">{label}</td>
