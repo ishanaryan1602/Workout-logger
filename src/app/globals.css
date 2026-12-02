@@ -17,7 +17,7 @@ html.light body, html.light .route-loader-surface { background: #fff; }
 .top-nav, .apple-nav { pointer-events: auto; }
 .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
 .topnav-shell { position: relative; width: 100%; pointer-events: auto; }
-.topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: hsl(var(--paper) / .34); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); opacity: 0; transition: opacity .24s ease; }
+.topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: hsl(var(--paper) / .34); -webkit-backdrop-filter: blur(8px) saturate(110%); backdrop-filter: blur(8px) saturate(110%); opacity: 0; transition: opacity .24s ease; }
 html.light .topnav-backdrop { background: hsl(var(--paper) / .28); }
 .topnav-backdrop.is-open { opacity: 1; pointer-events: auto; }
 .topnav-surface { position: relative; z-index: 1; width: 100%; border-bottom: 1px solid transparent; background-color: transparent; transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease; }
@@ -1310,7 +1310,7 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
 
 @media (width < 640px) {
  .mobile-nav-plus {width:60px;height:60px;}
- .mobile-quick-menu:not(.mobile-section-menu) {left:0;right:0;width:auto;}
+ .mobile-quick-menu:not(.mobile-section-menu) {left:auto;right:0;width:220px;}
  .mobile-quick-menu :is(a,button) {border:0;border-radius:0;background:none;box-shadow:none;}
  .mobile-quick-menu {gap:0;}
  .mobile-quick-menu :is(a,button) + :is(a,button) {border-top:1px solid hsl(var(--line)/.55);}
@@ -1617,14 +1617,14 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 
 @media (width < 640px) {
   .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {opacity:1;}
-  .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;transform-origin:bottom right;}
+  .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;transform-origin:bottom right;}
   .mobile-bottom-nav .mobile-signout-menu > button {white-space:nowrap;}
 }
 
 @media (width < 640px) {
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action:not(.is-open) {color:hsl(var(--muted));}
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action svg {transform:none!important;}
-  .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;}
+  .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;}
 }
 
 /* Stable icon layers and shared calendar motion. */
@@ -1672,21 +1672,4 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
 }
 
-/* All mobile navbar mega menus share the navbar's horizontal bounds. */
-@media (width < 640px) {
- .mobile-bottom-nav .mobile-quick-menu,
- .mobile-bottom-nav .mobile-quick-menu:not(.mobile-section-menu),
- .mobile-bottom-nav .mobile-section-menu,
- .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;box-sizing:border-box;transform-origin:bottom center;}
-}
-
-@media (width < 640px) {
- .mobile-bottom-nav .mobile-nav-pill.is-action-morphed {display:block;overflow:hidden;border-radius:30px;padding:6px;pointer-events:auto;transition:height 420ms cubic-bezier(.4,0,.2,1);}
- .mobile-bottom-nav .mobile-nav-pill.is-action-morphed::before {opacity:0;}
- .mobile-nav-action-content {display:grid;gap:0;width:100%;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom));overflow-y:auto;animation:mobile-menu-row-in 380ms ease both;}
- .mobile-nav-action-content > :is(a,button) {display:flex;align-items:center;gap:10px;padding:14px 12px;min-height:48px;text-align:left;font-size:13px;color:hsl(var(--ink));background:none;border:0;}
- .mobile-nav-action-content svg {flex-shrink:0;}
- .mobile-nav-action-content a svg,.mobile-nav-action-content button[aria-pressed="true"] {color:hsl(var(--purple));}
- .mobile-nav-action-content button:disabled {opacity:.45;}
-}
-@media (prefers-reduced-motion:reduce) {.mobile-nav-action-content {animation:none;} .mobile-bottom-nav .mobile-nav-pill {transition:none;}}
+@media (width < 640px) { .mobile-quick-backdrop {-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgb(0 0 0 / .10);} }
