@@ -421,7 +421,10 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
     if (!open) return;
     const closeOutside = (event: PointerEvent) => {
       if (event.target instanceof Element && event.target.closest("[data-date-picker-close]")) return;
-      if (event.target instanceof Node && !dateControlRef.current?.contains(event.target)) setOpen(false);
+      if (event.target instanceof Node && !dateControlRef.current?.contains(event.target)) {
+        setOpen(false);
+        if (navbarActions && panel === "calendar") window.dispatchEvent(new Event("form:date-picker-selected"));
+      }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -435,7 +438,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [open]);
+  }, [open, navbarActions, panel]);
 
   return (
     <div className="sm:hidden">

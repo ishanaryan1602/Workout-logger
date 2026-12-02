@@ -127,7 +127,7 @@ export default function Settings() {
       {active === "appearance" && (
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Appearance</h2>
-          <p className="sm:mt-2 text-sm text-muted">
+          <p className="max-sm:pt-3 sm:mt-2 text-sm text-muted">
             Mode and font for the whole workspace. Crimson red is the fixed highlight accent.
           </p>
           <div className="mt-7">

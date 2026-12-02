@@ -17,7 +17,7 @@ html.light body, html.light .route-loader-surface { background: #fff; }
 .top-nav, .apple-nav { pointer-events: auto; }
 .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
 .topnav-shell { position: relative; width: 100%; pointer-events: auto; }
-.topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: hsl(var(--paper) / .34); -webkit-backdrop-filter: blur(3px) saturate(110%); backdrop-filter: blur(3px) saturate(110%); opacity: 0; transition: opacity .24s ease; }
+.topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: hsl(var(--paper) / .34); -webkit-backdrop-filter: blur(2px) saturate(110%); backdrop-filter: blur(2px) saturate(110%); opacity: 0; transition: opacity .24s ease; }
 html.light .topnav-backdrop { background: hsl(var(--paper) / .28); }
 .topnav-backdrop.is-open { opacity: 1; pointer-events: auto; }
 .topnav-surface { position: relative; z-index: 1; width: 100%; border-bottom: 1px solid transparent; background-color: transparent; transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease; }
@@ -792,13 +792,13 @@ html.light .ll-modal { border-color: hsl(0 0% 100% / .9); background: linear-gra
   body:has([data-date-actions-open="true"]) .site-header,
   .page-content:has([data-date-actions-open="true"]) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])),
   .page-content :has([data-date-actions-open="true"]) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])) {
-    filter: blur(5px) !important;
+    filter: blur(2px) !important;
     pointer-events: none;
   }
   body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .site-header,
   .page-content:has([data-date-actions-open="true"] .glass-date-calendar-panel) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])),
   .page-content :has([data-date-actions-open="true"] .glass-date-calendar-panel) > :not([data-date-actions-open="true"], :has([data-date-actions-open="true"])) {
-    filter: blur(5px) !important;
+    filter: blur(2px) !important;
   }
   .topnav-left, .topnav-links { width: 100%; }
   .topnav-links { gap: 0; }
@@ -1672,4 +1672,10 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
 }
 
-@media (width < 640px) { .mobile-quick-backdrop {-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);background:rgb(0 0 0 / .10);} }
+@media (width < 640px) { .mobile-quick-backdrop {-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);background:rgb(0 0 0 / .10);} }
+
+@media (width < 640px) {
+ body:has(.mobile-quick-backdrop.is-open) .mobile-page-header,
+ body:has(.mobile-date-floating-panel) .mobile-page-header {z-index:95;filter:none!important;backdrop-filter:none!important;}
+ body:has(.mobile-date-floating-panel) .mobile-page-header-slot {filter:none!important;}
+}
