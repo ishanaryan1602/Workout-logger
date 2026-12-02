@@ -1626,23 +1626,3 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action svg {transform:none!important;}
   .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;}
 }
-
-/* Dedicated circular contextual action, with quiet directional elevation. */
-@media (width < 640px) {
-  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus) {
-    --nav-unit:calc((100% - 66px)/5.7);
-  }
-  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus,
-  .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action:not(.is-open) {
-    flex:0 0 46px; width:46px; height:46px;
-    background:color-mix(in srgb, hsl(var(--purple)) 24%, hsl(var(--paper)));
-    color:hsl(var(--purple));
-    box-shadow:2px 3px 5px rgb(0 0 0 / .10);
-  }
-  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {
-    opacity:0;
-  }
-  body:has([data-date-actions-open="true"] .mobile-date-floating-panel) .mobile-nav-pill > .mobile-nav-plus[data-date-picker-close="true"] {
-    background:color-mix(in srgb, hsl(var(--purple)) 24%, hsl(var(--paper)))!important;
-  }
-}
