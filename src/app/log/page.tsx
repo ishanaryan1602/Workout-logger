@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import type { Route } from "next";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, isSameDay, parseISO } from "date-fns";
@@ -97,7 +99,7 @@ export default function LogPage() {
   const isToday = isSameDay(summaryDate, today);
   const summaryDateKey = format(summaryDate, "yyyy-MM-dd");
   const loggedWorkout = workouts.find((workout) =>
-    isSameDay(parseISO(workout.startedAt), summaryDate)
+    workout.status === "completed" && isSameDay(parseISO(workout.startedAt), summaryDate)
   );
   const scheduledWorkout = WORKOUT_BY_WEEKDAY[summaryDate.getDay()];
   const workoutKey = loggedWorkout?.dayKey ?? scheduledWorkout;
@@ -107,7 +109,10 @@ export default function LogPage() {
   const setCount = loggedWorkout
     ? loggedWorkout.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0)
     : workoutTemplate?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
-  const measurementLogged = items.some((measurement) => isSameDay(parseISO(measurement.measuredAt), summaryDate));
+  const loggedMeasurement = items.find((measurement) => isSameDay(parseISO(measurement.measuredAt), summaryDate));
+  const measurementLogged = Boolean(loggedMeasurement);
+  const workoutHref = loggedWorkout ? `/workouts/${loggedWorkout.dayKey}/history/${loggedWorkout.id}` : workoutKey ? `/workouts/${workoutKey}?date=${summaryDateKey}` : "/training?section=workouts&mode=log";
+  const measurementHref = loggedMeasurement ? `/measurements?view=${loggedMeasurement.id}` : `/measurements?date=${summaryDateKey}`;
   const checkInDay = summaryDate.getDay() === 6;
   const measurementStatus = measurementLogged
     ? (isToday ? "Logged today" : "Logged")
@@ -131,7 +136,7 @@ export default function LogPage() {
     {active === "calendar" && <div className={loading ? "contents max-sm:hidden" : "contents"}><Calendar selectedDate={selectedDate} markedDates={markedDates} measurementDates={markedDates} workoutDates={workouts.filter((item) => item.status === "completed").map((item) => parseISO(item.startedAt))} entries={calendarEntries} onDateSelect={selectDate} /></div>}
     {active === "calendar" && !loading && (
       <section aria-label={isToday ? "Today in Training" : "Training on " + format(summaryDate, "d MMMM yyyy")} aria-live="polite" className="training-calendar-summary mt-[38px] space-y-5 px-[9px] sm:hidden">
-        <div>
+        <Link href={workoutHref as Route} onClick={(event) => { if (!workoutKey) { event.preventDefault(); selectSection("workouts"); setWorkoutLogMode(true); window.history.replaceState(null, "", workoutHref); } else notifyRouteNavigation(); }} className="block">
           <h2 className="border-l-2 border-purple pl-3 text-sm font-semibold text-ink">Workout</h2>
           <div key={"workout-" + summaryDateKey} className="training-summary-content">
             <p className="mt-2 pl-3 text-sm font-medium text-ink">{workoutLabel}</p>
@@ -141,8 +146,8 @@ export default function LogPage() {
                 : `Next session: ${WORKOUT_TEMPLATE["push-a"].label}`}
             </p>
           </div>
-        </div>
-        <div>
+        </Link>
+        <Link href={measurementHref as Route} onClick={notifyRouteNavigation} className="block">
           <h2 className="border-l-2 border-purple pl-3 text-sm font-semibold text-ink">Measurement</h2>
           <div key={"measurement-" + summaryDateKey} className="training-summary-content">
             <p className="mt-2 pl-3 text-sm text-muted">{measurementStatus}</p>
@@ -152,7 +157,7 @@ export default function LogPage() {
               </p>
             )}
           </div>
-        </div>
+        </Link>
       </section>
     )}
     {active === "measurement-history" && <MeasurementHistory onViewCalendar={() => selectSection("calendar")} />}
