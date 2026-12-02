@@ -1537,3 +1537,8 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
    transform:none!important; visibility:visible!important; filter:none!important; z-index:81!important;
  }
 }
+
+@media (width < 640px) {
+ body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-pill {pointer-events:none!important;}
+ body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-pill [data-history-modal-close="true"] {pointer-events:auto!important;}
+}
