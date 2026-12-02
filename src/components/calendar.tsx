@@ -247,7 +247,7 @@ export function CalendarField({ name = "measuredAt", initial }: { name?: string;
         {(() => {
           const indicatorDay = hoveredDay ?? draft;
           const indicatorIndex = indicatorDay ? days.findIndex((day) => isSameDay(day, indicatorDay)) : -1;
-          if (indicatorIndex < 0 || !isSameMonth(indicatorDay, month)) return null;
+          if (!indicatorDay || indicatorIndex < 0 || !isSameMonth(indicatorDay, month)) return null;
           const column = indicatorIndex % 7;
           const row = Math.floor(indicatorIndex / 7);
           return <span aria-hidden="true" className="pointer-events-none absolute h-1 w-1 rounded-full bg-purple max-sm:hidden transition-[left,top] duration-200 ease-out" style={{ left: `${((column + 0.5) / 7) * 100}%`, top: `${32 + row * 32 + 25}px`, transform: "translateX(-50%)" }} />;
