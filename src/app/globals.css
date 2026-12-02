@@ -1566,3 +1566,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 @keyframes nav-confirm-expand {from {clip-path:inset(calc(100% - 60px) 0 0 0 round 30px);} to {clip-path:inset(0 round 30px);}}
 @media (prefers-reduced-motion:reduce) {.mobile-nav-pill.is-confirming-delete,.mobile-nav-confirm-content {animation:none;}}
+
+@media (width < 640px) {
+ .mobile-bottom-nav .mobile-nav-pill {--nav-unit:calc((100% - 20px)/5.7);}
+ .mobile-bottom-nav > .mobile-nav-detached {width:60px;height:60px;flex:0 0 60px;display:grid;place-items:center;align-self:flex-end;}
+ html.light body .mobile-bottom-nav > .mobile-nav-detached {box-shadow:0 3px 8px rgb(15 23 42 / .07),0 8px 24px rgb(15 23 42 / .13);}
+ .mobile-bottom-nav .mobile-nav-pill::before {width:calc(var(--nav-unit)*2.7);}
+ .mobile-bottom-nav .mobile-nav-pill:not(:has(> .is-active))::before {opacity:0;}
+ body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-detached[data-history-modal-close="true"],body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .mobile-nav-detached[data-date-picker-close="true"] {pointer-events:auto!important;}
+}

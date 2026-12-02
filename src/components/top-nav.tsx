@@ -15,13 +15,11 @@ import {
   Clock7,
   Landmark,
   Notebook,
-  UserRoundMinus,
   Layers,
   LogOut,
   Palette,
   Ruler,
 } from "lucide-react";
-import { useAuth } from "@/components/auth-provider";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import {
   WORKOUT_TEMPLATE,
@@ -202,7 +200,6 @@ const dropdownIcons = {
 } as const;
 
 export function TopNav() {
-  const { user, signOut } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
@@ -259,7 +256,7 @@ export function TopNav() {
     window.dispatchEvent(new Event("form:request-workout-record-mode"));
     return () => window.removeEventListener("form:workout-record-mode",sync);
   },[pathname]);
-  const QuickIcon = datePickerOpen || deleteModal.open ? X : selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
+  const QuickIcon = datePickerOpen || deleteModal.open ? X : selectedWorkout || workoutRecord ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -626,7 +623,7 @@ export function TopNav() {
     <div className="mobile-bottom-nav sm:hidden">
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen && !confirmRecordDelete ? "is-open" : ""}`} inert={!quickOpen || confirmRecordDelete}>
-        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : settingsAction ? <button type="button" onClick={() => {setQuickOpen(false);void signOut();}}><UserRoundMinus size={19}/>Sign out</button> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
+        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
         <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
@@ -641,14 +638,13 @@ export function TopNav() {
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
-        {section.key === "settings" && user && <button type="button" onClick={() => {setMobileSection(null);void signOut();}}><UserRoundMinus size={19}/>Log out</button>}
       </div>)}
       <nav className={`mobile-nav-pill ${confirmRecordDelete ? "is-confirming-delete" : ""}`} aria-label={confirmRecordDelete ? "Delete confirmation" : "Mobile navigation"}>
       {confirmRecordDelete ? <div className="mobile-nav-confirm-content" role="group" aria-label="Confirm workout deletion"><div className="px-3 py-2 text-left"><p className="text-sm font-semibold text-ink">Delete this workout?</p><p className="mt-1 text-xs text-muted">This action cannot be undone.</p>{recordDeleteError && <p className="mt-2 text-xs text-negative" role="alert">Could not delete. Try again.</p>}<div className="mt-4 flex justify-between gap-2"><button type="button" disabled={recordDeleteBusy} onClick={()=>{setConfirmRecordDelete(false);setRecordDeleteError(false);setQuickOpen(true);}}>Cancel</button><button type="button" disabled={recordDeleteBusy} onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}><span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span></button></div></div></div> : <>
-        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? ClipboardList : Settings; const active = !quickOpen && !deleteModal.open && !datePickerOpen && (mobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
-      <button type="button" className={`mobile-nav-item mobile-nav-plus ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}>{deleteModal.open || datePickerOpen ? <Plus size={22} className="modal-close-rotate"/> : quickOpen && QuickIcon !== Plus ? <X size={22} className="context-action-close"/> : <QuickIcon size={22}/>}</button>
+        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? ClipboardList : Settings; const active = (mobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
       </>}
       </nav>
+      {!confirmRecordDelete && (!settingsAction || datePickerOpen || deleteModal.open) && <button type="button" className={`mobile-nav-plus mobile-nav-detached ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}>{deleteModal.open || datePickerOpen ? <Plus size={22.4} className="modal-close-rotate"/> : quickOpen && QuickIcon !== Plus ? <X size={22.4} className="context-action-close"/> : <QuickIcon size={22.4}/>}</button>}
     </div>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
       <div
@@ -829,26 +825,6 @@ export function TopNav() {
                         </span>
                       </Link>
                     ))}
-                  {section.key === "settings" && user && (
-                    <button
-                      type="button"
-                      tabIndex={isActivePanel ? undefined : -1}
-                      onClick={() => {
-                        closeMenu();
-                        void signOut();
-                      }}
-                      className="topnav-dropdown-item text-left min-[1281px]:!hidden"
-                    >
-                      <span className="topnav-dropdown-main">
-                        <span className="topnav-dropdown-icon">
-                          <UserRoundMinus className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
-                        </span>
-                        <span className="topnav-dropdown-copy">
-                          <strong>Log out</strong>
-                        </span>
-                      </span>
-                    </button>
-                  )}
                 </div>
               );
             })}
