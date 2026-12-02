@@ -385,6 +385,12 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
     return () => window.removeEventListener("form:open-record-date",show);
   },[navbarActions,onDateSelect,date]);
   const showCalendarHeader = open && panel === "calendar";
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.dispatchEvent(new CustomEvent("form:date-picker-state",{detail:showCalendarHeader}));
+    window.addEventListener("form:close-date-picker",close);
+    return () => {window.removeEventListener("form:close-date-picker",close);window.dispatchEvent(new CustomEvent("form:date-picker-state",{detail:false}));};
+  },[showCalendarHeader]);
   const pillMode = !open ? "date" : panel === "calendar" ? "month" : "actions";
   const dateLabel = label ?? format(date, "EEEE, d MMMM yyyy");
   const monthLabel = format(calendarMonth, "MMMM yyyy");
@@ -412,6 +418,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
   useEffect(() => {
     if (!open) return;
     const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest("[data-date-picker-close]")) return;
       if (event.target instanceof Node && !dateControlRef.current?.contains(event.target)) setOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
