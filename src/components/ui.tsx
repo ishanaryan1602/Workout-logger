@@ -2,6 +2,7 @@
 import { cn } from "@/lib/utils";
 import type { Route } from "next";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 export function Button({children,className,type="button",variant="primary",...props}:{children:React.ReactNode;className?:string;type?:"button"|"submit";variant?:"primary"|"outline"|"ghost"}&React.ButtonHTMLAttributes<HTMLButtonElement>){return <button type={type} className={cn("inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple",variant==="primary"&&"card-btn",variant==="outline"&&"card-btn-secondary",variant==="ghost"&&"text-muted hover:bg-panel/45 hover:text-ink",className)} {...props}>{children}</button>}
@@ -30,8 +31,26 @@ export function HeroSplit({left,right,className}:{left:React.ReactNode;right:Rea
 export function StatCard({label,icon,iconTone="purple",value,valueClassName,meta}:{label:string;icon:React.ReactNode;iconTone?:"positive"|"purple"|"caution";value:React.ReactNode;valueClassName?:string;meta:React.ReactNode}){return <div className="frost-card rounded-[1.5rem] p-5"><div className="flex items-center gap-2 text-sm text-muted"><span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg",iconTone==="positive"&&"bg-positive/15 text-positive",iconTone==="purple"&&"bg-purple/15 text-purple",iconTone==="caution"&&"bg-caution/15 text-caution")}>{icon}</span>{label}</div><p className={cn("mt-4 text-3xl font-medium tracking-tight",valueClassName)}>{value}</p><p className="mt-2 text-sm text-muted">{meta}</p></div>}
 
 export function MobilePageHeader({title,backHref="/"}:{title:React.ReactNode;backHref?:string}) {
- return <header className="mobile-page-header mb-5 grid shrink-0 grid-cols-[36px_minmax(0,1fr)_36px] items-center gap-2 sm:hidden">
+ const [mode,setMode] = useState<"top"|"hidden"|"shown">("top");
+ useEffect(() => {
+   let last = Math.max(0,window.scrollY);
+   let source: EventTarget | null = null;
+   const scroll = (event: Event) => {
+     if (!window.matchMedia("(width < 640px)").matches) return;
+     const target = event.target;
+     const y = Math.max(0,target instanceof HTMLElement && target !== document.documentElement && target !== document.body ? target.scrollTop : window.scrollY);
+     if (source !== target) { source = target; last = y; if (y <= 8) setMode("top"); return; }
+     if (y <= 8) { setMode("top"); last = y; return; }
+     if (Math.abs(y-last) < 8) return;
+     setMode(y > last ? "hidden" : "shown");
+     last = y;
+   };
+   window.addEventListener("scroll",scroll,{capture:true,passive:true});
+   return () => window.removeEventListener("scroll",scroll,true);
+ },[title,backHref]);
+ return <div className="mobile-page-header-slot mb-5 h-9 shrink-0 sm:hidden">
+ <header data-scroll-mode={mode} className="mobile-page-header grid grid-cols-[36px_minmax(0,1fr)_36px] items-center gap-2">
  <Link href={backHref as Route} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full border border-line/50 bg-paper text-ink shadow-sm"><ChevronLeft size={19}/></Link>
  <h1 className="text-center text-[15px] font-semibold leading-tight text-ink">{title}</h1><span aria-hidden="true"/>
- </header>;
+ </header></div>;
 }
