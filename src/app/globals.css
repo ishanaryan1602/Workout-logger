@@ -1379,3 +1379,15 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item > span {display:block;white-space:nowrap;min-width:0;flex-shrink:1;}
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active > span {max-width:90px;opacity:1;margin-left:5px;}
 }
+
+/* Match the native Phone tab bar's screen insets on iPhone. */
+@media (width < 640px) {
+ .mobile-bottom-nav {
+   left:max(20px,env(safe-area-inset-left));
+   right:max(20px,env(safe-area-inset-right));
+   bottom:max(21px,env(safe-area-inset-bottom));
+ }
+ body .page-content,body:has(.dashboard-page) .page-content {
+   padding-bottom:calc(93px + env(safe-area-inset-bottom))!important;
+ }
+}
