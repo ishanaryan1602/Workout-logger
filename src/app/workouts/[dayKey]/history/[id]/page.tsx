@@ -268,6 +268,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
               <GlassTableCard
                 id={exercise.exerciseId}
                 style={revealStyle}
+                className="history-detail-bordered"
                 columns={4}
                 active={isActiveExercise}
                 onSelect={() => selectExercise(exercise.exerciseId)}
