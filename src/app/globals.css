@@ -1416,3 +1416,16 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
  .mobile-quick-backdrop.is-open {transition-delay:0s;}
  .mobile-nav-plus svg {transition:transform 420ms cubic-bezier(.4,0,.2,1);}
 }
+
+/* Light mode: quiet card edges and layered elevation. */
+html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calendar-card) {
+ border-color:transparent;
+ box-shadow:0 2px 5px rgb(15 23 42 / .035),0 8px 24px rgb(15 23 42 / .075);
+}
+html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calendar-card):hover {
+ border-color:transparent;
+}
+html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calendar-card):focus-visible {
+ outline:2px solid hsl(var(--purple));
+ outline-offset:2px;
+}
