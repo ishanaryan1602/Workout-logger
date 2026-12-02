@@ -134,6 +134,8 @@ export function DashboardWorkout({
   const [draft, setDraft] = useState<WorkoutDraft | null>();
   const [open, setOpen] = useState(false);
   const [paused, setPaused] = useState(false);
+  const restoredDraftId = useRef<string | null>(null);
+  const presentationKey = `form:workout-presentation:${userId}`;
   const footerActionsRef = useRef<HTMLDivElement>(null);
   const finishEndRef = useRef<HTMLDivElement>(null);
   const [finishDocked, setFinishDocked] = useState(true);
@@ -154,11 +156,30 @@ export function DashboardWorkout({
 
   useEffect(() => {
     const subscription = liveQuery(() => readWorkoutDraft(userId)).subscribe({
-      next: (saved) => setDraft(saved ?? null),
+      next: (saved) => {
+        if (saved && restoredDraftId.current !== saved.id) {
+          restoredDraftId.current = saved.id;
+          let paused = false;
+          try { paused = sessionStorage.getItem(presentationKey) === saved.id; } catch {}
+          setOpen(true);
+          setPaused(paused);
+        } else if (!saved) {
+          restoredDraftId.current = null;
+        }
+        setDraft(saved ?? null);
+      },
       error: () => setError("Could not open workout storage on this device."),
     });
     return () => subscription.unsubscribe();
-  }, [userId]);
+  }, [userId, presentationKey]);
+
+  useEffect(() => {
+    if (!draft || !open) return;
+    try {
+      if (paused) sessionStorage.setItem(presentationKey, draft.id);
+      else sessionStorage.removeItem(presentationKey);
+    } catch {}
+  }, [draft, open, paused, presentationKey]);
 
   useEffect(() => {
     const db = getLocalDatabase();
