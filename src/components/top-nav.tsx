@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { format, isValid, parseISO } from "date-fns";
 import {
-  House, Settings, ClipboardList, Plus, Settings2, Check, X,
+  House, Settings, ClipboardList, Plus, Settings2, Check, X, Ellipsis, Pencil, Eye, Trash2,
   CalendarDays,
   ClipboardPlus,
   DatabaseBackup,
@@ -206,7 +206,7 @@ export function TopNav() {
   const router = useRouter();
   const [quickOpen, setQuickOpen] = useState(false);
   const [trainingSection,setTrainingSection] = useState("");
-  const [historyContext,setHistoryContext] = useState<{kind:string;loading:boolean;failed:boolean;months:{key:string;label:string}[];activeMonth:string|null}|null>(null);
+  const [historyContext,setHistoryContext] = useState<{kind:string;loading:boolean;failed:boolean;months:{key:string;label:string}[];activeMonth:string|null;selected?:{id:string;editHref:string;viewHref:string}|null}|null>(null);
   useEffect(() => {
     const sync = () => {setTrainingSection(new URLSearchParams(window.location.search).get("section") ?? "calendar");setQuickOpen(false);window.dispatchEvent(new Event("form:request-history-context"));};
     const receive = (event: Event) => setHistoryContext((event as CustomEvent).detail);
@@ -221,7 +221,16 @@ export function TopNav() {
   const emptyMeasurement = historyKind === "measurement" && currentHistory && !currentHistory.loading && !currentHistory.failed && !currentHistory.months.length;
   const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|legs-b)\/details\/?$/);
   const settingsAction = pathname.startsWith("/settings");
-  const QuickIcon = settingsAction ? UserRoundMinus : detailMatch || emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
+  const selectedWorkout = historyKind === "workout" ? currentHistory?.selected : null;
+  const workoutRecord = /^\/workouts\/[^/]+\/history\/[^/]+\/?$/.test(pathname);
+  const [recordEditing,setRecordEditing] = useState(false);
+  useEffect(() => {
+    const sync = (event: Event) => setRecordEditing(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener("form:workout-record-mode",sync);
+    window.dispatchEvent(new Event("form:request-workout-record-mode"));
+    return () => window.removeEventListener("form:workout-record-mode",sync);
+  },[pathname]);
+  const QuickIcon = selectedWorkout || workoutRecord ? Ellipsis : settingsAction ? UserRoundMinus : detailMatch || emptyMeasurement ? ClipboardPlus : historyKind ? Settings2 : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -588,7 +597,13 @@ export function TopNav() {
     <div className="mobile-bottom-nav sm:hidden">
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${quickOpen ? "is-open" : ""}`} inert={!quickOpen}>
-        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : settingsAction ? <button type="button" onClick={() => {setQuickOpen(false);void signOut();}}><UserRoundMinus size={19}/>Sign out</button> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ClipboardPlus size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : historyKind ? <>
+        {pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","discard","finish"].indexOf(a.action)-["resume","discard","finish"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Dumbbell size={19}/> : item.action === "discard" ? <LogOut size={19}/> : <ClipboardPlus size={19}/>} {item.label}</button>) : settingsAction ? <button type="button" onClick={() => {setQuickOpen(false);void signOut();}}><UserRoundMinus size={19}/>Sign out</button> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ClipboardPlus size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
+        <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
+        <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
+        <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
+        </> : workoutRecord ? <>
+        {(recordEditing ? ["Change date","Update","Cancel"] : ["Edit","Cancel"]).map(label=><button key={label} type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));}}>{label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" ? <X size={19}/> : label === "Edit" ? <Pencil size={19}/> : <Check size={19}/>} {label}</button>)}
+        </> : historyKind ? <>
         {[{key:null,label:"All months"},...(currentHistory?.months ?? [])].map(month => <button key={month.key ?? "all"} type="button" aria-pressed={(currentHistory?.activeMonth ?? null) === month.key} onClick={() => {window.dispatchEvent(new CustomEvent("form:select-history-month",{detail:month.key}));setQuickOpen(false);}}><CalendarDays size={19}/><span className="flex-1">{month.label}</span>{(currentHistory?.activeMonth ?? null) === month.key && <Check size={16}/>}</button>)}
         </> : <>
         <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
