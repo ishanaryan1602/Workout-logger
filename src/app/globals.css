@@ -1476,3 +1476,10 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
     font-size: 10px;
   }
 }
+
+@media (width < 640px) {
+  html body .workout-table-card.history-detail-bordered,
+  html.light body .workout-table-card.history-detail-bordered {
+    border: 1px solid hsl(var(--line) / .65);
+  }
+}
