@@ -1461,3 +1461,18 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 @media (width < 640px) and (prefers-reduced-motion: reduce) {
   .mobile-swipe-grid:is(.month-slide-next,.month-slide-previous) { animation: none !important; }
 }
+
+@media (width < 640px) {
+  html.light body .history-entry-stagger:has(.history-expand-toggle[aria-expanded="true"]) .frost-card {
+    box-shadow: 0 2px 5px rgb(15 23 42 / .065), 0 6px 12px rgb(15 23 42 / .12);
+  }
+  .workout-detail .workout-set-table tbody > tr + tr {
+    border-color: hsl(var(--line) / .25);
+  }
+  .workout-detail .workout-set-table td:is(:nth-child(2), :nth-child(3)).tabular-nums {
+    font-size: 12px;
+  }
+  .workout-detail .workout-set-table td.tabular-nums > span.text-xs {
+    font-size: 10px;
+  }
+}
