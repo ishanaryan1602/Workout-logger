@@ -1,6 +1,6 @@
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
 import { SidebarGrid } from "@/components/section-sidebar";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, MobilePageHeader } from "@/components/ui";
 
 export function DetailLayout({
   backHref,
@@ -18,7 +18,7 @@ export function DetailLayout({
   children,
   scrollable = false,
   showHeader = false,
-  showMobileTitle = false,
+
 }: {
   backHref: string;
   backLabel: string;
@@ -46,9 +46,11 @@ export function DetailLayout({
 
   return (
     <div className="workout-detail training-page mx-auto flex min-h-0 w-full flex-col max-sm:px-[6px]">
+      <MobilePageHeader title={headingTitle} backHref={breadcrumbSectionHref ?? backHref} />
       <PageHeader
         title={headingTitle}
-        showMobileTitle={showMobileTitle}
+        showMobileTitle={false}
+        className="max-sm:hidden"
         description={description}
         breadcrumbs={
           <Breadcrumbs
