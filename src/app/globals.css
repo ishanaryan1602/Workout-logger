@@ -1310,7 +1310,7 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
 
 @media (width < 640px) {
  .mobile-nav-plus {width:60px;height:60px;}
- .mobile-quick-menu:not(.mobile-section-menu) {left:auto;right:0;width:220px;}
+ .mobile-quick-menu:not(.mobile-section-menu) {left:0;right:0;width:auto;}
  .mobile-quick-menu :is(a,button) {border:0;border-radius:0;background:none;box-shadow:none;}
  .mobile-quick-menu {gap:0;}
  .mobile-quick-menu :is(a,button) + :is(a,button) {border-top:1px solid hsl(var(--line)/.55);}
@@ -1617,14 +1617,14 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 
 @media (width < 640px) {
   .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {opacity:1;}
-  .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;transform-origin:bottom right;}
+  .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;transform-origin:bottom right;}
   .mobile-bottom-nav .mobile-signout-menu > button {white-space:nowrap;}
 }
 
 @media (width < 640px) {
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action:not(.is-open) {color:hsl(var(--muted));}
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action svg {transform:none!important;}
-  .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;}
+  .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;}
 }
 
 /* Stable icon layers and shared calendar motion. */
@@ -1670,4 +1670,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-bottom-nav .mobile-nav-pill:not(.is-confirming-delete) {height:63.3px;}
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item,
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
+}
+
+/* All mobile navbar mega menus share the navbar's horizontal bounds. */
+@media (width < 640px) {
+ .mobile-bottom-nav .mobile-quick-menu,
+ .mobile-bottom-nav .mobile-quick-menu:not(.mobile-section-menu),
+ .mobile-bottom-nav .mobile-section-menu,
+ .mobile-bottom-nav .mobile-signout-menu {left:0;right:0;width:auto;max-width:100%;box-sizing:border-box;transform-origin:bottom center;}
 }
