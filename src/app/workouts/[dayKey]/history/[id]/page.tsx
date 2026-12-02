@@ -7,7 +7,7 @@ import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { WORKOUT_TEMPLATE } from "@/features/workouts/data/template";
-import { getWorkoutById, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
+import { getWorkoutById, listWorkouts, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -75,6 +75,15 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const [hasToggledEdit, setHasToggledEdit] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, DraftSet[]>>({});
   const [draftDate, setDraftDate] = useState("");
+  const [completedWorkoutDates, setCompletedWorkoutDates] = useState<Date[]>([]);
+  useEffect(() => {
+    if (!isEditing) return;
+    let cancelled = false;
+    void listWorkouts().then((sessions) => {
+      if (!cancelled) setCompletedWorkoutDates(sessions.filter((session) => session.completedAt || session.status === "completed").map((session) => new Date(session.startedAt)));
+    }).catch(() => { /* Date editing remains available without history markers. */ });
+    return () => {cancelled = true;};
+  }, [isEditing]);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", `${workout?.id}-${isEditing}`);
@@ -273,6 +282,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           title="Workout actions"
           navbarActions
           actions={actions}
+          workoutDates={completedWorkoutDates}
           onDateSelect={isEditing ? (nextDate) => setDraftDate(format(nextDate, "yyyy-MM-dd")) : undefined}
         />
         {workout.exercises.map((exercise, exerciseIndex) => {

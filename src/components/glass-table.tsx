@@ -358,11 +358,12 @@ export function GlassExerciseLabel({ name, first, style }: { name: string; first
   );
 }
 
-export function GlassDatePill({ date, title, actions, onDateSelect, label, align = "center", navbarActions = false }: {
+export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates = [], label, align = "center", navbarActions = false }: {
   date: Date;
   title: string;
   actions: ReactNode;
   onDateSelect?: (date: Date) => void;
+  workoutDates?: Date[];
   label?: string;
   align?: "center" | "end";
   navbarActions?: boolean;
@@ -374,6 +375,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
   const [calendarDirection, setCalendarDirection] = useState<"stack" | "next" | "previous">("stack");
   const [labelWidth, setLabelWidth] = useState<number>();
   const panelId = useId();
+  const calendarSwipeStart = useRef<number | null>(null);
   const dateControlRef = useRef<HTMLDivElement>(null);
   const pillButtonRef = useRef<HTMLButtonElement>(null);
   const labelMeasureRef = useRef<HTMLSpanElement>(null);
@@ -563,18 +565,38 @@ export function GlassDatePill({ date, title, actions, onDateSelect, label, align
             panel === "calendar" ? "w-[25rem]" : "w-44"
           )}>
           {panel === "calendar" ? (
-            <div role="group" aria-label="Choose date" className="glass-date-calendar-panel -m-5 max-h-[calc(100dvh-8rem)] overflow-y-auto p-5">
-              <Calendar
-                month={calendarMonth}
-                selectedDate={date}
-                showMarkers={false}
-                hideHeader
-                monthTransition={calendarDirection}
-                onDateSelect={(nextDate) => {
-                  onDateSelect?.(nextDate);
-                  setOpen(false);
+            <div role="group" aria-label="Choose date" className="glass-date-calendar-panel mobile-date-floating-panel max-h-[calc(100dvh-8rem)] overflow-y-auto p-4">
+              <p className="mb-3 text-center text-sm font-semibold tracking-tight">{format(calendarMonth, "MMMM yyyy")}</p>
+              <div
+                onTouchStart={(event) => {calendarSwipeStart.current = event.touches[0]?.clientX ?? null;}}
+                onTouchEnd={(event) => {
+                  const start = calendarSwipeStart.current;
+                  calendarSwipeStart.current = null;
+                  if (start === null) return;
+                  const dx = (event.changedTouches[0]?.clientX ?? start) - start;
+                  if (Math.abs(dx) < 55) return;
+                  if (dx < 0 && !canGoForward) return;
+                  setCalendarDirection(dx < 0 ? "next" : "previous");
+                  setCalendarMonth((current) => dx < 0 ? addMonths(current, 1) : subMonths(current, 1));
                 }}
-              />
+                onTouchCancel={() => {calendarSwipeStart.current = null;}}
+              >
+                <Calendar
+                  month={calendarMonth}
+                  selectedDate={date}
+                  workoutDates={workoutDates}
+                  showSyncStatus={false}
+                  hideHeader
+                  monthTransition={calendarDirection}
+                  onDateSelect={(nextDate) => {
+                    onDateSelect?.(nextDate);
+                    setReturningFromCalendar(true);
+                    setPanel("actions");
+                    setOpen(false);
+                    window.dispatchEvent(new Event("form:date-picker-selected"));
+                  }}
+                />
+              </div>
             </div>
           ) : (
             <div role="group" aria-label={title} className={cn("frost-card grid gap-2 rounded-2xl p-3 [&>a]:justify-center [&>a]:text-center", returningFromCalendar && "glass-date-actions-return")}

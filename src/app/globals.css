@@ -1575,3 +1575,42 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-bottom-nav .mobile-nav-pill:not(:has(> .is-active))::before {opacity:0;}
  body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-detached[data-history-modal-close="true"],body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .mobile-nav-detached[data-date-picker-close="true"] {pointer-events:auto!important;}
 }
+
+/* Workout date picker: anchor the calendar above the integrated mobile navigation. */
+@media (width < 640px) {
+  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {
+    position:relative; flex:1 1 0; width:auto; height:46px; min-width:0;
+    border:0; box-shadow:none; background:transparent; display:flex;
+    align-items:center; justify-content:center; color:hsl(var(--purple));
+  }
+  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open {
+    color:hsl(var(--purple));
+  }
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open) > .mobile-nav-item {
+    flex-grow:1;
+  }
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {
+    opacity:1; width:calc((100% - 20px)/5);
+    left:calc(14px + (100% - 20px)*.8);
+  }
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus) {--nav-unit:calc((100% - 20px)/6.7);}
+  [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) {
+    position:fixed; top:auto; bottom:calc(94px + env(safe-area-inset-bottom));
+    left:max(20px, env(safe-area-inset-left)); right:max(20px, env(safe-area-inset-right));
+    width:auto!important; max-width:none; margin:0; z-index:78;
+    transform:none!important; transform-origin:bottom center!important;
+    border:1px solid hsl(var(--line)); border-radius:24px;
+    background:hsl(var(--paper)); box-shadow:0 8px 30px #00000020;
+  }
+  [data-date-actions-open="true"]:has(.mobile-date-floating-panel) > div:first-child {visibility:hidden;}
+  .mobile-date-floating-panel {padding:16px; margin:0; max-height:calc(100dvh - 174px);}
+  .mobile-date-floating-panel .mobile-calendar-card {
+    background:transparent!important; border:0!important; box-shadow:none!important;
+    border-radius:0!important; padding:0!important; overflow:visible!important;
+  }
+  .mobile-date-floating-panel .calendar-grid-cell {padding:0;}
+  body:has(.mobile-date-floating-panel) .mobile-bottom-nav {z-index:90;}
+  body:has([data-date-actions-open="true"] .mobile-date-floating-panel) .mobile-nav-pill [data-date-picker-close="true"] {
+    pointer-events:auto!important; color:hsl(var(--purple))!important;
+  }
+}

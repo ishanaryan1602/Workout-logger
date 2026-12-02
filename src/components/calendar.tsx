@@ -26,6 +26,7 @@ export type CalendarProps = {
   measurementDates?: Date[];
   entries?: CalendarEntry[];
   showMarkers?: boolean;
+  showSyncStatus?: boolean;
   hideHeader?: boolean;
   monthTransition?: "stack" | "compact" | "next" | "previous";
   layout?: "stack" | "compact";
@@ -75,7 +76,7 @@ function CalendarAgenda({ month, entries, workoutDates, measurementDates, select
 }
 
 /** A reusable month calendar for date-based features across FORM. */
-export function Calendar({ initialMonth = startOfToday(), month: controlledMonth, selectedDate, markedDates = [], workoutDates = [], measurementDates = markedDates, entries = [], showMarkers = true, hideHeader = false, monthTransition, layout: controlledLayout, variant = "default", onLayoutChange, onDateSelect }: CalendarProps) {
+export function Calendar({ initialMonth = startOfToday(), month: controlledMonth, selectedDate, markedDates = [], workoutDates = [], measurementDates = markedDates, entries = [], showMarkers = true, showSyncStatus = true, hideHeader = false, monthTransition, layout: controlledLayout, variant = "default", onLayoutChange, onDateSelect }: CalendarProps) {
   const [internalMonth, setInternalMonth] = useState(startOfMonth(initialMonth));
   const month = controlledMonth ? startOfMonth(controlledMonth) : internalMonth;
   const [hoveredDate, setHoveredDate] = useState<Date | undefined>();
@@ -136,7 +137,7 @@ export function Calendar({ initialMonth = startOfToday(), month: controlledMonth
   }, [month, layout]);
 
   return <div className={isMini ? "flex h-full w-full flex-col" : "w-full"} onMouseLeave={() => setHoveredDate(undefined)}>
-    {showMarkers && <div className="flex justify-end"><SyncStatus contextual /></div>}
+    {showMarkers && showSyncStatus && <div className="flex justify-end"><SyncStatus contextual /></div>}
     {!isMini && !hideHeader && (
       <div className={`${swipeEnabled ? "hidden sm:flex" : "flex"} items-center justify-center gap-6 pb-4 pt-0 sm:gap-24 sm:pb-[50px]`}>
         <button type="button" aria-label="Previous month" onClick={() => { setInternalTransition("previous"); moveMonth("previous"); }} className="card-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-ink"><svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="m15 18-6-6 6-6" /></svg></button>
