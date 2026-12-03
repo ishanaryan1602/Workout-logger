@@ -123,7 +123,9 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
     </>
   ) : (
     <>
-      <CancelButton fallbackHref={existing ? "/training?section=measurement-history" : "/training?section=calendar"} disabled={loading} />
+      <div data-measurement-form-cancel className="contents">
+        <CancelButton fallbackHref={existing ? "/training?section=measurement-history" : "/training?section=calendar"} disabled={loading} />
+      </div>
       <button type="button" data-open-date-picker className="card-btn-secondary h-10 rounded-xl px-3 text-sm font-medium sm:hidden">
         Choose date
       </button>
@@ -145,7 +147,7 @@ export function MeasurementForm({ date, existing, readOnly = false, onSaved }: {
   );
 
   return (
-    <form action={submit} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
+    <form action={submit} data-measurement-log-form={!readOnly ? "true" : undefined} className="flex min-h-0 w-full flex-1 flex-col justify-between pb-0">
       <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={scrollRef} className="measurement-scroll measurement-page-fields max-sm:-mx-[22px] -mt-4 min-h-0 overflow-y-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
           <GlassDatePill date={date} title="Measurement actions" actions={actions}

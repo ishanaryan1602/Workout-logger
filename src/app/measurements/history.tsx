@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { format, parseISO } from "date-fns";
 import { HistoryTimeline } from "@/components/history-timeline";
 import { deleteMeasurement, listMeasurements } from "@/features/measurements/repository";
 import type { MeasurementRecord } from "@/types";
@@ -29,6 +30,19 @@ function summarizeMeasurement(item: MeasurementRecord) {
 export function MeasurementHistory({ refreshKey = 0, onViewCalendar }: { refreshKey?: number; onViewCalendar: () => void }) {
   const getDate = useCallback((item: MeasurementRecord) => item.measuredAt, []);
   const getSummary = useCallback((item: MeasurementRecord) => summarizeMeasurement(item), []);
+  const getMobileTitle = useCallback(
+    (item: MeasurementRecord) => format(parseISO(item.measuredAt), "d MMMM"),
+    []
+  );
+  const getMobileCollapsedMeta = useCallback(
+    (item: MeasurementRecord) => (item.bodyWeightKg != null ? `${item.bodyWeightKg} kg` : "Check-in"),
+    []
+  );
+  const getMobileMeta = useCallback((item: MeasurementRecord) => summarizeMeasurement(item), []);
+  const getMobileDescription = useCallback(
+    (item: MeasurementRecord) => format(parseISO(item.measuredAt), "EEEE, d MMMM yyyy"),
+    []
+  );
   const getViewHref = useCallback(
     (item: MeasurementRecord) => `/measurements?view=${encodeURIComponent(item.id)}`,
     []
@@ -58,6 +72,10 @@ export function MeasurementHistory({ refreshKey = 0, onViewCalendar }: { refresh
       refreshKey={refreshKey}
       getDate={getDate}
       getSummary={getSummary}
+      getMobileTitle={getMobileTitle}
+      getMobileCollapsedMeta={getMobileCollapsedMeta}
+      getMobileMeta={getMobileMeta}
+      getMobileDescription={getMobileDescription}
       getAction={getAction}
       getViewHref={getViewHref}
     />

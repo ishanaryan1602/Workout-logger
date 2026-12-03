@@ -819,7 +819,7 @@ export function DashboardOverview() {
       </div>
         <div data-dashboard-footer className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
           <Link href={user && !useManualLog ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn dashboard-footer-action">
-            Log workout
+            Log session
           </Link>
           <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn dashboard-footer-action">
             Log measurement

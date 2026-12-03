@@ -28,6 +28,7 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
             <div key={exercise.id} style={{ animationDelay: `${index * 70}ms` }} className={`mobile-workout-exercise-card ${isActive ? "is-expanded" : ""}`}>
               <button
                 type="button"
+                data-no-press
                 aria-expanded={isActive}
                 onClick={() => {
                   setSelectedId(exercise.id);
@@ -41,9 +42,9 @@ export function WorkoutExerciseDetails({ exercises, purposes, targets }: { exerc
                 </span>
                 <Plus className="mobile-workout-exercise-toggle" size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
-              <div className={`mobile-workout-exercise-description grid overflow-hidden transition-[grid-template-rows,opacity] duration-[700ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                <div className="min-h-0 overflow-hidden px-[14px] pb-[14px]">
-                  <p>{purposes[exercise.id] ?? "Included to provide balanced, progressive training for this session."}</p>
+              <div className={`mobile-workout-exercise-description grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <div className="min-h-0 overflow-hidden px-[14px]">
+                  <p className={`pb-[14px] transition-transform duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isActive ? "translate-y-0" : "-translate-y-1.5"}`}>{purposes[exercise.id] ?? "Included to provide balanced, progressive training for this session."}</p>
                 </div>
               </div>
             </div>

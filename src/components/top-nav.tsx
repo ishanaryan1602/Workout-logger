@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Route } from "next";
-import { format, isValid, parseISO } from "date-fns";
+import { addMonths, endOfMonth, format, isAfter, isValid, parseISO, startOfMonth, startOfToday, subMonths } from "date-fns";
 import {
-  House, Settings, ClipboardList, Plus, ListFilter, Check, X, Ellipsis, Pencil, Eye, Trash2,
+  House, Settings, Plus, ListFilter, Check, X, Ellipsis, Pencil, FilePen, Eye, Trash2,
   CalendarDays,
+  ChevronLeft,
   ArrowUpRight,
   ClipboardPlus,
   DatabaseBackup,
   Dumbbell,
   Play,
   Clock7,
+  Hourglass,
   Landmark,
   Notebook,
   Layers,
@@ -28,6 +31,7 @@ import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { useAuth } from "@/components/auth-provider";
+import { Calendar } from "@/components/calendar";
 
 type DropdownEntry = {
   label: string;
@@ -184,9 +188,9 @@ const baseNavSections: readonly NavSection[] = [
 
 const dropdownIcons = {
   calendar: CalendarDays,
-  workouts: Notebook,
-  history: Clock7,
-  measurements: Clock7,
+  workouts: Layers,
+  history: Hourglass,
+  measurements: Hourglass,
   program: Layers,
   appearance: Palette,
   backup: DatabaseBackup,
@@ -230,15 +234,74 @@ export function TopNav() {
   const megaSections = useMemo(() => navSections.filter((section) => Boolean(section.items?.length)), [navSections]);
   const [signingOut, setSigningOut] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [confirmRecordDelete,setConfirmRecordDelete] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const [recordMorph, setRecordMorph] = useState<null | "delete" | "date">(null);
+  const confirmRecordDelete = recordMorph === "delete";
+  const recordDateOpen = recordMorph === "date";
+  const isMorphingCard = recordMorph !== null;
+  const [recordDateMonth, setRecordDateMonth] = useState<Date>(() => startOfMonth(new Date()));
+  const [recordDateDirection, setRecordDateDirection] = useState<"stack" | "next" | "previous">("stack");
+  const recordDateSwipeStart = useRef<number | null>(null);
   const [recordDeleteBusy,setRecordDeleteBusy] = useState(false);
   const [recordDeleteError,setRecordDeleteError] = useState(false);
+  const [historyDeleteTarget, setHistoryDeleteTarget] = useState<{ id: string; message: string } | null>(null);
+  const morphContentRef = useRef<HTMLDivElement>(null);
+  const [morphPillHeight, setMorphPillHeight] = useState<number | null>(null);
+  const prevMorphRef = useRef<null | "delete" | "date">(null);
+  const [returningFromConfirm, setReturningFromConfirm] = useState(false);
+  useLayoutEffect(() => {
+    if (!isMorphingCard) {
+      setMorphPillHeight(null);
+      return;
+    }
+    const el = morphContentRef.current;
+    if (!el) return;
+    const updateHeight = () => setMorphPillHeight(el.offsetHeight + 12);
+    updateHeight();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isMorphingCard, recordMorph, recordDeleteError, recordDateMonth]);
   useEffect(() => {
-    const result = (event: Event) => {const success = (event as CustomEvent<{success:boolean}>).detail.success;setRecordDeleteBusy(false);setRecordDeleteError(!success);if(success){setConfirmRecordDelete(false);setQuickOpen(false);}};
+    if (prevMorphRef.current !== null && recordMorph === null) {
+      setReturningFromConfirm(true);
+      const id = window.setTimeout(() => setReturningFromConfirm(false), 340);
+      prevMorphRef.current = recordMorph;
+      return () => window.clearTimeout(id);
+    }
+    prevMorphRef.current = recordMorph;
+  }, [recordMorph]);
+  useEffect(() => {
+    const openDate = (event: Event) => {
+      const raw = (event as CustomEvent<{ date?: string }> | undefined)?.detail?.date;
+      const parsed = raw ? parseISO(raw) : new Date();
+      setRecordDateMonth(startOfMonth(isValid(parsed) ? parsed : new Date()));
+      setRecordDateDirection("stack");
+      setRecordMorph("date");
+      setQuickOpen(true);
+    };
+    window.addEventListener("form:open-record-date", openDate);
+    return () => window.removeEventListener("form:open-record-date", openDate);
+  }, []);
+  useEffect(() => {
+    const openHistoryDelete = (event: Event) => {
+      const detail = (event as CustomEvent<{ id: string; message: string }>).detail;
+      if (!detail?.id) return;
+      setHistoryDeleteTarget(detail);
+      setRecordDeleteError(false);
+      setRecordMorph("delete");
+      setQuickOpen(true);
+    };
+    window.addEventListener("form:open-history-delete", openHistoryDelete);
+    return () => window.removeEventListener("form:open-history-delete", openHistoryDelete);
+  }, []);
+  useEffect(() => {
+    const result = (event: Event) => {const success = (event as CustomEvent<{success:boolean}>).detail.success;setRecordDeleteBusy(false);setRecordDeleteError(!success);if(success){setHistoryDeleteTarget(null);setRecordMorph(null);setQuickOpen(false);}};
     window.addEventListener("form:workout-delete-result",result);
     return () => window.removeEventListener("form:workout-delete-result",result);
   },[]);
-  useEffect(() => {if(!quickOpen){setConfirmRecordDelete(false);setRecordDeleteError(false);}},[quickOpen]);
+  useEffect(() => {if(!quickOpen){setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);}},[quickOpen]);
   const [datePickerOpen,setDatePickerOpen] = useState(false);
   useEffect(() => {
     const sync = (event: Event) => {const open = Boolean((event as CustomEvent<boolean>).detail);setDatePickerOpen(open);if(open)setQuickOpen(false);};
@@ -273,12 +336,13 @@ export function TopNav() {
   const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|push-b|pull-b|legs-b)\/details\/?$/);
   const settingsAction = pathname.startsWith("/settings");
   const [tappedWorkout,setTappedWorkout] = useState<{id:string;editHref:string;viewHref:string}|null>(null);
+  const skipClearHistoryRef = useRef(false);
   useEffect(() => {
     const open = (event: Event) => {setTappedWorkout((event as CustomEvent<{id:string;editHref:string;viewHref:string}>).detail);setMobileSection(null);setQuickOpen(true);};
     window.addEventListener("form:open-history-actions",open);
     return () => window.removeEventListener("form:open-history-actions",open);
   },[]);
-  useEffect(() => {if (!quickOpen) {setTappedWorkout(null);window.dispatchEvent(new Event("form:clear-history-selection"));}},[quickOpen,pathname]);
+  useEffect(() => {if (!quickOpen) {setTappedWorkout(null);if (skipClearHistoryRef.current) {skipClearHistoryRef.current = false;return;}window.dispatchEvent(new Event("form:clear-history-selection"));}},[quickOpen,pathname]);
   const selectedWorkout = tappedWorkout ?? (historyKind === "workout" ? currentHistory?.selected : null);
   const workoutRecord = /^\/workouts\/[^/]+\/history\/[^/]+\/?$/.test(pathname);
   const [recordEditing,setRecordEditing] = useState(false);
@@ -288,7 +352,8 @@ export function TopNav() {
     window.dispatchEvent(new Event("form:request-workout-record-mode"));
     return () => window.removeEventListener("form:workout-record-mode",sync);
   },[pathname]);
-  const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
+  const loggingMeasurement = pathname === "/measurements";
+  const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord || loggingMeasurement ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -658,29 +723,171 @@ export function TopNav() {
   return (
     <>
     <div className="mobile-bottom-nav sm:hidden">
-      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}setQuickOpen(false);setMobileSection(null);}} />
-      <div className={`mobile-quick-menu ${settingsAction ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !confirmRecordDelete ? "is-open" : ""}`} inert={!quickOpen || confirmRecordDelete}>
-        {settingsAction ? <button type="button" disabled={signingOut} onClick={async () => {setSigningOut(true);try {await signOut();setQuickOpen(false);} finally {setSigningOut(false);}}}><CircleUserRound size={19}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard workout" : item.label}</button>) : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><X size={19}/>Cancel workout</button><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save workout</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
+      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
+      <div className={`mobile-quick-menu ${settingsAction ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
+        {settingsAction ? <button type="button" disabled={signingOut} onClick={async () => {setSigningOut(true);try {await signOut();setQuickOpen(false);} finally {setSigningOut(false);}}}><CircleUserRound size={19}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard workout" : item.label}</button>) : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><X size={19}/>Cancel workout</button><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save workout</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
         <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
-        </> : workoutRecord && confirmRecordDelete ? null : workoutRecord ? <>
-        {(recordEditing ? ["Change date","Update","Cancel"] : ["Edit","Delete"]).map(label=><button key={label} type="button" onClick={()=>{if(label === "Delete"){setConfirmRecordDelete(true);return;}setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));}}>{label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" ? <X size={19}/> : label === "Edit" ? <Pencil size={19}/> : label === "View" ? <Eye size={19}/> : label === "Delete" ? <Trash2 size={19}/> : <Check size={19}/>} {label}</button>)}
+        </> : workoutRecord ? <>
+        {(recordEditing ? ["Change date","Update session","Cancel and exit"] : ["Edit session","Delete session","Exit session"]).map(label=><button key={label} type="button" onClick={()=>{if(label === "Delete" || label === "Delete session"){setRecordMorph("delete");return;}if(label === "Change date"){setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));return;}if(label === "Edit" || label === "Edit session"){window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));return;}setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));}}>{label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" || label === "Cancel and exit" ? <X size={19}/> : label === "Exit" || label === "Exit session" ? <ChevronLeft size={19}/> : label === "Edit session" ? <FilePen size={19}/> : label === "Edit" ? <Pencil size={19}/> : label === "View" ? <Eye size={19}/> : label === "Delete" || label === "Delete session" ? <Trash2 size={19}/> : <Check size={19}/>} {label}</button>)}
         </> : historyKind ? <>
         {[{key:null,label:"All months"},...(currentHistory?.months ?? [])].map(month => <button key={month.key ?? "all"} type="button" aria-pressed={(currentHistory?.activeMonth ?? null) === month.key} onClick={() => {window.dispatchEvent(new CustomEvent("form:select-history-month",{detail:month.key}));setQuickOpen(false);}}><CalendarDays size={19}/><span className="flex-1">{month.label}</span>{(currentHistory?.activeMonth ?? null) === month.key && <Check size={16}/>}</button>)}
         </> : <>
-        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log workout</Link>
+        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log session</Link>
         <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link>
         </>}
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !section.match(pathname)) setPendingMobileSection(section.key);setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
       </div>)}
-      <nav className={`mobile-nav-pill ${confirmRecordDelete ? "is-confirming-delete" : ""}`} aria-label={confirmRecordDelete ? "Delete confirmation" : "Mobile navigation"}>
-      {confirmRecordDelete ? <div className="mobile-nav-confirm-content" role="group" aria-label="Confirm workout deletion"><div className="px-3 py-2 text-left"><p className="text-sm font-semibold text-ink">Delete this workout?</p><p className="mt-1 text-xs text-muted">This action cannot be undone.</p>{recordDeleteError && <p className="mt-2 text-xs text-negative" role="alert">Could not delete. Try again.</p>}<div className="mt-4 flex justify-between gap-2"><button type="button" disabled={recordDeleteBusy} onClick={()=>{setConfirmRecordDelete(false);setRecordDeleteError(false);setQuickOpen(true);}}>Cancel</button><button type="button" disabled={recordDeleteBusy} onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}><span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span></button></div></div></div> : <>
-        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? ClipboardList : Settings; const active = !(quickOpen || datePickerOpen || deleteModal.open) && (mobileSection ?? pendingMobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {if(lockedWorkoutMenu){e.preventDefault();shakeAction();return;}setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
+      <nav
+        className={`mobile-nav-pill ${isMorphingCard ? "is-confirming-delete" : ""} ${recordDateOpen ? "is-picking-date" : ""} ${returningFromConfirm ? "is-returning-from-confirm" : ""}`}
+        aria-label={confirmRecordDelete ? "Delete confirmation" : recordDateOpen ? "Choose date" : "Mobile navigation"}
+        style={{
+          height: isMorphingCard && morphPillHeight ? morphPillHeight : 63.3,
+          borderRadius: isMorphingCard ? 28 : 32,
+        }}
+      >
+      <AnimatePresence initial={false}>
+        {confirmRecordDelete && (
+          <motion.div
+            key="confirm-delete"
+            ref={morphContentRef}
+            className="mobile-nav-confirm-content"
+            role="group"
+            aria-label="Confirm workout deletion"
+            initial={prefersReducedMotion ? false : { opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0, position: "absolute", left: 6, right: 6, bottom: 6, pointerEvents: "none" } : { opacity: 0, y: 6, scale: 0.97, position: "absolute", left: 6, right: 6, bottom: 6, pointerEvents: "none", transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
+          >
+            <div className="px-4 py-3 text-left">
+              <motion.p
+                className="text-sm font-semibold text-ink"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {historyDeleteTarget?.message ?? "Delete this workout?"}
+              </motion.p>
+              <motion.p
+                className="mt-1 text-xs text-muted"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+              >
+                This action cannot be undone.
+              </motion.p>
+              {recordDeleteError && (
+                <motion.p
+                  className="mt-2 text-xs text-negative"
+                  role="alert"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  Could not delete. Try again.
+                </motion.p>
+              )}
+              <motion.div
+                className="mt-4 flex justify-between gap-2"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, delay: 0.13, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <button type="button" disabled={recordDeleteBusy} onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}>Cancel</button>
+                <button type="button" disabled={recordDeleteBusy} onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}><span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span></button>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+        {recordDateOpen && (
+          <motion.div
+            key="pick-date"
+            ref={morphContentRef}
+            className="mobile-nav-date-content"
+            role="group"
+            aria-label="Choose date"
+            initial={prefersReducedMotion ? false : { opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0, position: "absolute", left: 6, right: 6, bottom: 6, pointerEvents: "none" } : { opacity: 0, y: 8, scale: 0.97, position: "absolute", left: 6, right: 6, bottom: 6, pointerEvents: "none", transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
+          >
+            <div className="px-3 py-2.5">
+              <motion.div
+                className="mb-2.5 flex items-center justify-center overflow-hidden"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={format(recordDateMonth, "yyyy-MM")}
+                    className="text-center text-sm font-semibold tracking-tight text-ink"
+                    initial={prefersReducedMotion || recordDateDirection === "stack" ? false : { opacity: 0, x: recordDateDirection === "next" ? 18 : -18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={prefersReducedMotion || recordDateDirection === "stack" ? { opacity: 0 } : { opacity: 0, x: recordDateDirection === "next" ? -18 : 18 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {format(recordDateMonth, "MMMM yyyy")}
+                  </motion.p>
+                </AnimatePresence>
+              </motion.div>
+              <motion.div
+                className="mobile-date-floating-panel p-0"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+                onTouchStart={(event) => { recordDateSwipeStart.current = event.touches[0]?.clientX ?? null; }}
+                onTouchEnd={(event) => {
+                  const start = recordDateSwipeStart.current;
+                  recordDateSwipeStart.current = null;
+                  if (start === null) return;
+                  const dx = (event.changedTouches[0]?.clientX ?? start) - start;
+                  if (Math.abs(dx) < 55) return;
+                  if (dx < 0 && !isAfter(startOfToday(), endOfMonth(recordDateMonth))) return;
+                  setRecordDateDirection(dx < 0 ? "next" : "previous");
+                  setRecordDateMonth((current) => dx < 0 ? addMonths(current, 1) : subMonths(current, 1));
+                }}
+                onTouchCancel={() => { recordDateSwipeStart.current = null; }}
+              >
+                <Calendar
+                  month={recordDateMonth}
+                  showMarkers={false}
+                  showSyncStatus={false}
+                  hideHeader
+                  monthTransition={recordDateDirection}
+                  onDateSelect={(nextDate) => {
+                    window.dispatchEvent(new CustomEvent("form:set-record-date", { detail: format(nextDate, "yyyy-MM-dd") }));
+                    setRecordMorph(null);
+                    setQuickOpen(true);
+                  }}
+                />
+              </motion.div>
+              <motion.div
+                className="mt-3 flex"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, delay: 0.13, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <button
+                  type="button"
+                  className="mobile-nav-date-cancel"
+                  onClick={() => {
+                    setRecordMorph(null);
+                    setQuickOpen(true);
+                  }}
+                >
+                  Cancel
+                </button>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {!isMorphingCard && <>
+        {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? Layers : Settings; const active = !(quickOpen || datePickerOpen || deleteModal.open) && (mobileSection ?? pendingMobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {if(lockedWorkoutMenu){e.preventDefault();shakeAction();return;}setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
       </>}
-      {!confirmRecordDelete && <button type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close sign out menu" : "Open sign out menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><QuickIcon size={22.4} strokeWidth={1.8}/></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={22.4} strokeWidth={1.8}/></span></button>}
+      {!isMorphingCard && <button type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close sign out menu" : "Open sign out menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><QuickIcon size={22.4} strokeWidth={1.8}/></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={22.4} strokeWidth={1.8}/></span></button>}
       </nav>
     </div>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
@@ -840,7 +1047,7 @@ export function TopNav() {
                   })}
                   {section.key === "workouts" &&
                     [
-                      { label: "Log workout", href: "/training?section=workouts&mode=log", Icon: ClipboardPlus },
+                      { label: "Log session", href: "/training?section=workouts&mode=log", Icon: ClipboardPlus },
                       { label: "Log measurement", href: "/measurements", Icon: Ruler },
                     ].map(({ label, href, Icon }) => (
                       <Link

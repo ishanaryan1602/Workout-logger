@@ -107,15 +107,20 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         return;
       }
       if (action === "View" && isEditing) {setIsEditing(false);setHasToggledEdit(true);}
-      if (action === "Edit") enterEditMode();
-      if (action === "Update") void saveEdits();
-      if (action === "Change date" && isEditing) window.dispatchEvent(new Event("form:open-record-date"));
-      if (action === "Cancel") { if (isEditing) {setIsEditing(false);setHasToggledEdit(true);} else {notifyRouteNavigation();router.push("/training?section=workout-history");} }
+      if (action === "Edit" || action === "Edit session") enterEditMode();
+      if (action === "Update" || action === "Update session") void saveEdits();
+      if (action === "Change date" && isEditing) window.dispatchEvent(new CustomEvent("form:open-record-date",{detail:{date:format(workoutDate,"yyyy-MM-dd")}}));
+      if (action === "Cancel" || action === "Cancel and exit" || action === "Exit" || action === "Exit session") { if (isEditing) {setIsEditing(false);setHasToggledEdit(true);} else {notifyRouteNavigation();router.push("/training?section=workout-history");} }
+    };
+    const setDate = (event: Event) => {
+      const next = (event as CustomEvent<string>).detail;
+      if (isEditing && next) setDraftDate(next);
     };
     window.addEventListener("form:request-workout-record-mode",publish);
     window.addEventListener("form:workout-record-action",act);
+    window.addEventListener("form:set-record-date",setDate);
     publish();
-    return () => {window.removeEventListener("form:request-workout-record-mode",publish);window.removeEventListener("form:workout-record-action",act);};
+    return () => {window.removeEventListener("form:request-workout-record-mode",publish);window.removeEventListener("form:workout-record-action",act);window.removeEventListener("form:set-record-date",setDate);};
   });
   useEffect(() => { void params.then(setRoute); }, [params]);
   useEffect(() => {
@@ -151,7 +156,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
 
   useLayoutEffect(() => {
     if (workout) scrollPageToTop(scrollRef.current);
-  }, [isEditing, workout?.id]);
+  }, [workout?.id]);
 
   if (error) notFound();
   if (planLoading || !route || !workout) return <div data-mobile-route-loading="true" className="workout-detail mx-auto hidden w-full text-sm text-muted sm:block">Loading workout…</div>;
@@ -295,12 +300,11 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           const rowCount = isEditing
             ? draftSets.length
             : Math.max(exercise.prescribedSets, ...exercise.sets.map((set) => set.setNumber));
-          const modeSuffix = hasToggledEdit ? (isEditing ? "edit" : "view") : "init";
           const revealStyle = { "--exercise-reveal-delay": `${exerciseIndex * 180}ms` } as CSSProperties;
           const inputClass = cn(GLASS_CELL_INPUT_CLASS, "text-center min-[1281px]:text-right");
 
           return (
-            <Fragment key={`${exercise.exerciseId}-${modeSuffix}`}>
+            <Fragment key={exercise.exerciseId}>
               <GlassExerciseLabel name={exerciseName} first={exerciseIndex === 0} style={revealStyle} />
               {exerciseIndex > 0 && (
                 <div className="hidden sm:block"><GlassTableConnector /></div>

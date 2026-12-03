@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { format, parseISO } from "date-fns";
 import { liveQuery } from "dexie";
 import { useAuth } from "@/components/auth-provider";
 import { HistoryTimeline } from "@/components/history-timeline";
@@ -36,6 +37,27 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
       `${item.dayKey.replace("-", " ")} · ${item.exercises.length} exercises · ${item.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0)} sets`,
     []
   );
+  const getMobileTitle = useCallback(
+    (item: WorkoutSessionRecord) =>
+      item.dayKey
+        .split("-")
+        .map((part, idx) => (idx === 0 ? part.charAt(0).toUpperCase() + part.slice(1) : part.toUpperCase()))
+        .join(" "),
+    []
+  );
+  const getMobileCollapsedMeta = useCallback(
+    (item: WorkoutSessionRecord) => format(parseISO(item.startedAt), "d MMMM"),
+    []
+  );
+  const getMobileMeta = useCallback(
+    (item: WorkoutSessionRecord) =>
+      `${item.exercises.length} exercises · ${item.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0)} sets`,
+    []
+  );
+  const getMobileDescription = useCallback(
+    (item: WorkoutSessionRecord) => format(parseISO(item.startedAt), "EEEE, d MMMM yyyy"),
+    []
+  );
   const getAction = useCallback(
     (item: WorkoutSessionRecord) => ({
       label: "View",
@@ -48,7 +70,7 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
     <HistoryTimeline<WorkoutSessionRecord>
       title="Workout history"
       onViewCalendar={onViewCalendar}
-      ctaLabel="Log workout"
+      ctaLabel="Log session"
       ctaHref="/workouts/push-a"
       emptyTitle="No workouts yet"
       emptyMessage="Log your first workout to start building your training history."
@@ -61,6 +83,10 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
       isItemPending={(item) => pending?.userId === userId && pending?.ids.has(item.id) === true}
       getDate={getDate}
       getSummary={getSummary}
+      getMobileTitle={getMobileTitle}
+      getMobileCollapsedMeta={getMobileCollapsedMeta}
+      getMobileMeta={getMobileMeta}
+      getMobileDescription={getMobileDescription}
       getAction={getAction}
       getMobileEditHref={(item) => `/workouts/${item.dayKey}/history/${item.id}?edit=1`}
     />

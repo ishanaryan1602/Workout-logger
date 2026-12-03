@@ -380,12 +380,6 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
   const pillButtonRef = useRef<HTMLButtonElement>(null);
   const labelMeasureRef = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    if (!navbarActions || !onDateSelect) return;
-    const show = () => {setCalendarMonth(startOfMonth(date));setCalendarDirection("stack");setPanel("calendar");setOpen(true);};
-    window.addEventListener("form:open-record-date",show);
-    return () => window.removeEventListener("form:open-record-date",show);
-  },[navbarActions,onDateSelect,date]);
   const showCalendarHeader = open && panel === "calendar";
   useEffect(() => {
     const close = () => setOpen(false);

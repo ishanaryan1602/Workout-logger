@@ -1,255 +1,255 @@
 {
   "nodes": [
     {
-      "id": "src.app.dashboard-activity.tsx",
-      "path": "src/app/dashboard-activity.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-activity.tsx",
+      "path": "src\\app\\dashboard-activity.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardActivity"
       ]
     },
     {
-      "id": "src.app.dashboard-focus.tsx",
-      "path": "src/app/dashboard-focus.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-focus.tsx",
+      "path": "src\\app\\dashboard-focus.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardFocus"
       ]
     },
     {
-      "id": "src.app.dashboard-next-session.tsx",
-      "path": "src/app/dashboard-next-session.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-next-session.tsx",
+      "path": "src\\app\\dashboard-next-session.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardNextSession"
       ]
     },
     {
-      "id": "src.app.dashboard-overview.tsx",
-      "path": "src/app/dashboard-overview.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-overview.tsx",
+      "path": "src\\app\\dashboard-overview.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardOverview"
       ]
     },
     {
-      "id": "src.app.dashboard-program-chart.tsx",
-      "path": "src/app/dashboard-program-chart.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-program-chart.tsx",
+      "path": "src\\app\\dashboard-program-chart.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardProgramChart"
       ]
     },
     {
-      "id": "src.app.dashboard-stats.tsx",
-      "path": "src/app/dashboard-stats.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-stats.tsx",
+      "path": "src\\app\\dashboard-stats.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardStats"
       ]
     },
     {
-      "id": "src.app.dashboard-typewriter.tsx",
-      "path": "src/app/dashboard-typewriter.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-typewriter.tsx",
+      "path": "src\\app\\dashboard-typewriter.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardTypewriter"
       ]
     },
     {
-      "id": "src.app.dashboard-workout.tsx",
-      "path": "src/app/dashboard-workout.tsx",
-      "type": "Route",
+      "id": "src\\app\\dashboard-workout.tsx",
+      "path": "src\\app\\dashboard-workout.tsx",
+      "type": "Service",
       "symbols": [
         "DashboardWorkout"
       ]
     },
     {
-      "id": "src.app.layout.tsx",
-      "path": "src/app/layout.tsx",
-      "type": "Route",
+      "id": "src\\app\\layout.tsx",
+      "path": "src\\app\\layout.tsx",
+      "type": "Service",
       "symbols": [
         "metadata",
         "RootLayout"
       ]
     },
     {
-      "id": "src.app.loading.tsx",
-      "path": "src/app/loading.tsx",
-      "type": "Route",
+      "id": "src\\app\\loading.tsx",
+      "path": "src\\app\\loading.tsx",
+      "type": "Service",
       "symbols": [
         "Loading"
       ]
     },
     {
-      "id": "src.app.log.page.tsx",
-      "path": "src/app/log/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\log\\page.tsx",
+      "path": "src\\app\\log\\page.tsx",
+      "type": "Service",
       "symbols": [
         "LogPage"
       ]
     },
     {
-      "id": "src.app.login.page.tsx",
-      "path": "src/app/login/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\login\\page.tsx",
+      "path": "src\\app\\login\\page.tsx",
+      "type": "Service",
       "symbols": [
         "LoginPage"
       ]
     },
     {
-      "id": "src.app.measurements.history.tsx",
-      "path": "src/app/measurements/history.tsx",
-      "type": "Route",
+      "id": "src\\app\\measurements\\history.tsx",
+      "path": "src\\app\\measurements\\history.tsx",
+      "type": "Service",
       "symbols": [
         "MeasurementHistory"
       ]
     },
     {
-      "id": "src.app.measurements.measurement-form.tsx",
-      "path": "src/app/measurements/measurement-form.tsx",
-      "type": "Route",
+      "id": "src\\app\\measurements\\measurement-form.tsx",
+      "path": "src\\app\\measurements\\measurement-form.tsx",
+      "type": "Service",
       "symbols": [
         "MeasurementForm"
       ]
     },
     {
-      "id": "src.app.measurements.measurement-sequence.tsx",
-      "path": "src/app/measurements/measurement-sequence.tsx",
-      "type": "Route",
+      "id": "src\\app\\measurements\\measurement-sequence.tsx",
+      "path": "src\\app\\measurements\\measurement-sequence.tsx",
+      "type": "Service",
       "symbols": [
         "MeasurementSequence"
       ]
     },
     {
-      "id": "src.app.measurements.page.tsx",
-      "path": "src/app/measurements/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\measurements\\page.tsx",
+      "path": "src\\app\\measurements\\page.tsx",
+      "type": "Service",
       "symbols": [
         "Measurements"
       ]
     },
     {
-      "id": "src.app.page.tsx",
-      "path": "src/app/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\page.tsx",
+      "path": "src\\app\\page.tsx",
+      "type": "Service",
       "symbols": [
         "Dashboard"
       ]
     },
     {
-      "id": "src.app.settings.page.tsx",
-      "path": "src/app/settings/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\settings\\page.tsx",
+      "path": "src\\app\\settings\\page.tsx",
+      "type": "Service",
       "symbols": [
         "Settings"
       ]
     },
     {
-      "id": "src.app.training.page.tsx",
-      "path": "src/app/training/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\training\\page.tsx",
+      "path": "src\\app\\training\\page.tsx",
+      "type": "Service",
       "symbols": []
     },
     {
-      "id": "src.app.workouts.[dayKey].details.exercise-scroll.tsx",
-      "path": "src/app/workouts/[dayKey]/details/exercise-scroll.tsx",
-      "type": "Route",
-      "symbols": [
-        "ExerciseScroll"
-      ]
-    },
-    {
-      "id": "src.app.workouts.[dayKey].details.page.tsx",
-      "path": "src/app/workouts/[dayKey]/details/page.tsx",
-      "type": "Route",
-      "symbols": [
-        "WorkoutDetails"
-      ]
-    },
-    {
-      "id": "src.app.workouts.[dayKey].details.workout-exercise-details.tsx",
-      "path": "src/app/workouts/[dayKey]/details/workout-exercise-details.tsx",
-      "type": "Route",
-      "symbols": [
-        "WorkoutExerciseDetails"
-      ]
-    },
-    {
-      "id": "src.app.workouts.[dayKey].history.[id].page.tsx",
-      "path": "src/app/workouts/[dayKey]/history/[id]/page.tsx",
-      "type": "Route",
-      "symbols": [
-        "WorkoutHistoryDetail"
-      ]
-    },
-    {
-      "id": "src.app.workouts.[dayKey].page.tsx",
-      "path": "src/app/workouts/[dayKey]/page.tsx",
-      "type": "Route",
-      "symbols": [
-        "WorkoutDetail"
-      ]
-    },
-    {
-      "id": "src.app.workouts.[dayKey].session-form.tsx",
-      "path": "src/app/workouts/[dayKey]/session-form.tsx",
-      "type": "Route",
-      "symbols": [
-        "SessionForm"
-      ]
-    },
-    {
-      "id": "src.app.workouts.[dayKey].session-sequence.tsx",
-      "path": "src/app/workouts/[dayKey]/session-sequence.tsx",
-      "type": "Route",
-      "symbols": [
-        "SessionSequence"
-      ]
-    },
-    {
-      "id": "src.app.workouts.history.tsx",
-      "path": "src/app/workouts/history.tsx",
-      "type": "Route",
+      "id": "src\\app\\workouts\\history.tsx",
+      "path": "src\\app\\workouts\\history.tsx",
+      "type": "Service",
       "symbols": [
         "WorkoutHistory"
       ]
     },
     {
-      "id": "src.app.workouts.page.tsx",
-      "path": "src/app/workouts/page.tsx",
-      "type": "Route",
+      "id": "src\\app\\workouts\\page.tsx",
+      "path": "src\\app\\workouts\\page.tsx",
+      "type": "Service",
       "symbols": [
         "WorkoutsRedirect"
       ]
     },
     {
-      "id": "src.app.workouts.workout-list.tsx",
-      "path": "src/app/workouts/workout-list.tsx",
-      "type": "Route",
+      "id": "src\\app\\workouts\\workout-list.tsx",
+      "path": "src\\app\\workouts\\workout-list.tsx",
+      "type": "Service",
       "symbols": [
         "WorkoutList"
       ]
     },
     {
-      "id": "src.components.active-link.tsx",
-      "path": "src/components/active-link.tsx",
+      "id": "src\\app\\workouts\\[dayKey]\\details\\exercise-scroll.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\details\\exercise-scroll.tsx",
+      "type": "Service",
+      "symbols": [
+        "ExerciseScroll"
+      ]
+    },
+    {
+      "id": "src\\app\\workouts\\[dayKey]\\details\\page.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\details\\page.tsx",
+      "type": "Service",
+      "symbols": [
+        "WorkoutDetails"
+      ]
+    },
+    {
+      "id": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
+      "type": "Service",
+      "symbols": [
+        "WorkoutExerciseDetails"
+      ]
+    },
+    {
+      "id": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "type": "Service",
+      "symbols": [
+        "WorkoutHistoryDetail"
+      ]
+    },
+    {
+      "id": "src\\app\\workouts\\[dayKey]\\page.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\page.tsx",
+      "type": "Service",
+      "symbols": [
+        "WorkoutDetail"
+      ]
+    },
+    {
+      "id": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "type": "Service",
+      "symbols": [
+        "SessionForm"
+      ]
+    },
+    {
+      "id": "src\\app\\workouts\\[dayKey]\\session-sequence.tsx",
+      "path": "src\\app\\workouts\\[dayKey]\\session-sequence.tsx",
+      "type": "Service",
+      "symbols": [
+        "SessionSequence"
+      ]
+    },
+    {
+      "id": "src\\components\\active-link.tsx",
+      "path": "src\\components\\active-link.tsx",
       "type": "Component",
       "symbols": [
         "ActiveLink"
       ]
     },
     {
-      "id": "src.components.app-shell.tsx",
-      "path": "src/components/app-shell.tsx",
+      "id": "src\\components\\app-shell.tsx",
+      "path": "src\\components\\app-shell.tsx",
       "type": "Component",
       "symbols": [
         "AppShell"
       ]
     },
     {
-      "id": "src.components.auth-provider.tsx",
-      "path": "src/components/auth-provider.tsx",
+      "id": "src\\components\\auth-provider.tsx",
+      "path": "src\\components\\auth-provider.tsx",
       "type": "Component",
       "symbols": [
         "useAuth",
@@ -257,8 +257,8 @@
       ]
     },
     {
-      "id": "src.components.breadcrumbs.tsx",
-      "path": "src/components/breadcrumbs.tsx",
+      "id": "src\\components\\breadcrumbs.tsx",
+      "path": "src\\components\\breadcrumbs.tsx",
       "type": "Component",
       "symbols": [
         "BreadcrumbItem",
@@ -266,8 +266,8 @@
       ]
     },
     {
-      "id": "src.components.calendar.tsx",
-      "path": "src/components/calendar.tsx",
+      "id": "src\\components\\calendar.tsx",
+      "path": "src\\components\\calendar.tsx",
       "type": "Component",
       "symbols": [
         "CalendarProps",
@@ -277,24 +277,24 @@
       ]
     },
     {
-      "id": "src.components.click-press.tsx",
-      "path": "src/components/click-press.tsx",
+      "id": "src\\components\\click-press.tsx",
+      "path": "src\\components\\click-press.tsx",
       "type": "Component",
       "symbols": [
         "ClickPress"
       ]
     },
     {
-      "id": "src.components.detail-layout.tsx",
-      "path": "src/components/detail-layout.tsx",
+      "id": "src\\components\\detail-layout.tsx",
+      "path": "src\\components\\detail-layout.tsx",
       "type": "Component",
       "symbols": [
         "DetailLayout"
       ]
     },
     {
-      "id": "src.components.glass-table.tsx",
-      "path": "src/components/glass-table.tsx",
+      "id": "src\\components\\glass-table.tsx",
+      "path": "src\\components\\glass-table.tsx",
       "type": "Component",
       "symbols": [
         "GLASS_CELL_INPUT_CLASS",
@@ -308,8 +308,8 @@
       ]
     },
     {
-      "id": "src.components.history-timeline.tsx",
-      "path": "src/components/history-timeline.tsx",
+      "id": "src\\components\\history-timeline.tsx",
+      "path": "src\\components\\history-timeline.tsx",
       "type": "Component",
       "symbols": [
         "HistoryRecordBase",
@@ -318,32 +318,32 @@
       ]
     },
     {
-      "id": "src.components.pwa-register.tsx",
-      "path": "src/components/pwa-register.tsx",
+      "id": "src\\components\\pwa-register.tsx",
+      "path": "src\\components\\pwa-register.tsx",
       "type": "Component",
       "symbols": [
         "PwaRegister"
       ]
     },
     {
-      "id": "src.components.query-provider.tsx",
-      "path": "src/components/query-provider.tsx",
+      "id": "src\\components\\query-provider.tsx",
+      "path": "src\\components\\query-provider.tsx",
       "type": "Component",
       "symbols": [
         "QueryProvider"
       ]
     },
     {
-      "id": "src.components.route-loader.tsx",
-      "path": "src/components/route-loader.tsx",
+      "id": "src\\components\\route-loader.tsx",
+      "path": "src\\components\\route-loader.tsx",
       "type": "Component",
       "symbols": [
         "RouteLoader"
       ]
     },
     {
-      "id": "src.components.section-page-layout.tsx",
-      "path": "src/components/section-page-layout.tsx",
+      "id": "src\\components\\section-page-layout.tsx",
+      "path": "src\\components\\section-page-layout.tsx",
       "type": "Component",
       "symbols": [
         "SectionPageLayoutProps",
@@ -351,8 +351,8 @@
       ]
     },
     {
-      "id": "src.components.section-sidebar.tsx",
-      "path": "src/components/section-sidebar.tsx",
+      "id": "src\\components\\section-sidebar.tsx",
+      "path": "src\\components\\section-sidebar.tsx",
       "type": "Component",
       "symbols": [
         "SectionSidebarItem",
@@ -362,48 +362,48 @@
       ]
     },
     {
-      "id": "src.components.sync-status.tsx",
-      "path": "src/components/sync-status.tsx",
+      "id": "src\\components\\sync-status.tsx",
+      "path": "src\\components\\sync-status.tsx",
       "type": "Component",
       "symbols": [
         "SyncStatus"
       ]
     },
     {
-      "id": "src.components.theme-settings.tsx",
-      "path": "src/components/theme-settings.tsx",
+      "id": "src\\components\\theme-settings.tsx",
+      "path": "src\\components\\theme-settings.tsx",
       "type": "Component",
       "symbols": [
         "ThemeSettings"
       ]
     },
     {
-      "id": "src.components.theme-toggle.tsx",
-      "path": "src/components/theme-toggle.tsx",
+      "id": "src\\components\\theme-toggle.tsx",
+      "path": "src\\components\\theme-toggle.tsx",
       "type": "Component",
       "symbols": [
         "ThemeToggle"
       ]
     },
     {
-      "id": "src.components.toaster.tsx",
-      "path": "src/components/toaster.tsx",
+      "id": "src\\components\\toaster.tsx",
+      "path": "src\\components\\toaster.tsx",
       "type": "Component",
       "symbols": [
         "Toaster"
       ]
     },
     {
-      "id": "src.components.top-nav.tsx",
-      "path": "src/components/top-nav.tsx",
+      "id": "src\\components\\top-nav.tsx",
+      "path": "src\\components\\top-nav.tsx",
       "type": "Component",
       "symbols": [
         "TopNav"
       ]
     },
     {
-      "id": "src.components.ui.tsx",
-      "path": "src/components/ui.tsx",
+      "id": "src\\components\\ui.tsx",
+      "path": "src\\components\\ui.tsx",
       "type": "Component",
       "symbols": [
         "Button",
@@ -421,8 +421,8 @@
       ]
     },
     {
-      "id": "src.components.workout-aside-cards.tsx",
-      "path": "src/components/workout-aside-cards.tsx",
+      "id": "src\\components\\workout-aside-cards.tsx",
+      "path": "src\\components\\workout-aside-cards.tsx",
       "type": "Component",
       "symbols": [
         "WorkoutCompletionCard",
@@ -430,14 +430,14 @@
       ]
     },
     {
-      "id": "src.features.backup.export-restore.test.ts",
-      "path": "src/features/backup/export-restore.test.ts",
+      "id": "src\\features\\backup\\export-restore.test.ts",
+      "path": "src\\features\\backup\\export-restore.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.features.backup.export-restore.ts",
-      "path": "src/features/backup/export-restore.ts",
+      "id": "src\\features\\backup\\export-restore.ts",
+      "path": "src\\features\\backup\\export-restore.ts",
       "type": "Service",
       "symbols": [
         "buildBackupJson",
@@ -445,8 +445,8 @@
       ]
     },
     {
-      "id": "src.features.measurements.repository.ts",
-      "path": "src/features/measurements/repository.ts",
+      "id": "src\\features\\measurements\\repository.ts",
+      "path": "src\\features\\measurements\\repository.ts",
       "type": "Service",
       "symbols": [
         "MeasurementRow",
@@ -455,22 +455,22 @@
       ]
     },
     {
-      "id": "src.features.workouts.body-map.tsx",
-      "path": "src/features/workouts/body-map.tsx",
+      "id": "src\\features\\workouts\\body-map.tsx",
+      "path": "src\\features\\workouts\\body-map.tsx",
       "type": "Service",
       "symbols": [
         "WorkoutBodyMap"
       ]
     },
     {
-      "id": "src.features.workouts.data.muscles.test.ts",
-      "path": "src/features/workouts/data/muscles.test.ts",
+      "id": "src\\features\\workouts\\data\\muscles.test.ts",
+      "path": "src\\features\\workouts\\data\\muscles.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.features.workouts.data.muscles.ts",
-      "path": "src/features/workouts/data/muscles.ts",
+      "id": "src\\features\\workouts\\data\\muscles.ts",
+      "path": "src\\features\\workouts\\data\\muscles.ts",
       "type": "Service",
       "symbols": [
         "MuscleGroup",
@@ -482,8 +482,8 @@
       ]
     },
     {
-      "id": "src.features.workouts.data.program-context.tsx",
-      "path": "src/features/workouts/data/program-context.tsx",
+      "id": "src\\features\\workouts\\data\\program-context.tsx",
+      "path": "src\\features\\workouts\\data\\program-context.tsx",
       "type": "Service",
       "symbols": [
         "WorkoutProgramProvider",
@@ -491,8 +491,8 @@
       ]
     },
     {
-      "id": "src.features.workouts.data.program-repository.ts",
-      "path": "src/features/workouts/data/program-repository.ts",
+      "id": "src\\features\\workouts\\data\\program-repository.ts",
+      "path": "src\\features\\workouts\\data\\program-repository.ts",
       "type": "Service",
       "symbols": [
         "ProgramExercise",
@@ -506,14 +506,14 @@
       ]
     },
     {
-      "id": "src.features.workouts.data.template.test.ts",
-      "path": "src/features/workouts/data/template.test.ts",
+      "id": "src\\features\\workouts\\data\\template.test.ts",
+      "path": "src\\features\\workouts\\data\\template.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.features.workouts.data.template.ts",
-      "path": "src/features/workouts/data/template.ts",
+      "id": "src\\features\\workouts\\data\\template.ts",
+      "path": "src\\features\\workouts\\data\\template.ts",
       "type": "Service",
       "symbols": [
         "ExerciseTemplate",
@@ -534,8 +534,8 @@
       ]
     },
     {
-      "id": "src.features.workouts.draft-repository.ts",
-      "path": "src/features/workouts/draft-repository.ts",
+      "id": "src\\features\\workouts\\draft-repository.ts",
+      "path": "src\\features\\workouts\\draft-repository.ts",
       "type": "Service",
       "symbols": [
         "readWorkoutDraft",
@@ -544,14 +544,14 @@
       ]
     },
     {
-      "id": "src.features.workouts.repository.test.ts",
-      "path": "src/features/workouts/repository.test.ts",
+      "id": "src\\features\\workouts\\repository.test.ts",
+      "path": "src\\features\\workouts\\repository.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.features.workouts.repository.ts",
-      "path": "src/features/workouts/repository.ts",
+      "id": "src\\features\\workouts\\repository.ts",
+      "path": "src\\features\\workouts\\repository.ts",
       "type": "Service",
       "symbols": [
         "WorkoutSetRow",
@@ -561,8 +561,8 @@
       ]
     },
     {
-      "id": "src.features.workouts.schemas.ts",
-      "path": "src/features/workouts/schemas.ts",
+      "id": "src\\features\\workouts\\schemas.ts",
+      "path": "src\\features\\workouts\\schemas.ts",
       "type": "Schema",
       "symbols": [
         "isCompletedSetEntry",
@@ -572,14 +572,14 @@
       ]
     },
     {
-      "id": "src.lib.click-press.test.ts",
-      "path": "src/lib/click-press.test.ts",
+      "id": "src\\lib\\click-press.test.ts",
+      "path": "src\\lib\\click-press.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.lib.click-press.ts",
-      "path": "src/lib/click-press.ts",
+      "id": "src\\lib\\click-press.ts",
+      "path": "src\\lib\\click-press.ts",
       "type": "Service",
       "symbols": [
         "CLICKABLE_SELECTOR",
@@ -590,8 +590,8 @@
       ]
     },
     {
-      "id": "src.lib.config.ts",
-      "path": "src/lib/config.ts",
+      "id": "src\\lib\\config.ts",
+      "path": "src\\lib\\config.ts",
       "type": "Service",
       "symbols": [
         "env",
@@ -599,14 +599,14 @@
       ]
     },
     {
-      "id": "src.lib.local-cache.ts",
-      "path": "src/lib/local-cache.ts",
+      "id": "src\\lib\\local-cache.ts",
+      "path": "src\\lib\\local-cache.ts",
       "type": "Service",
       "symbols": []
     },
     {
-      "id": "src.lib.local-db.ts",
-      "path": "src/lib/local-db.ts",
+      "id": "src\\lib\\local-db.ts",
+      "path": "src\\lib\\local-db.ts",
       "type": "Service",
       "symbols": [
         "LocalWorkout",
@@ -623,22 +623,22 @@
       ]
     },
     {
-      "id": "src.lib.local-mutations.ts",
-      "path": "src/lib/local-mutations.ts",
+      "id": "src\\lib\\local-mutations.ts",
+      "path": "src\\lib\\local-mutations.ts",
       "type": "Service",
       "symbols": []
     },
     {
-      "id": "src.lib.logger.index.ts",
-      "path": "src/lib/logger/index.ts",
+      "id": "src\\lib\\logger\\index.ts",
+      "path": "src\\lib\\logger\\index.ts",
       "type": "Service",
       "symbols": [
         "logger"
       ]
     },
     {
-      "id": "src.lib.query-client.ts",
-      "path": "src/lib/query-client.ts",
+      "id": "src\\lib\\query-client.ts",
+      "path": "src\\lib\\query-client.ts",
       "type": "Service",
       "symbols": [
         "queryClient",
@@ -646,14 +646,14 @@
       ]
     },
     {
-      "id": "src.lib.route-loader.test.ts",
-      "path": "src/lib/route-loader.test.ts",
+      "id": "src\\lib\\route-loader.test.ts",
+      "path": "src\\lib\\route-loader.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.lib.route-loader.ts",
-      "path": "src/lib/route-loader.ts",
+      "id": "src\\lib\\route-loader.ts",
+      "path": "src\\lib\\route-loader.ts",
       "type": "Service",
       "symbols": [
         "ROUTE_START_EVENT",
@@ -663,8 +663,8 @@
       ]
     },
     {
-      "id": "src.lib.supabase.client.ts",
-      "path": "src/lib/supabase/client.ts",
+      "id": "src\\lib\\supabase\\client.ts",
+      "path": "src\\lib\\supabase\\client.ts",
       "type": "Service",
       "symbols": [
         "SupabaseNotConfiguredError",
@@ -673,14 +673,14 @@
       ]
     },
     {
-      "id": "src.lib.sync-engine.test.ts",
-      "path": "src/lib/sync-engine.test.ts",
+      "id": "src\\lib\\sync-engine.test.ts",
+      "path": "src\\lib\\sync-engine.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.lib.sync-engine.ts",
-      "path": "src/lib/sync-engine.ts",
+      "id": "src\\lib\\sync-engine.ts",
+      "path": "src\\lib\\sync-engine.ts",
       "type": "Service",
       "symbols": [
         "retryDelay",
@@ -689,8 +689,8 @@
       ]
     },
     {
-      "id": "src.lib.sync-state.ts",
-      "path": "src/lib/sync-state.ts",
+      "id": "src\\lib\\sync-state.ts",
+      "path": "src\\lib\\sync-state.ts",
       "type": "Service",
       "symbols": [
         "SyncState",
@@ -700,14 +700,14 @@
       ]
     },
     {
-      "id": "src.lib.toast.test.ts",
-      "path": "src/lib/toast.test.ts",
+      "id": "src\\lib\\toast.test.ts",
+      "path": "src\\lib\\toast.test.ts",
       "type": "Test",
       "symbols": []
     },
     {
-      "id": "src.lib.toast.ts",
-      "path": "src/lib/toast.ts",
+      "id": "src\\lib\\toast.ts",
+      "path": "src\\lib\\toast.ts",
       "type": "Service",
       "symbols": [
         "ToastVariant",
@@ -719,8 +719,8 @@
       ]
     },
     {
-      "id": "src.lib.utils.ts",
-      "path": "src/lib/utils.ts",
+      "id": "src\\lib\\utils.ts",
+      "path": "src\\lib\\utils.ts",
       "type": "Service",
       "symbols": [
         "cn",
@@ -729,8 +729,8 @@
       ]
     },
     {
-      "id": "src.types.index.ts",
-      "path": "src/types/index.ts",
+      "id": "src\\types\\index.ts",
+      "path": "src\\types\\index.ts",
       "type": "Service",
       "symbols": [
         "DayKey",

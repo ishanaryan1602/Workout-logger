@@ -5,7 +5,7 @@ import { SyncStatus } from "@/components/sync-status";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Clipboard, Dumbbell, RulerDimensionLine, ChevronDown } from "lucide-react";
+import { ChevronDown, Clipboard, Dumbbell, Plus, RulerDimensionLine } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { notifyRouteNavigation } from "@/lib/route-loader";
@@ -32,6 +32,10 @@ export type HistoryTimelineProps<T extends HistoryRecordBase> = {
   isItemPending?: (item: T) => boolean;
   getDate: (item: T) => string;
   getSummary: (item: T) => string;
+  getMobileTitle?: (item: T) => string;
+  getMobileCollapsedMeta?: (item: T) => string;
+  getMobileMeta?: (item: T) => string;
+  getMobileDescription?: (item: T) => string;
   getViewHref?: (item: T) => string;
   getMobileEditHref?: (item: T) => string;
   getAction: (item: T) => { label: string; href: string };
@@ -59,6 +63,10 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   isItemPending,
   getDate,
   getSummary,
+  getMobileTitle,
+  getMobileCollapsedMeta,
+  getMobileMeta,
+  getMobileDescription,
   getAction,
   getViewHref,
   getMobileEditHref,
@@ -273,23 +281,43 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   }, [activeMonth, groups.length, loading]);
 
   useEffect(() => {
-    const selected = itemIcon === "workout" ? items.find(item => item.id === expandedId) : undefined;
-    const detail = { kind: itemIcon, loading, failed: loadFailed, months: groups.map(({key,label}) => ({key,label})), activeMonth, selected: selected ? { id: selected.id, editHref: getMobileEditHref?.(selected) ?? getAction(selected).href, viewHref: getViewHref?.(selected) ?? getAction(selected).href } : null };
+    const detail = { kind: itemIcon, loading, failed: loadFailed, months: groups.map(({key,label}) => ({key,label})), activeMonth, selected: null };
     const publish = () => window.dispatchEvent(new CustomEvent("form:history-context", { detail }));
     const select = (event: Event) => { const key = (event as CustomEvent<string | null>).detail; if (key === null || groups.some(group => group.key === key)) setActiveMonth(key); };
     const remove = (event: Event) => { const id = (event as CustomEvent<string>).detail; if (itemIcon === "workout" && items.some(item => item.id === id)) setPendingDelete(id); };
-    const clear = () => setExpandedId(null);
+    const confirmFromNav = async (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (!items.some(item => item.id === id)) return;
+      try {
+        await deleteItem(id);
+        setItems(current => current.filter(record => record.id !== id));
+        setExpandedId(current => (current === id ? null : current));
+        window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success: true } }));
+      } catch {
+        window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success: false } }));
+      }
+    };
+    const clear = () => {};
     window.addEventListener("form:clear-history-selection",clear);
     window.addEventListener("form:delete-history-record", remove);
+    window.addEventListener("form:confirm-history-delete", confirmFromNav);
     window.addEventListener("form:request-history-context", publish);
     window.addEventListener("form:select-history-month", select);
     publish();
-    return () => { window.removeEventListener("form:clear-history-selection",clear); window.removeEventListener("form:delete-history-record", remove); window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
-  }, [itemIcon, loading, loadFailed, groups, activeMonth, items, expandedId, getMobileEditHref, getViewHref, getAction]);
+    return () => { window.removeEventListener("form:clear-history-selection",clear); window.removeEventListener("form:delete-history-record", remove); window.removeEventListener("form:confirm-history-delete", confirmFromNav); window.removeEventListener("form:request-history-context", publish); window.removeEventListener("form:select-history-month", select); };
+  }, [itemIcon, loading, loadFailed, groups, activeMonth, items, deleteItem]);
 
   const visibleGroups = displayedMonth
     ? groups.filter((group) => group.key === displayedMonth)
     : groups;
+
+  useEffect(() => {
+    if (loading) return;
+    const visibleIds = new Set(visibleGroups.flatMap((group) => group.items.map((item) => item.id)));
+    if (expandedId && visibleIds.has(expandedId)) return;
+    const firstId = visibleGroups[0]?.items[0]?.id ?? null;
+    if (firstId !== expandedId) setExpandedId(firstId);
+  }, [loading, visibleGroups, expandedId]);
 
   if (loading) {
     return (
@@ -416,7 +444,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         </Dialog.Portal>
       </Dialog.Root>
       {header}
-      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className="history-month-nav relative flex flex-wrap gap-2 max-sm:justify-center max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] ">
+      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className={`history-month-nav relative flex flex-wrap gap-2 max-sm:justify-center max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] ${activeMonth === null ? "max-sm:hidden" : ""}`}>
         {monthFilters.map((filter) => {
           const isActive = activeMonth === filter.key;
           return (
@@ -439,8 +467,142 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       </nav>
       <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
         <div
+          key={`${displayedMonth ?? "all"}-mobile`}
+          className={`history-timeline history-filter-${filterPhase} pb-24 pt-2 sm:hidden`}
+        >
+          {visibleGroups.map((group, groupIndex) => {
+            const isLastGroup = groupIndex === visibleGroups.length - 1;
+            return (
+            <section key={group.key} className={`relative pl-5 ${isLastGroup ? "" : "pb-7"}`}>
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-[4.75px] top-[11.5px] w-[1.5px] bg-line/70 ${isLastGroup ? "bottom-2" : "bottom-[-11.5px]"}`}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-[6px] z-10 size-[11px] rounded-full border-[1.5px] border-line bg-paper"
+              />
+              <h3 className="text-[16px] font-medium tracking-tight text-ink">
+                {group.label}
+              </h3>
+              <div className="mt-3 space-y-1">
+                {group.items.map((item, index) => {
+                  const action = getAction(item);
+                  const viewHref = getViewHref?.(item);
+                  const mobileEditHref = getMobileEditHref?.(item);
+                  const isPending = isItemPending?.(item);
+                  const isExpanded = expandedId === item.id;
+                  const rowTitle = getMobileTitle?.(item) ?? format(parseISO(getDate(item)), "d MMMM yyyy");
+                  const rowMeta = getMobileMeta?.(item) ?? getSummary(item);
+                  const rowCollapsedMeta = getMobileCollapsedMeta?.(item) ?? rowMeta;
+                  const rowDescription = getMobileDescription?.(item) ?? getSummary(item);
+
+                  return (
+                    <article
+                      key={item.id}
+                      style={{ animationDelay: `${30 + Math.min(index, 6) * 18}ms` }}
+                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "bg-[hsl(0deg_0%_83.17%_/_20%)]" : "bg-transparent"}`}
+                    >
+                      <button
+                        type="button"
+                        data-no-press
+                        aria-expanded={isExpanded}
+                        onClick={() => {
+                          setExpandedId(item.id);
+                        }}
+                        className="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
+                      >
+                        <span className="flex min-w-0 flex-1 items-baseline gap-x-2">
+                          <span className="shrink-0 text-[14px] font-medium text-ink">{rowTitle}</span>
+                          {rowCollapsedMeta && (
+                            <span
+                              className={`truncate text-xs text-muted transition-all duration-[420ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+                                isExpanded ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
+                              }`}
+                            >
+                              · {rowCollapsedMeta}
+                            </span>
+                          )}
+                        </span>
+                        {isPending && (
+                          <span aria-label="Pending sync" className="size-1.5 shrink-0 rounded-full bg-caution" />
+                        )}
+                        <Plus
+                          size={18}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                          className={`shrink-0 text-ink transition-transform duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "rotate-45" : ""}`}
+                        />
+                      </button>
+                      <div
+                        className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                        inert={!isExpanded}
+                      >
+                        <div ref={isExpanded ? expandedPanelRef : undefined} className="min-h-0 overflow-hidden px-3.5">
+                          <div className="space-y-1 pb-3.5">
+                            {rowMeta && (
+                              <p
+                                className={`text-xs font-medium text-muted transition-all duration-[550ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+                                  isExpanded ? "translate-y-0 opacity-100 delay-[60ms]" : "-translate-y-2 opacity-0"
+                                }`}
+                              >
+                                {rowMeta}
+                              </p>
+                            )}
+                            <p
+                              className={`text-xs leading-5 text-muted/85 transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+                                isExpanded ? "translate-y-0 opacity-100 delay-[110ms]" : "-translate-y-1.5 opacity-0"
+                              }`}
+                            >
+                              {rowDescription}
+                            </p>
+                            <div
+                              className={`!mt-[15px] flex items-center gap-2 transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+                                isExpanded ? "translate-y-0 opacity-100 delay-[150ms]" : "-translate-y-1 opacity-0"
+                              }`}
+                            >
+                              <Link
+                                href={(viewHref ?? action.href) as Route}
+                                onClick={() => notifyRouteNavigation()}
+                                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-line/20 px-3 text-xs font-medium text-ink"
+                              >
+                                View
+                              </Link>
+                              <Link
+                                href={(mobileEditHref ?? action.href) as Route}
+                                onClick={() => notifyRouteNavigation()}
+                                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-line/20 px-3 text-xs font-medium text-ink"
+                              >
+                                Edit
+                              </Link>
+                              <button
+                                type="button"
+                                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-purple/10 px-3 text-xs font-medium text-negative"
+                                onClick={() => {
+                                  window.dispatchEvent(
+                                    new CustomEvent("form:open-history-delete", {
+                                      detail: { id: item.id, message: deleteConfirmMessage },
+                                    })
+                                  );
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+            );
+          })}
+        </div>
+        <div
           key={displayedMonth ?? "all"}
-          className={`history-timeline history-filter-${filterPhase} relative sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
+          className={`history-timeline history-filter-${filterPhase} relative hidden sm:block sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
         >
           {visibleGroups.map((group, groupIndex) => (
             <section
