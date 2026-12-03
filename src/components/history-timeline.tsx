@@ -468,7 +468,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
       <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
         <div
           key={`${displayedMonth ?? "all"}-mobile`}
-          className={`history-timeline history-filter-${filterPhase} pb-24 pt-2 sm:hidden`}
+          className={`history-timeline history-filter-${filterPhase} pb-2 pt-2 sm:hidden`}
         >
           {visibleGroups.map((group, groupIndex) => {
             const isLastGroup = groupIndex === visibleGroups.length - 1;
