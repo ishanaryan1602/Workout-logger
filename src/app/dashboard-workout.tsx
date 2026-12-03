@@ -4,7 +4,7 @@ import { liveQuery } from "dexie";
 import { CheckCircle, CalendarDays, Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
-import { GLASS_CELL_INPUT_CLASS, GlassDatePill, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
+import { GLASS_CELL_INPUT_CLASS, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { isSameDay, addDays } from "date-fns";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
@@ -142,7 +142,6 @@ export function DashboardWorkout({
   const { current, dayForDate, next, loading: planLoading } = useWorkoutProgram();
   const program = current(new Date());
   const previous = useMemo(() => previousWorkoutSets(history), [history]);
-  const selectedDay = dayOverride ?? splitKey(scheduledDay);
   const hasDraft = Boolean(draft);
   const isWorkingOut = hasDraft && open && !paused;
   const count = draft?.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0) ?? 0;
@@ -321,30 +320,6 @@ export function DashboardWorkout({
             <span aria-hidden="true" className="pointer-events-none relative h-6 w-11 rounded-full border border-line bg-muted/20 after:absolute after:left-0.5 after:top-0.5 after:h-[18px] after:w-[18px] after:rounded-full after:bg-ink/75 after:content-[''] peer-checked:border-transparent peer-checked:bg-purple peer-checked:after:translate-x-5 peer-checked:after:bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-purple peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-paper peer-disabled:opacity-50 motion-safe:transition-colors motion-safe:after:transition-transform" />
           </label>
         </div>
-
-        {draft === null && (
-          <div className="mt-3 grid grid-cols-2 items-center border-t border-line/55 pt-3">
-            <span className="text-xs font-medium text-muted">Workout split</span>
-            <GlassDatePill
-              date={new Date()}
-              title="Choose workout"
-              align="end"
-              label={program.days[selectedDay]?.label}
-              actions={Object.values(program.days).sort((a, b) => a.sortOrder - b.sortOrder).map((day) => (
-                <Button
-                  key={day.dayKey}
-                  variant="outline"
-                  className="h-10 w-full px-2"
-                  aria-pressed={selectedDay === day.dayKey}
-                  disabled={busy}
-                  onClick={() => setDayOverride(day.dayKey)}
-                >
-                  {day.label}
-                </Button>
-              ))}
-            />
-          </div>
-        )}
 
         {draft && (
           <div className="mt-2 flex flex-wrap items-center gap-3">
