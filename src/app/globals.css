@@ -1454,6 +1454,14 @@ html.light body .dashboard-page .frost-card {
  background:#c8c8c838 !important;
  box-shadow:none !important;
 }
+html.light body .mobile-date-floating-panel .mobile-calendar-card {
+ background:transparent !important;
+ box-shadow:none !important;
+}
+html.light body .mobile-date-floating-panel .mobile-calendar-card {
+ background:transparent !important;
+ box-shadow:none !important;
+}
 html.light body .workout-table-card {
  border-color:hsl(var(--line) / .65);
  box-shadow:0 2px 5px rgb(0 0 0 / .035),0 8px 24px rgb(0 0 0 / .075);
