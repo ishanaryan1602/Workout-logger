@@ -78,7 +78,7 @@ export function WorkoutHistory({ onViewCalendar }: { onViewCalendar: () => void 
       loadItems={listWorkouts}
       minimumLoadingMs={0}
       deleteItem={deleteWorkout}
-      deleteConfirmMessage="Delete this workout?"
+      deleteConfirmMessage="Delete this session?"
       monthNavAriaLabel="Workout history months"
       isItemPending={(item) => pending?.userId === userId && pending?.ids.has(item.id) === true}
       getDate={getDate}

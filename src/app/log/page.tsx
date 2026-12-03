@@ -137,7 +137,7 @@ export default function LogPage() {
     {active === "calendar" && <div className={loading ? "contents max-sm:hidden" : "contents"}><Calendar selectedDate={selectedDate} markedDates={markedDates} measurementDates={markedDates} workoutDates={workouts.filter((item) => item.status === "completed").map((item) => parseISO(item.startedAt))} entries={calendarEntries} onDateSelect={selectDate} /></div>}
     {active === "calendar" && !loading && (
       <section aria-label={isToday ? "Today in Training" : "Training on " + format(summaryDate, "d MMMM yyyy")} aria-live="polite" className="training-calendar-summary mt-[38px] space-y-5 px-[9px] sm:hidden">
-        <Link href={workoutHref as Route} onClick={(event) => { if (!workoutKey) { event.preventDefault(); selectSection("workouts"); setWorkoutLogMode(true); window.history.replaceState(null, "", workoutHref); } else notifyRouteNavigation(); }} className="block">
+        <Link href={workoutHref as Route} onClick={(event) => { if (!workoutKey) { event.preventDefault(); selectSection("workouts"); setWorkoutLogMode(true); window.history.replaceState(null, "", workoutHref); window.dispatchEvent(new CustomEvent("form:section-sync")); } else notifyRouteNavigation(); }} className="block">
           <h2 className="border-l-2 border-purple pl-3 text-sm font-semibold text-ink">Workout</h2>
           <div key={"workout-" + summaryDateKey} className="training-summary-content">
             <p className="mt-2 pl-3 text-sm font-medium text-ink">{workoutLabel}</p>

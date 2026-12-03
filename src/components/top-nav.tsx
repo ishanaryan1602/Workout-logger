@@ -320,9 +320,10 @@ export function TopNav() {
     return () => window.removeEventListener("form:history-delete-modal",sync);
   },[]);
   const [trainingSection,setTrainingSection] = useState("");
+  const [trainingLogMode,setTrainingLogMode] = useState(false);
   const [historyContext,setHistoryContext] = useState<{kind:string;loading:boolean;failed:boolean;months:{key:string;label:string}[];activeMonth:string|null;selected?:{id:string;editHref:string;viewHref:string}|null}|null>(null);
   useEffect(() => {
-    const sync = () => {setTrainingSection(new URLSearchParams(window.location.search).get("section") ?? "calendar");setQuickOpen(false);window.dispatchEvent(new Event("form:request-history-context"));};
+    const sync = () => {const params = new URLSearchParams(window.location.search);setTrainingSection(params.get("section") ?? "calendar");setTrainingLogMode(params.get("mode") === "log");setQuickOpen(false);window.dispatchEvent(new Event("form:request-history-context"));};
     const receive = (event: Event) => setHistoryContext((event as CustomEvent).detail);
     window.addEventListener("form:history-context",receive);
     window.addEventListener("form:section-sync",sync);
@@ -352,9 +353,11 @@ export function TopNav() {
     window.dispatchEvent(new Event("form:request-workout-record-mode"));
     return () => window.removeEventListener("form:workout-record-mode",sync);
   },[pathname]);
+  const selectingWorkoutToLog = (pathname.startsWith("/training") || pathname.startsWith("/log")) && trainingSection === "workouts" && trainingLogMode;
+  const loggingWorkout = /^\/workouts\/[^/]+$/.test(pathname);
   const loggingMeasurement = pathname === "/measurements";
-  const quickIconKey = settingsAction ? "door" : selectedWorkout || workoutRecord || loggingMeasurement ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
-  const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord || loggingMeasurement ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? ClipboardPlus : historyKind ? ListFilter : Plus;
+  const quickIconKey = settingsAction ? "door" : selectedWorkout || workoutRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
+  const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -718,15 +721,44 @@ export function TopNav() {
     }
   }
 
+  const [atPageEnd, setAtPageEnd] = useState(false);
+  useEffect(() => {
+    const checkEnd = (target?: EventTarget | null) => {
+      if (!window.matchMedia("(width < 640px)").matches) return;
+      const el =
+        target instanceof HTMLElement &&
+        target !== document.documentElement &&
+        target !== document.body &&
+        target.scrollHeight > target.clientHeight + 2
+          ? target
+          : (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+      if (!el) return;
+      const remaining = el.scrollHeight - el.clientHeight - el.scrollTop;
+      setAtPageEnd(remaining <= 24);
+    };
+    const onScroll = (event: Event) => checkEnd(event.target);
+    const onResize = () => checkEnd();
+    checkEnd();
+    const raf = window.requestAnimationFrame(() => checkEnd());
+    const timer = window.setTimeout(() => checkEnd(), 250);
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [pathname]);
   const lockedWorkoutMenu = pathname === "/" && quickOpen && draftActions.length > 0;
-  const loggingWorkout = /^\/workouts\/[^/]+$/.test(pathname);
   const shakeAction = () => { const nav = document.querySelector(".mobile-nav-pill"); if (nav) {nav.classList.remove("workout-action-shake"); void (nav as HTMLElement).offsetWidth; nav.classList.add("workout-action-shake");} };
   return (
     <>
     <div className="mobile-bottom-nav sm:hidden">
+      <div aria-hidden="true" className={`mobile-nav-bottom-scrim ${atPageEnd ? "is-at-end" : ""}`} />
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${settingsAction ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
-        {settingsAction ? <button type="button" disabled={signingOut} onClick={async () => {setSigningOut(true);try {await signOut();setQuickOpen(false);} finally {setSigningOut(false);}}}><CircleUserRound size={19}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard workout" : item.label}</button>) : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><X size={19}/>Cancel workout</button><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save workout</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this workout</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link> : selectedWorkout ? <>
+        {settingsAction ? <button type="button" disabled={signingOut} onClick={async () => {setSigningOut(true);try {await signOut();setQuickOpen(false);} finally {setSigningOut(false);}}}><CircleUserRound size={19}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard session" : item.label}</button>) : selectingWorkoutToLog ? <button type="button" onClick={()=>{setQuickOpen(false);if(window.history.length > 1){router.back();}else{window.history.replaceState(null,"","/training?section=workouts");window.dispatchEvent(new CustomEvent("form:section-sync"));}}}><X size={19}/>Cancel</button> : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><X size={19}/>Cancel session</button><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save session</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this session</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link> : selectedWorkout ? <>
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
         <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
@@ -735,8 +767,8 @@ export function TopNav() {
         </> : historyKind ? <>
         {[{key:null,label:"All months"},...(currentHistory?.months ?? [])].map(month => <button key={month.key ?? "all"} type="button" aria-pressed={(currentHistory?.activeMonth ?? null) === month.key} onClick={() => {window.dispatchEvent(new CustomEvent("form:select-history-month",{detail:month.key}));setQuickOpen(false);}}><CalendarDays size={19}/><span className="flex-1">{month.label}</span>{(currentHistory?.activeMonth ?? null) === month.key && <Check size={16}/>}</button>)}
         </> : <>
-        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><ClipboardPlus size={19}/>Log session</Link>
-        <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><ClipboardPlus size={19}/>Log measurement</Link>
+        <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><FilePen size={19}/>Log session</Link>
+        <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link>
         </>}
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
@@ -773,7 +805,7 @@ export function TopNav() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
               >
-                {historyDeleteTarget?.message ?? "Delete this workout?"}
+                {historyDeleteTarget?.message ?? "Delete this session?"}
               </motion.p>
               <motion.p
                 className="mt-1 text-xs text-muted"

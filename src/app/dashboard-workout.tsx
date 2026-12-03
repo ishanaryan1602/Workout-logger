@@ -277,10 +277,6 @@ export function DashboardWorkout({
           <p className="text-xs text-muted">{completed ? `${program.days[completed.dayKey]?.label ?? completed.dayKey} · ${exercises} exercises · ${sets} sets` : "No workout scheduled today"}</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-between border-t border-line/55 pt-3">
-            <span className="text-xs font-medium text-muted">Next workout</span>
-            <Badge>{nextWorkout?.day.label ?? "No upcoming workout"}</Badge>
-          </div>
         </Card>
       </div>
     );
@@ -426,13 +422,13 @@ export function DashboardWorkout({
             >
               <span aria-hidden="true" className="workout-action-branch" data-joins="false" data-connected={open} />
               <Button data-no-press data-workout-action="finish" className="dashboard-footer-action snap-start disabled:opacity-70" disabled={busy || !count || dirty.size > 0} onClick={finish}>
-                Finish workout
+                Finish session
               </Button>
               <Button data-no-press data-workout-action="resume" variant="outline" className="dashboard-footer-action snap-start" disabled={busy} onClick={() => {
                 setPaused(false);
                 setOpen(true);
                 if (isWorkingOut) slideFooter(footerActionsRef.current, true);
-              }}>Resume workout</Button>
+              }}>Resume session</Button>
               <Button data-no-press data-workout-action="discard" variant="outline" className="dashboard-footer-action snap-end text-negative" disabled={busy} onClick={() => void run(async () => {
                 await discardWorkoutDraft(draft);
                 scrollAfterDiscard.current = true;

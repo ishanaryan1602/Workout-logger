@@ -501,7 +501,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     <article
                       key={item.id}
                       style={{ animationDelay: `${30 + Math.min(index, 6) * 18}ms` }}
-                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-[hsl(0deg_0%_83.17%_/_20%)]" : "bg-transparent"}`}
+                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-line/25" : "bg-transparent"}`}
                     >
                       <button
                         type="button"

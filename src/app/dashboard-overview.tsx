@@ -341,7 +341,7 @@ export function DashboardOverview() {
           <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <Badge tone="positive">{nextIsToday ? "Today" : "Tomorrow"}</Badge>
+                <Badge tone="positive" className="-ml-[3px] rounded-[7px] border-0 bg-paper">{nextIsToday ? "Today" : "Tomorrow"}</Badge>
                 <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
               <h3 className="mt-3 text-base font-medium tracking-tight text-ink">

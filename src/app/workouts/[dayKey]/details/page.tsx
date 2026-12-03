@@ -89,7 +89,7 @@ export default function WorkoutDetails({ params }: { params: Promise<{ dayKey: s
     <WorkoutExerciseDetails exercises={day.exercises} purposes={purposes} targets={targets} />
     <div className="workout-action-bar hidden justify-center sm:flex min-[1281px]:justify-end">
       <Link href={`/workouts/${dayKey}`} className="card-btn hidden h-10 items-center justify-center rounded-xl px-5 text-sm font-medium sm:inline-flex">
-        Log this workout
+        Log this session
       </Link>
     </div>
   </DetailLayout>;

@@ -144,7 +144,7 @@ export default function Settings() {
             </p>
           </div>
           {configured && user && (
-            <div className="mt-10 border-t border-line/50 pt-6">
+            <div className="mt-10 border-t border-muted/40 pt-6">
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Signed in account</p>
               <div className="mt-0 flex flex-wrap items-start justify-between gap-4 sm:mt-3 sm:items-center">
                 <p className="text-sm font-medium text-ink">{user.email}</p>
@@ -161,7 +161,7 @@ export default function Settings() {
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Appearance</h2>
           <p className="max-sm:pt-3 sm:mt-2 text-sm text-muted">
-            Mode and font for the whole workspace. Crimson red is the fixed highlight accent.
+            Mode and font for the whole workspace. Sky blue is the fixed highlight accent.
           </p>
           <div className="mt-7">
             <ThemeSettings />
@@ -231,7 +231,7 @@ export default function Settings() {
                   key={item.key}
                   className={`backup-accordion-item rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
                     isExpanded
-                      ? "is-expanded bg-[hsl(0deg_0%_83.17%_/_20%)]"
+                      ? "is-expanded bg-line/25"
                       : "bg-transparent"
                   }`}
                 >
