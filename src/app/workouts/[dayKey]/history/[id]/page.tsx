@@ -110,7 +110,8 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
       if (action === "Edit" || action === "Edit session") enterEditMode();
       if (action === "Update" || action === "Update session") void saveEdits();
       if (action === "Change date" && isEditing) window.dispatchEvent(new CustomEvent("form:open-record-date",{detail:{date:format(workoutDate,"yyyy-MM-dd")}}));
-      if (action === "Cancel" || action === "Cancel and exit" || action === "Exit" || action === "Exit session") { if (isEditing) {setIsEditing(false);setHasToggledEdit(true);} else {notifyRouteNavigation();router.push("/training?section=workout-history");} }
+      if (action === "Back to history" || action === "Cancel and exit" || action === "Exit" || action === "Exit session") { notifyRouteNavigation(); router.push("/training?section=workout-history"); return; }
+      if (action === "Cancel") { if (isEditing) {setIsEditing(false);setHasToggledEdit(true);} else {notifyRouteNavigation();router.push("/training?section=workout-history");} }
     };
     const setDate = (event: Event) => {
       const next = (event as CustomEvent<string>).detail;
