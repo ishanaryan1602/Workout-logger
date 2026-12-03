@@ -476,11 +476,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
             <section key={group.key} className={`relative pl-5 ${isLastGroup ? "" : "pb-7"}`}>
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute left-[4.75px] top-[11.5px] w-[1.5px] bg-line/70 ${isLastGroup ? "bottom-2" : "bottom-[-11.5px]"}`}
+                className={`pointer-events-none absolute left-[4.75px] top-[11.5px] w-[1.5px] bg-muted/40 ${isLastGroup ? "bottom-2" : "bottom-[-11.5px]"}`}
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-[6px] z-10 size-[11px] rounded-full border-[1.5px] border-line bg-paper"
+                className="pointer-events-none absolute left-0 top-[6px] z-10 size-[11px] rounded-full border-[1.5px] border-muted/55 bg-paper"
               />
               <h3 className="text-[16px] font-medium tracking-tight text-ink">
                 {group.label}
@@ -501,7 +501,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                     <article
                       key={item.id}
                       style={{ animationDelay: `${30 + Math.min(index, 6) * 18}ms` }}
-                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "bg-[hsl(0deg_0%_83.17%_/_20%)]" : "bg-transparent"}`}
+                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-[hsl(0deg_0%_83.17%_/_20%)]" : "bg-transparent"}`}
                     >
                       <button
                         type="button"
@@ -564,20 +564,20 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                               <Link
                                 href={(viewHref ?? action.href) as Route}
                                 onClick={() => notifyRouteNavigation()}
-                                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-line/20 px-3 text-xs font-medium text-ink"
+                                className="history-action-btn inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-muted/18 px-3 text-xs font-medium text-ink"
                               >
                                 View
                               </Link>
                               <Link
                                 href={(mobileEditHref ?? action.href) as Route}
                                 onClick={() => notifyRouteNavigation()}
-                                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-line/20 px-3 text-xs font-medium text-ink"
+                                className="history-action-btn inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-muted/18 px-3 text-xs font-medium text-ink"
                               >
                                 Edit
                               </Link>
                               <button
                                 type="button"
-                                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-purple/10 px-3 text-xs font-medium text-negative"
+                                className="history-delete-btn inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-purple/22 px-3 text-xs font-medium text-negative"
                                 onClick={() => {
                                   window.dispatchEvent(
                                     new CustomEvent("form:open-history-delete", {

@@ -357,7 +357,7 @@ export function RouteLoader() {
       <div className="flex max-w-sm flex-col items-center gap-3 text-center text-ink">
         <div className="rounded-xl bg-current/5 p-3">{online ? <WifiLow size={24}/> : <WifiOff size={24}/>}</div>
         <div><p className="text-sm font-semibold">{online ? "Slow internet connection" : "No internet connection"}</p><p className="mt-2 text-xs leading-relaxed text-muted">{online ? "This page is taking longer to load. Please check your connection." : "You’re currently offline. Reconnect to load this page."}</p></div>
-        <div className="flex gap-2"><button className="rounded-lg bg-ink px-4 py-2 text-xs font-medium text-paper" onClick={() => window.location.assign(destinationRef.current || window.location.href)}>Try again</button><button className="rounded-lg border border-line px-4 py-2 text-xs" onClick={() => { clearTimers(); setPhaseSync("idle"); window.location.assign(initialUrlRef.current || "/"); }}>Go back</button></div>
+        <div className="flex gap-2"><button className="rounded-lg bg-ink px-4 py-2 text-xs font-medium text-paper" onClick={() => window.location.assign(destinationRef.current || window.location.href)}>Try again</button><button className="rounded-lg bg-transparent px-4 py-2 text-xs text-muted transition-colors hover:text-ink" onClick={() => { clearTimers(); setPhaseSync("idle"); window.location.assign(initialUrlRef.current || "/"); }}>Go back</button></div>
         <p className="text-[10px] text-muted">Automatically retries when connected</p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { listMeasurements, upsertMeasurement } from "@/features/measurements/repository";
-import { createWorkout, listWorkouts } from "@/features/workouts/repository";
+import { deleteMeasurement, listMeasurements, upsertMeasurement } from "@/features/measurements/repository";
+import { createWorkout, deleteWorkout, listWorkouts } from "@/features/workouts/repository";
 import { measurementSchema, workoutSessionSchema } from "@/features/workouts/schemas";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -94,4 +94,13 @@ export async function restoreBackupJson(
   }
 
   return { measurements: measurementCount, workouts: workoutCount };
+}
+
+export async function deleteAllBackupData(): Promise<{ measurements: number; workouts: number }> {
+  const [measurements, workouts] = await Promise.all([listMeasurements(), listWorkouts()]);
+  await Promise.all([
+    ...measurements.map((item) => deleteMeasurement(item.id)),
+    ...workouts.map((item) => deleteWorkout(item.id)),
+  ]);
+  return { measurements: measurements.length, workouts: workouts.length };
 }
