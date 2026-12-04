@@ -701,9 +701,48 @@ export function DashboardOverview() {
       </div>
 
       <aside className="space-y-4 max-sm:contents">
-        <Link href="/measurements" onClick={notifyRouteNavigation} className={today.getDay() === 6 ? "block max-sm:order-2" : "hidden sm:block"}>
-          <Card className="flex flex-col justify-between p-5">
-            <div>
+        <Link href="/measurements" onClick={notifyRouteNavigation} className={`checkin-card-link ${today.getDay() === 6 ? "block max-sm:order-2" : "hidden sm:block"}`}>
+          <Card className="flex flex-col justify-between p-5 max-sm:p-4">
+            {(() => {
+              const entered = measurementCheckInStatus === "Entered today";
+              const pendingToday = measurementCheckInStatus === "Pending today";
+
+              return (
+                <div className="sm:hidden">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-medium leading-tight tracking-tight text-ink">
+                        Body check-in
+                      </h2>
+                      <p className="mt-1 truncate text-xs text-muted">
+                        {latestMeasurement
+                          ? `Last logged · ${format(parseISO(latestMeasurement.measuredAt), "d MMM yyyy")}`
+                          : "No check-ins yet"}
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] font-medium ${
+                        entered ? "text-positive" : pendingToday ? "text-caution" : "text-muted"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          entered ? "bg-positive" : pendingToday ? "bg-caution" : "bg-muted/60"
+                        }`}
+                      />
+                      {entered ? "Done" : pendingToday ? "Due today" : measurementCheckInStatus}
+                    </span>
+                  </div>
+
+                  <span className="card-btn mt-4 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium">
+                    {entered ? "View measurements" : "Log measurement"}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+              );
+            })()}
+
+            <div className="hidden sm:block">
               <div className="flex items-center justify-between gap-2">
                 <Badge>Measurements</Badge>
                 <span className="text-xs text-muted">{measurementCheckInStatus}</span>
@@ -743,7 +782,7 @@ export function DashboardOverview() {
               </div>
             </div>
 
-            <span className="card-btn mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium">
+            <span className="card-btn mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium max-sm:hidden">
               Log measurement <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </Card>

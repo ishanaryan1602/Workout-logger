@@ -1,13 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { format } from "date-fns";
 import { notFound, useRouter } from "next/navigation";
 import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
-import { getWorkoutById, listWorkouts, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
+import { getWorkoutById, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,6 @@ import type { LoggedExercise, WorkoutSessionRecord } from "@/types";
 import {
   GLASS_CELL_INPUT_CLASS,
   GlassExerciseLabel,
-  GlassDatePill,
   GlassTableCard,
   GlassTableConnector,
   GlassTableRow,
@@ -27,6 +27,7 @@ import {
 import {
   MuscleSetBreakdownCard,
   WorkoutCompletionCard,
+  WorkoutSummaryCard,
 } from "@/components/workout-aside-cards";
 
 type DraftSet = { weight: string; reps: string; rir: string };
@@ -38,12 +39,30 @@ function historyExerciseName(
   return templateExercises.find((item) => item.id === exercise.exerciseId)?.name ?? exercise.exerciseName;
 }
 
+/**
+ * Every exercise of the day's program, logged or not, in program order.
+ * Dashboard sessions only save exercises with at least one logged set, so skipped
+ * exercises are added back here as empty entries (display only; nothing is written).
+ * Saved exercises that are no longer in the program are kept at the end.
+ */
+function withSkippedExercises(
+  logged: LoggedExercise[],
+  templateExercises: Array<{ id: string; name: string; sets: number }>
+): LoggedExercise[] {
+  const byId = new Map(logged.map((exercise) => [exercise.exerciseId, exercise]));
+  const inProgram = templateExercises.map(
+    (item) => byId.get(item.id) ?? { exerciseId: item.id, exerciseName: item.name, prescribedSets: item.sets, sets: [] }
+  );
+  const extras = logged.filter((exercise) => !templateExercises.some((item) => item.id === exercise.exerciseId));
+  return [...inProgram, ...extras];
+}
+
 function buildDraftEntries(
-  workout: WorkoutSessionRecord,
+  exercises: LoggedExercise[],
   templateExercises: Array<{ id: string; sets: number }>
 ): Record<string, DraftSet[]> {
   return Object.fromEntries(
-    workout.exercises.map((exercise) => {
+    exercises.map((exercise) => {
       const targetLength =
         exercise.prescribedSets || templateExercises.find((item) => item.id === exercise.exerciseId)?.sets || exercise.sets.length;
       const count = Math.max(...exercise.sets.map((set) => set.setNumber), targetLength);
@@ -78,17 +97,9 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const [hasToggledEdit, setHasToggledEdit] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, DraftSet[]>>({});
   const [draftDate, setDraftDate] = useState("");
-  const [completedWorkoutDates, setCompletedWorkoutDates] = useState<Date[]>([]);
-  useEffect(() => {
-    if (!isEditing) return;
-    let cancelled = false;
-    void listWorkouts().then((sessions) => {
-      if (!cancelled) setCompletedWorkoutDates(sessions.filter((session) => session.completedAt || session.status === "completed").map((session) => new Date(session.startedAt)));
-    }).catch(() => { /* Date editing remains available without history markers. */ });
-    return () => {cancelled = true;};
-  }, [isEditing]);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const reduceMotion = useReducedMotion();
   const { programs, loading: planLoading } = useWorkoutProgram();
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", `${workout?.id}-${isEditing}`);
   useCardScrollSnap(scrollRef, ".workout-table-card", `${workout?.id}-${isEditing}`);
@@ -138,7 +149,8 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         const url = new URL(window.location.href);
         if (url.searchParams.get("edit") === "1") {
           const template = programs.find((program) => program.version === loaded.templateVersion)?.days[route.dayKey];
-          setDrafts(buildDraftEntries(loaded, template?.exercises ?? []));
+          const templateItems = template?.exercises ?? [];
+          setDrafts(buildDraftEntries(withSkippedExercises(loaded.exercises, templateItems), templateItems));
           setDraftDate(format(new Date(loaded.startedAt), "yyyy-MM-dd"));
           setIsEditing(true);
           url.searchParams.delete("edit");
@@ -171,15 +183,16 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const workoutDate = isEditing && draftDate ? new Date(`${draftDate}T12:00:00`) : new Date(workout.startedAt);
   const date = format(workoutDate, "d MMM yyyy");
   const templateExercises = day?.exercises ?? [];
-  const setTarget = workout.exercises.reduce((total, exercise) => total + (exercise.prescribedSets || exercise.sets.length), 0);
-  const completedSets = workout.exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0);
+  const exercises = withSkippedExercises(workout.exercises, templateExercises);
+  const setTarget = exercises.reduce((total, exercise) => total + (exercise.prescribedSets || exercise.sets.length), 0);
+  const completedSets = exercises.reduce((total, exercise) => total + exercise.sets.filter((set) => set.completed).length, 0);
 
   const liveCompletedSets = isEditing
-    ? workout.exercises.reduce((total, exercise) => total + countCompletedDraftSets(drafts[exercise.exerciseId]), 0)
+    ? exercises.reduce((total, exercise) => total + countCompletedDraftSets(drafts[exercise.exerciseId]), 0)
     : completedSets;
 
   const breakdown = muscleSetBreakdown(
-        workout.exercises.map((exercise) => {
+        exercises.map((exercise) => {
           return {
             id: exercise.exerciseId,
             sets: exercise.prescribedSets || exercise.sets.length,
@@ -195,7 +208,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
 
   function enterEditMode() {
     if (!workout) return;
-    setDrafts(buildDraftEntries(workout, templateExercises));
+    setDrafts(buildDraftEntries(exercises, templateExercises));
     setDraftDate(format(new Date(workout.startedAt), "yyyy-MM-dd"));
     setStatusMessage("");
     setHasToggledEdit(true);
@@ -217,7 +230,12 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
     setSaving(true);
     setStatusMessage("");
 
-    const payloadExercises = workout.exercises.map((exercise) => {
+    const savedIds = new Set(workout.exercises.map((exercise) => exercise.exerciseId));
+    const hasInput = (entry: DraftSet) => [entry.weight, entry.reps, entry.rir].some((value) => value.trim() !== "");
+    const payloadExercises = exercises
+      // Skipped exercises are only saved once something is entered for them.
+      .filter((exercise) => savedIds.has(exercise.exerciseId) || (drafts[exercise.exerciseId] ?? []).some(hasInput))
+      .map((exercise) => {
       const setList = drafts[exercise.exerciseId] ?? [];
       return {
         exerciseId: exercise.exerciseId,
@@ -287,16 +305,42 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
 
   return <DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} description={<span key={isEditing ? "edit-desc" : "view-desc"} className={`${swapClass} inline-block`}>{isEditing ? `Edit logged weight, reps, and effort (${liveCompletedSets} of ${setTarget} sets entered).` : `${completedSets} of ${setTarget} prescribed sets logged.`}</span>} breadcrumbTail={date} scrollable sidebar={<SessionSequence exercises={templateExercises} />}>
     <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
-      <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
-        <GlassDatePill
-          date={workoutDate}
-          title="Workout actions"
-          navbarActions
-          actions={actions}
-          workoutDates={completedWorkoutDates}
-          onDateSelect={isEditing ? (nextDate) => setDraftDate(format(nextDate, "yyyy-MM-dd")) : undefined}
-        />
-        {workout.exercises.map((exercise, exerciseIndex) => {
+      <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises session-record-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
+        {/* Mobile: date as a heading; Change date / Edit / Update live in the nav's quick menu. */}
+        <div className="measure-reveal sm:hidden">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{format(workoutDate, "EEEE")}</p>
+          <h2 className="mt-0.5 truncate text-[1.375rem] font-semibold leading-tight tracking-tight text-ink">
+            <time dateTime={format(workoutDate, "yyyy-MM-dd")}>{format(workoutDate, "d MMMM yyyy")}</time>
+          </h2>
+        </div>
+
+        {/* Mobile view: session summary sits at the top, under the date. */}
+        {/* Switching to edit: the card fades and its height collapses, so the list glides up instead of jumping. */}
+        <AnimatePresence initial={false}>
+          {!isEditing && (
+            <motion.div
+              key="mobile-summary"
+              className="overflow-hidden sm:hidden"
+              initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+              transition={{
+                height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.2, ease: "easeOut" },
+              }}
+            >
+              <div className="measure-reveal pt-3" style={{ "--measure-delay": "60ms" } as CSSProperties}>
+                <WorkoutSummaryCard completedSets={completedSets} targetSets={setTarget} items={breakdown} />
+                {/* Extra space separates the summary from the exercise list below. */}
+                <div aria-hidden="true" className="h-4" />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Re-keyed on mode so the cards replay their staggered entrance when switching view/edit. */}
+        <div key={isEditing ? "timeline-edit" : "timeline-view"} className="session-timeline sm:contents">
+        {exercises.map((exercise, exerciseIndex) => {
           const exerciseName = historyExerciseName(exercise, templateExercises);
           const isActiveExercise = exercise.exerciseId === selectedExerciseId;
           const templateItem = templateExercises.find((item) => item.id === exercise.exerciseId);
@@ -304,11 +348,11 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           const rowCount = isEditing
             ? draftSets.length
             : Math.max(exercise.prescribedSets, ...exercise.sets.map((set) => set.setNumber));
-          const revealStyle = { "--exercise-reveal-delay": `${exerciseIndex * 180}ms` } as CSSProperties;
+          const revealStyle = { "--exercise-reveal-delay": `${exerciseIndex * 70}ms` } as CSSProperties;
           const inputClass = cn(GLASS_CELL_INPUT_CLASS, "text-center min-[1281px]:text-right");
 
           return (
-            <Fragment key={exercise.exerciseId}>
+            <div key={exercise.exerciseId} className="session-timeline-item sm:contents">
               <GlassExerciseLabel name={exerciseName} first={exerciseIndex === 0} style={revealStyle} />
               {exerciseIndex > 0 && (
                 <div className="hidden sm:block"><GlassTableConnector /></div>
@@ -316,7 +360,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
               <GlassTableCard
                 id={exercise.exerciseId}
                 style={revealStyle}
-                className="history-detail-bordered"
+                className="history-detail-bordered flat-card"
                 columns={4}
                 active={isActiveExercise}
                 onSelect={() => selectExercise(exercise.exerciseId)}
@@ -415,16 +459,17 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                   );
                 })}
               </GlassTableCard>
-            </Fragment>
+            </div>
           );
         })}
+        </div>
       </div>
       {(
-        <aside className={cn("space-y-4 min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16", isEditing ? "hidden sm:block" : "sm:hidden")}>
-          <div key="edit-completion" className={swapClass}>
+        <aside className={cn("space-y-4 min-[1281px]:sticky min-[1281px]:top-6 min-[1281px]:pb-16", isEditing ? "hidden sm:block" : "hidden")}>
+          <div key="edit-completion" className={cn(swapClass, "max-sm:hidden")}>
             <WorkoutCompletionCard completedSets={liveCompletedSets} targetSets={setTarget} />
           </div>
-          <div key="edit-breakdown" className={swapClass ? `${swapClass} content-swap-delay-1` : undefined}>
+          <div key="edit-breakdown" className={cn(swapClass && `${swapClass} content-swap-delay-1`, "max-sm:hidden")}>
             <MuscleSetBreakdownCard items={breakdown} />
           </div>
         </aside>

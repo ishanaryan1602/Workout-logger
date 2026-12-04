@@ -426,7 +426,8 @@
       "type": "Component",
       "symbols": [
         "WorkoutCompletionCard",
-        "MuscleSetBreakdownCard"
+        "MuscleSetBreakdownCard",
+        "WorkoutSummaryCard"
       ]
     },
     {

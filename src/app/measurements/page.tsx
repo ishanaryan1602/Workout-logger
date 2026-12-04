@@ -6,9 +6,11 @@ import { format, isValid, parseISO } from "date-fns";
 import { MeasurementForm } from "./measurement-form";
 import { DetailLayout } from "@/components/detail-layout";
 import { MeasurementSequence } from "./measurement-sequence";
-import { listMeasurements } from "@/features/measurements/repository";
+import { deleteMeasurement, listMeasurements } from "@/features/measurements/repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import type { MeasurementRecord } from "@/types";
+
+const HISTORY_HREF = "/training?section=measurement-history";
 
 export default function Measurements() {
   return (
@@ -26,6 +28,10 @@ function MeasurementPage() {
   const [items, setItems] = useState<MeasurementRecord[]>([]);
   const [today] = useState(() => new Date());
   const [loading, setLoading] = useState(true);
+  // null = default mode: view for ?view=, edit for an existing date opened via ?date=.
+  const [editingOverride, setEditingOverride] = useState<boolean | null>(null);
+  const [draftDate, setDraftDate] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const viewedMeasurement = viewId ? items.find((item) => item.id === viewId) : undefined;
   const selectedDate = viewedMeasurement?.measuredAt.slice(0, 10) ?? requestedDate;
   const parsedDate = selectedDate ? parseISO(selectedDate) : today;
@@ -34,6 +40,20 @@ function MeasurementPage() {
   const existing = viewId
     ? viewedMeasurement
     : items.find((item) => item.measuredAt.slice(0, 10) === dateKey);
+  // Most recent check-in before this date, used to prefill a new entry.
+  const previous = existing
+    ? undefined
+    : items
+        .filter((item) => item.measuredAt.slice(0, 10) < dateKey)
+        .sort((a, b) => b.measuredAt.localeCompare(a.measuredAt))[0];
+
+  // A saved measurement behaves like a saved session: view it, or edit it in place.
+  // Opening an existing date directly (?date=) lands straight in edit mode.
+  const isRecord = Boolean(existing);
+  const isEditing = isRecord && (editingOverride ?? !viewId);
+  const readOnly = isRecord && !isEditing;
+  const draft = isEditing && draftDate ? parseISO(draftDate) : null;
+  const formDate = draft && isValid(draft) ? draft : date;
 
   function load() {
     setLoading(true);
@@ -45,6 +65,73 @@ function MeasurementPage() {
   useEffect(() => {
     load();
   }, []);
+
+  function goToHistory() {
+    notifyRouteNavigation();
+    router.push(HISTORY_HREF);
+  }
+
+  function startEditing() {
+    setDraftDate(null);
+    setEditingOverride(true);
+  }
+
+  // Wire the mobile nav's record menu (Edit / Delete / Change date / Update / Back to history).
+  useEffect(() => {
+    const publish = () =>
+      window.dispatchEvent(
+        new CustomEvent("form:measurement-record-mode", { detail: { record: isRecord && !loading, editing: isEditing } })
+      );
+    const act = (event: Event) => {
+      if (!existing || busy) return;
+      const action = (event as CustomEvent<string>).detail;
+      if (action === "Delete") {
+        setBusy(true);
+        void deleteMeasurement(existing.id)
+          .then(() => {
+            window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success: true } }));
+            goToHistory();
+          })
+          .catch(() => {
+            setBusy(false);
+            window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success: false } }));
+          });
+        return;
+      }
+      if (action === "Edit measurement") startEditing();
+      if (action === "Update measurement") {
+        document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();
+      }
+      if (action === "Change date" && isEditing) {
+        window.dispatchEvent(new CustomEvent("form:open-record-date", { detail: { date: format(formDate, "yyyy-MM-dd") } }));
+      }
+      if (action === "Back to history") goToHistory();
+      if (action === "Cancel") {
+        // Leave edit mode without saving and return to viewing the saved entry.
+        setDraftDate(null);
+        setEditingOverride(false);
+      }
+    };
+    const setDate = (event: Event) => {
+      const next = (event as CustomEvent<string>).detail;
+      if (isEditing && next) setDraftDate(next);
+    };
+    window.addEventListener("form:request-measurement-record-mode", publish);
+    window.addEventListener("form:measurement-record-action", act);
+    window.addEventListener("form:set-record-date", setDate);
+    publish();
+    return () => {
+      window.removeEventListener("form:request-measurement-record-mode", publish);
+      window.removeEventListener("form:measurement-record-action", act);
+      window.removeEventListener("form:set-record-date", setDate);
+    };
+  });
+  useEffect(
+    () => () => {
+      window.dispatchEvent(new CustomEvent("form:measurement-record-mode", { detail: { record: false, editing: false } }));
+    },
+    []
+  );
 
   if (viewId && loading) {
     return (
@@ -62,24 +149,24 @@ function MeasurementPage() {
       backHref="/training"
       backLabel="Training"
       breadcrumbSection="Measurement"
-      breadcrumbSectionHref="/training?section=measurement-history"
+      breadcrumbSectionHref={HISTORY_HREF}
       currentLabel="Measurements"
       description="Record body weight and circumference check-ins for your current physique log."
-      breadcrumbTail={format(date, "d MMM yyyy")}
+      breadcrumbTail={format(formDate, "d MMM yyyy")}
       scrollable
       sidebar={<MeasurementSequence />}
     >
       {loading && <span data-mobile-route-loading="true" hidden />}
       <div className={loading ? "contents max-sm:hidden" : "contents"}>
         <MeasurementForm
-          key={`${dateKey}-${existing?.id ?? "new"}`}
-          date={date}
+          key={existing ? `record-${existing.id}-${isEditing ? "edit" : "view"}` : `${dateKey}-new-${previous?.id ?? "blank"}`}
+          date={formDate}
           existing={existing}
-          readOnly={Boolean(viewId)}
-          onSaved={() => {
-            notifyRouteNavigation();
-            router.push("/training?section=measurement-history");
-          }}
+          prefill={previous}
+          readOnly={readOnly}
+          onEdit={isRecord ? startEditing : undefined}
+          onDateChange={isEditing ? (next) => setDraftDate(next) : undefined}
+          onSaved={goToHistory}
         />
       </div>
     </DetailLayout>

@@ -89,3 +89,54 @@ export function MuscleSetBreakdownCard({
     </Card>
   );
 }
+
+/**
+ * Compact mobile summary: completion and the per-muscle set breakdown in one card.
+ * Every muscle bar has a full-width track that fills by logged / target, next to its count.
+ */
+export function WorkoutSummaryCard({
+  completedSets,
+  targetSets,
+  items,
+}: {
+  completedSets: number;
+  targetSets: number;
+  items: MuscleSetBreakdownItem[];
+}) {
+  const percent = targetSets ? Math.round((completedSets / targetSets) * 100) : 0;
+  const isComplete = targetSets > 0 && completedSets >= targetSets;
+
+  return (
+    <Card className="flat-card px-5 pb-5 pt-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-medium text-ink">
+          Session summary
+          <span className="text-muted"> · {completedSets} {completedSets === 1 ? "set" : "sets"}</span>
+        </p>
+        <Badge tone={isComplete ? "positive" : "neutral"}>{percent}%</Badge>
+      </div>
+
+      {items.length > 0 && (
+        <ul className="mt-4 space-y-3.5" aria-label="Sets by muscle group">
+          {items.map((item) => {
+            const fillPercent = item.targetSets ? Math.round((item.completedSets / item.targetSets) * 100) : 0;
+            const summary = `${item.label}: ${item.completedSets} of ${item.targetSets} ${item.targetSets === 1 ? "set" : "sets"}`;
+            return (
+              <li key={item.key} aria-label={summary} title={summary}>
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-[13px] text-ink">{item.label}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">
+                    {item.completedSets}/{item.targetSets}
+                  </span>
+                </span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-purple/15">
+                  <span className="block h-full rounded-full bg-purple" style={{ width: `${Math.min(100, fillPercent)}%` }} />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}

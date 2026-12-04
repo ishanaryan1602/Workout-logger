@@ -20,7 +20,7 @@ import "@fontsource/roboto/latin-600.css";
 
 export const metadata = {
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "FORM", statusBarStyle: "default" as const },
+  appleWebApp: { capable: true, title: "Workout Logger", statusBarStyle: "default" as const },
   icons: { apple: "/apple-touch-icon.png" },
   title: "FORM — Fitness tracker",
   description: "PPL hypertrophy workout and physique measurement tracker",

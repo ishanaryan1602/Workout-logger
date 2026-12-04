@@ -1479,7 +1479,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
    opacity:1;transition:opacity 300ms cubic-bezier(.22,1,.36,1);
  }
  html.light body .mobile-nav-bottom-scrim {
-   background:linear-gradient(to top,rgb(255 255 255 / .96) 0%,rgb(255 255 255 / .72) 55%,rgb(255 255 255 / 0) 100%);
+   background:none;
  }
  html body .mobile-nav-bottom-scrim.is-at-end {opacity:0;}
  html:not(.light) body .mobile-nav-pill,
@@ -1832,3 +1832,78 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
 
 /* Exercise detail: target-muscle pills. */
 html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !important;background-image:none !important;}
+
+/* Mobile body check-in card: no border/outline flash when tapping "Log measurement" */
+@media (max-width: 639px) {
+  .checkin-card-link { -webkit-tap-highlight-color: transparent; outline: none; }
+  .checkin-card-link .card-btn:is(:hover, :focus-visible, :active),
+  .checkin-card-link:is(:focus, :focus-visible, :active) .card-btn { border-color: hsl(0 0% 100% / .2); outline: none; }
+  html.light .checkin-card-link .card-btn:is(:hover, :focus-visible, :active),
+  html.light .checkin-card-link:is(:focus, :focus-visible, :active) .card-btn { border-color: hsl(var(--line) / .76); }
+  .checkin-card-link:focus .frost-card,
+  .checkin-card-link:focus-visible .frost-card,
+  .checkin-card-link .frost-card:hover,
+  .checkin-card-link .frost-card:focus-visible { outline: none; }
+}
+
+/* Mobile flat cards (measurements, session view/edit): #F3F3F3 fill, no shadow in light mode */
+@media (width < 640px) {
+  html.light body .flat-card.flat-card,
+  html.light body .flat-card.flat-card:is(:hover, :focus-within) {
+    background: #f3f3f3 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Mobile measurement page: staggered entrance for the weight card and groups */
+@media (prefers-reduced-motion: no-preference) {
+  .measure-reveal { animation: table-reveal .32s cubic-bezier(.22,1,.36,1) var(--measure-delay, 0ms) both; }
+}
+
+/* Mobile session view/edit: no dotted connectors between exercise labels and cards */
+@media (width < 640px) {
+  .session-record-exercises .workout-exercise-label > .workout-card-connector { display: none; }
+  .session-record-exercises .workout-exercise-label { padding-top: 1.25rem; padding-bottom: .5rem; }
+  .session-record-exercises .workout-exercise-pill { justify-content: flex-start; padding-inline: 0; }
+  /* Exercise name as a plain section heading, like TORSO on the measurements page */
+  html body .session-record-exercises .workout-exercise-pill > span {
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    padding: 0 .25rem; border-radius: 0; text-align: left;
+    font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em;
+    color: hsl(var(--muted));
+  }
+}
+
+/* Mobile session view/edit: timeline down the exercise list.
+   Each item draws its dot beside the exercise name and a line segment down to the next item's dot. */
+@media (width < 640px) {
+  .session-timeline-item {
+    --timeline-dot-y: calc(1.25rem + 8px); /* label top padding + half the 16px name line */
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .session-timeline-item::before {
+    content: "";
+    position: absolute; left: 0; top: var(--timeline-dot-y); z-index: 1;
+    width: 9px; height: 9px; transform: translateY(-50%);
+    border-radius: 9999px;
+    border: 1.5px solid hsl(var(--muted) / .7);
+    background: hsl(var(--paper));
+  }
+  .session-timeline-item::after {
+    content: "";
+    position: absolute; left: 4px; width: 1px;
+    top: var(--timeline-dot-y);
+    bottom: calc(-1 * var(--timeline-dot-y));
+    background: hsl(var(--line));
+  }
+  /* The last segment runs to the bottom of the final card. */
+  .session-timeline-item:last-child::after { bottom: 0; }
+  /* Pull the name in so it sits about 6px from the circle (cards stay where they are). */
+  .session-timeline-item > .workout-exercise-label { margin-left: -9px; }
+  .session-timeline-item > .workout-table-card {
+    animation-delay: calc(var(--exercise-reveal-delay) + 90ms);
+  }
+}

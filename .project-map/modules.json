@@ -525,7 +525,8 @@
       "type": "Component",
       "symbols": [
         "WorkoutCompletionCard",
-        "MuscleSetBreakdownCard"
+        "MuscleSetBreakdownCard",
+        "WorkoutSummaryCard"
       ],
       "purpose": "Project module",
       "feature": "core"

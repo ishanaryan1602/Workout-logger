@@ -1,6 +1,6 @@
 {
-  "name": "FORM Fitness Tracker",
-  "short_name": "FORM",
+  "name": "Workout Logger",
+  "short_name": "Workout Logger",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

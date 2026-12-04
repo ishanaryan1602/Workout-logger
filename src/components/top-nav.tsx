@@ -334,9 +334,18 @@ export function TopNav() {
   },[pathname]);
   const selectingWorkoutToLog = (pathname.startsWith("/training") || pathname.startsWith("/log")) && trainingSection === "workouts" && trainingLogMode;
   const loggingWorkout = /^\/workouts\/[^/]+$/.test(pathname);
-  const loggingMeasurement = pathname === "/measurements";
-  const quickIconKey = settingsAction ? "door" : selectedWorkout || workoutRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
-  const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
+  const [measurementRecordState,setMeasurementRecordState] = useState<{record:boolean;editing:boolean}>({record:false,editing:false});
+  useEffect(() => {
+    const sync = (event: Event) => setMeasurementRecordState((event as CustomEvent<{record:boolean;editing:boolean}>).detail ?? {record:false,editing:false});
+    window.addEventListener("form:measurement-record-mode",sync);
+    window.dispatchEvent(new Event("form:request-measurement-record-mode"));
+    return () => window.removeEventListener("form:measurement-record-mode",sync);
+  },[pathname]);
+  // Viewing or editing a saved measurement gets the same record menu as a saved session.
+  const measurementRecord = pathname === "/measurements" && measurementRecordState.record;
+  const loggingMeasurement = pathname === "/measurements" && !measurementRecord;
+  const quickIconKey = settingsAction ? "door" : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
+  const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
 
   // Mobile liquid morph: a single surface whose real box (not a scale transform) springs between
   // the + button, the action menu, the full-width cards and the pill, so nothing ever gets swapped.
@@ -813,18 +822,19 @@ export function TopNav() {
       <div aria-hidden="true" className={`mobile-nav-bottom-scrim ${atPageEnd ? "is-at-end" : ""}`} />
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
       <div className={`mobile-quick-menu ${signOutMenu ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
-              {workoutRecord ? (recordEditing ? ["Change date","Update session","Back to history"] : ["Edit session","Delete session","Back to history"]).map(label => (
+              {workoutRecord || measurementRecord ? (measurementRecord ? (measurementRecordState.editing ? ["Change date","Update measurement","Cancel"] : ["Edit measurement","Delete measurement","Back to history"]) : recordEditing ? ["Change date","Update session","Cancel"] : ["Edit session","Delete session","Back to history"]).map(label => (
                 <button
                   key={label}
                   type="button"
                   onClick={()=>{
-                    if(label === "Delete" || label === "Delete session"){setRecordMorph("delete");return;}
-                    if(label === "Change date"){setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));return;}
+                    const recordEvent = measurementRecord ? "form:measurement-record-action" : "form:workout-record-action";
+                    if(label === "Delete" || label === "Delete session" || label === "Delete measurement"){setRecordMorph("delete");return;}
+                    if(label === "Change date"){setRecordMorph("date");window.dispatchEvent(new CustomEvent(recordEvent,{detail:label}));return;}
                     setQuickOpen(false);
-                    window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));
+                    window.dispatchEvent(new CustomEvent(recordEvent,{detail:label}));
                   }}
                 >
-                  {label === "Change date" ? <CalendarDays size={19}/> : label === "Back to history" ? <ChevronLeft size={19}/> : label === "Edit session" ? <FilePen size={19}/> : label === "Delete session" ? <Trash2 size={19}/> : <Check size={19}/>} {label}
+                  {label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" ? <X size={19}/> : label === "Back to history" ? <ChevronLeft size={19}/> : label === "Edit session" || label === "Edit measurement" ? <FilePen size={19}/> : label === "Delete session" || label === "Delete measurement" ? <Trash2 size={19}/> : <Check size={19}/>} {label}
                 </button>
               )) : <>
         {settingsAction ? <button type="button" disabled={signingOut} onClick={async () => {setSigningOut(true);try {await signOut();setQuickOpen(false);} finally {setSigningOut(false);}}}><CircleUserRound size={19}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard session" : item.label}</button>) : selectingWorkoutToLog ? <button type="button" onClick={()=>{setQuickOpen(false);if(window.history.length > 1){router.back();}else{window.history.replaceState(null,"","/training?section=workouts");window.dispatchEvent(new CustomEvent("form:section-sync"));}}}><X size={19}/>Cancel</button> : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><X size={19}/>Cancel session</button><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save session</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this session</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link> : selectedWorkout ? <>
@@ -889,7 +899,7 @@ export function TopNav() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {historyDeleteTarget?.message ?? "Delete this session?"}
+                    {historyDeleteTarget?.message ?? (measurementRecord ? "Delete this measurement?" : "Delete this session?")}
                   </motion.p>
                   <motion.p
                     className="mt-1 text-xs text-muted"
@@ -930,7 +940,7 @@ export function TopNav() {
                       initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}
+                      onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent(measurementRecord ? "form:measurement-record-action" : "form:workout-record-action",{detail:"Delete"}));}}
                     >
                       <span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span>
                     </motion.button>
