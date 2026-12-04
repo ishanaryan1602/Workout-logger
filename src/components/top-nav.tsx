@@ -245,6 +245,11 @@ export function TopNav() {
   const [recordDeleteBusy,setRecordDeleteBusy] = useState(false);
   const [recordDeleteError,setRecordDeleteError] = useState(false);
   const [settlingFromDelete, setSettlingFromDelete] = useState(false);
+  useEffect(() => {
+    if (!settlingFromDelete) return;
+    const timer = window.setTimeout(() => setSettlingFromDelete(false), 250);
+    return () => window.clearTimeout(timer);
+  }, [settlingFromDelete]);
   const [historyDeleteTarget, setHistoryDeleteTarget] = useState<{ id: string; message: string } | null>(null);
   const isHistoryDeleteMorph = confirmRecordDelete && Boolean(historyDeleteTarget);
   useEffect(() => {
@@ -793,7 +798,7 @@ export function TopNav() {
             className={`mobile-nav-pill ${isMorphingCard ? "is-picking-date-hidden" : ""} ${recordDateOpen ? "is-picking-date" : ""}`}
             aria-label="Mobile navigation"
             inert={isMorphingCard}
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: isMorphingCard ? 0 : 1, scale: isMorphingCard ? 0.97 : 1 }}
             exit={{ opacity: 0, transition: { duration: 0 } }}
             transition={prefersReducedMotion ? { duration: 0 } : {
@@ -802,6 +807,9 @@ export function TopNav() {
               scale: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
             }}
             onAnimationComplete={() => {
+              if (settlingFromDelete) setSettlingFromDelete(false);
+            }}
+            onLayoutAnimationComplete={() => {
               if (settlingFromDelete) setSettlingFromDelete(false);
             }}
             style={{
