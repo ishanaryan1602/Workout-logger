@@ -1472,14 +1472,16 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 
 @media (width < 640px) {
- html:not(.light) body .mobile-nav-bottom-scrim {
+ html body .mobile-nav-bottom-scrim {
    position:fixed;left:0;right:0;bottom:0;z-index:0;pointer-events:none;
-   height:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 63.3px + 110px);
+   height:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 63.3px + 130px);
    background:linear-gradient(to top,rgb(0 0 0 / .96) 0%,rgb(0 0 0 / .72) 55%,rgb(0 0 0 / 0) 100%);
    opacity:1;transition:opacity 300ms cubic-bezier(.22,1,.36,1);
  }
- html:not(.light) body .mobile-nav-bottom-scrim.is-at-end {opacity:0;}
- html.light body .mobile-nav-bottom-scrim {display:none;}
+ html.light body .mobile-nav-bottom-scrim {
+   background:linear-gradient(to top,rgb(255 255 255 / .96) 0%,rgb(255 255 255 / .72) 55%,rgb(255 255 255 / 0) 100%);
+ }
+ html body .mobile-nav-bottom-scrim.is-at-end {opacity:0;}
  html:not(.light) body .mobile-nav-pill,
  html:not(.light) body .mobile-quick-menu,
  html:not(.light) body .mobile-nav-date-card {
@@ -1731,8 +1733,8 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
 .loading-spinner-lg {width:34px;height:34px;border-width:3px;}
 @media (width < 640px) {
  html.light body .mobile-bottom-nav .mobile-nav-pill::before {
-   background:hsl(var(--ink) / .88);
-   box-shadow:0 2px 8px rgb(0 0 0 / .12);
+   background:hsl(0 0% 92%);
+   box-shadow:none;
  }
  html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item:not(.is-active),
  html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus,
@@ -1751,8 +1753,8 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
    box-shadow:0 0 18px -2px hsl(var(--ink) / .18);
  }
  html:not(.light) body .mobile-bottom-nav .mobile-nav-pill::before {
-   background:#000;
-   box-shadow:0 2px 10px rgb(0 0 0 / .55);
+   background:hsl(0 0% 21%);
+   box-shadow:inset 0 1px 0 rgb(255 255 255 / .05);
  }
  html:not(.light) body .mobile-quick-menu a svg,
  html:not(.light) body .mobile-section-menu svg,
@@ -1771,6 +1773,10 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
  body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active,
  body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open {
    color:#fff;
+ }
+ html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active,
+ html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open {
+   color:hsl(var(--ink));
  }
  .mobile-bottom-nav .mobile-nav-pill {--nav-motion:360ms cubic-bezier(.25,.8,.25,1);}
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item {transition:flex-grow var(--nav-motion),color var(--nav-motion);}
@@ -1808,3 +1814,21 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
 @media (width < 640px) {
  .mobile-workout-log-button {bottom:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 63.3px + 12px);}
 }
+
+/* Mobile liquid morph surface: one shape that springs between the + button, action menu, date card and delete card. */
+@media (width < 640px) {
+ html body .mobile-bottom-nav .nav-morph-surface.mobile-nav-date-card {left:auto;top:auto;right:0;bottom:0;width:0;height:0;padding:0;opacity:0;z-index:3;overflow:hidden;transition:none;will-change:width,height,right,bottom,border-radius;contain:layout paint;}
+ html body .mobile-bottom-nav .nav-morph-content {position:absolute;left:auto;top:auto;right:0;bottom:0;margin:0;}
+ html body .mobile-bottom-nav .mobile-quick-menu.nav-morph-content {background:transparent;border:0;border-radius:0;box-shadow:none;visibility:visible;opacity:1;transform:none;transition:none;}
+ .mobile-nav-plus .mobile-action-icon {transition:opacity 160ms ease,transform 260ms cubic-bezier(.22,1,.36,1),filter 160ms ease;}
+ .mobile-nav-plus .mobile-action-original {opacity:1;transform:scale(1) rotate(0deg);filter:blur(0);transition-delay:0s;}
+ .mobile-nav-plus .mobile-action-cross {opacity:0;transform:scale(.5) rotate(-90deg);filter:blur(3px);transition-delay:0s;}
+ .mobile-nav-plus.is-open .mobile-action-original {opacity:0;transform:scale(.5) rotate(90deg);filter:blur(3px);transition-delay:0s;}
+ .mobile-nav-plus.is-open .mobile-action-cross {opacity:1;transform:scale(1) rotate(0deg);filter:blur(0);transition-delay:0s;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .mobile-nav-plus .mobile-action-icon {transition:none!important;filter:none!important;}
+}
+
+/* Exercise detail: target-muscle pills. */
+html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !important;background-image:none !important;}

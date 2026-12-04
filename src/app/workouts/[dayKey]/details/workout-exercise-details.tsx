@@ -6,7 +6,7 @@ import type { ExerciseCatalogRow } from "@/features/exercises/schemas";
 import type { ProgramExercise as ExerciseTemplate } from "@/features/workouts/data/program-repository";
 import { ExerciseScroll } from "./exercise-scroll";
 
-const PILL_CLASS = "frost-pill rounded-full px-2 py-1 text-[10px] capitalize text-muted";
+const PILL_CLASS = "frost-pill muscle-target-pill rounded-full px-2 py-1 text-[10px] capitalize text-muted";
 
 function formatMuscleLabel(muscle: string): string {
   return muscle.replace(/_/g, " ");

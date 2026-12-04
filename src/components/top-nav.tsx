@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
 import type { Route } from "next";
 import { addMonths, endOfMonth, format, isAfter, isValid, parseISO, startOfMonth, startOfToday, subMonths } from "date-fns";
 import {
@@ -251,7 +251,6 @@ export function TopNav() {
     return () => window.clearTimeout(timer);
   }, [settlingFromDelete]);
   const [historyDeleteTarget, setHistoryDeleteTarget] = useState<{ id: string; message: string } | null>(null);
-  const isHistoryDeleteMorph = confirmRecordDelete && Boolean(historyDeleteTarget);
   useEffect(() => {
     const openDate = (event: Event) => {
       const raw = (event as CustomEvent<{ date?: string }> | undefined)?.detail?.date;
@@ -338,6 +337,82 @@ export function TopNav() {
   const loggingMeasurement = pathname === "/measurements";
   const quickIconKey = settingsAction ? "door" : selectedWorkout || workoutRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
   const QuickIcon = settingsAction ? DoorClosed : selectedWorkout || workoutRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
+
+  // Mobile liquid morph: a single surface whose real box (not a scale transform) springs between
+  // the + button, the action menu, the full-width cards and the pill, so nothing ever gets swapped.
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const morphSurfaceRef = useRef<HTMLDivElement>(null);
+  const plusRef = useRef<HTMLButtonElement>(null);
+  const [mobileNavWidth, setMobileNavWidth] = useState(0);
+  // Action menus opened from the right-hand nav button open like the mega menus (CSS popover);
+  // only the date picker and delete confirmation use the morph surface.
+  const signOutMenu = settingsAction && !workoutRecord;
+  const morphMode: "idle" | "menu" | "date" | "delete" = recordDateOpen ? "date" : confirmRecordDelete ? "delete" : "idle";
+  const previousMorphMode = useRef<typeof morphMode>("idle");
+  useLayoutEffect(() => {
+    const nav = mobileNavRef.current;
+    if (!nav) return;
+    const measure = () => setMobileNavWidth(nav.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    const surface = morphSurfaceRef.current;
+    const nav = mobileNavRef.current;
+    if (!surface || !nav) return;
+    const previous = previousMorphMode.current;
+    previousMorphMode.current = morphMode;
+    const isCard = (mode: typeof morphMode) => mode === "date" || mode === "delete";
+    type MorphBox = { right: number; bottom: number; width: number; height: number; borderRadius: number };
+    const anchorBox = (anchor: "plus" | "pill"): MorphBox | null => {
+      const navRect = nav.getBoundingClientRect();
+      if (anchor === "pill") return { right: 0, bottom: 0, width: navRect.width, height: navRect.height, borderRadius: navRect.height / 2 };
+      const plusRect = plusRef.current?.getBoundingClientRect();
+      if (!plusRect || !plusRect.width) return null;
+      return { right: navRect.right - plusRect.right, bottom: navRect.bottom - plusRect.bottom, width: plusRect.width, height: plusRect.height, borderRadius: Math.min(plusRect.width, plusRect.height) / 2 };
+    };
+    const spring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, visualDuration: 0.3, bounce: 0.06, restDelta: 0.5, restSpeed: 4 };
+    if (morphMode === "idle") {
+      if (previous === "idle") return;
+      const to = anchorBox(isCard(previous) ? "pill" : "plus");
+      if (to) animate(surface, { ...to }, spring);
+      animate(surface, { opacity: 0 }, prefersReducedMotion ? { duration: 0 } : { duration: 0.12, delay: 0.16, ease: "easeOut" });
+      return;
+    }
+    const content = () => surface.querySelector<HTMLElement>(`[data-morph-key="${morphMode}"]`);
+    const targetBox = (): MorphBox | null => {
+      const element = content();
+      if (!element) return null;
+      const navRect = nav.getBoundingClientRect();
+      return { right: 0, bottom: 0, width: navRect.width, height: element.offsetHeight, borderRadius: 28 };
+    };
+    const to = targetBox();
+    if (!to) return;
+    const surfaceVisible = Number(getComputedStyle(surface).opacity) > 0.02;
+    const from = previous === "idle" && !surfaceVisible ? anchorBox(isCard(morphMode) ? "pill" : "plus") : null;
+    animate(surface, { opacity: 1 }, { duration: prefersReducedMotion || from ? 0 : 0.12 });
+    if (from) {
+      animate(surface, {
+        right: [from.right, to.right], bottom: [from.bottom, to.bottom], width: [from.width, to.width],
+        height: [from.height, to.height], borderRadius: [from.borderRadius, to.borderRadius],
+      }, spring);
+    } else {
+      animate(surface, { ...to }, spring);
+    }
+    let last = to;
+    const element = content();
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      const next = targetBox();
+      if (!next || (Math.abs(next.width - last.width) < 1 && Math.abs(next.height - last.height) < 1 && Math.abs(next.bottom - last.bottom) < 1)) return;
+      last = next;
+      animate(surface, { ...next }, spring);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [morphMode, prefersReducedMotion, mobileNavWidth]);
 
   const [draftActions, setDraftActions] = useState<{action:string;label:string;disabled:boolean}[]>([]);
   useEffect(() => {
@@ -734,11 +809,24 @@ export function TopNav() {
   const shakeAction = () => { const nav = document.querySelector(".mobile-nav-pill"); if (nav) {nav.classList.remove("workout-action-shake"); void (nav as HTMLElement).offsetWidth; nav.classList.add("workout-action-shake");} };
   return (
     <>
-    <LayoutGroup id="mobile-record-morph">
-    <div className="mobile-bottom-nav sm:hidden">
+    <div ref={mobileNavRef} className="mobile-bottom-nav sm:hidden">
       <div aria-hidden="true" className={`mobile-nav-bottom-scrim ${atPageEnd ? "is-at-end" : ""}`} />
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
-      {!workoutRecord && <div className={`mobile-quick-menu ${settingsAction ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
+      <div className={`mobile-quick-menu ${signOutMenu ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
+              {workoutRecord ? (recordEditing ? ["Change date","Update session","Back to history"] : ["Edit session","Delete session","Back to history"]).map(label => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={()=>{
+                    if(label === "Delete" || label === "Delete session"){setRecordMorph("delete");return;}
+                    if(label === "Change date"){setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));return;}
+                    setQuickOpen(false);
+                    window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));
+                  }}
+                >
+                  {label === "Change date" ? <CalendarDays size={19}/> : label === "Back to history" ? <ChevronLeft size={19}/> : label === "Edit session" ? <FilePen size={19}/> : label === "Delete session" ? <Trash2 size={19}/> : <Check size={19}/>} {label}
+                </button>
+              )) : <>
         {settingsAction ? <button type="button" disabled={signingOut} onClick={async () => {setSigningOut(true);try {await signOut();setQuickOpen(false);} finally {setSigningOut(false);}}}><CircleUserRound size={19}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard session" : item.label}</button>) : selectingWorkoutToLog ? <button type="button" onClick={()=>{setQuickOpen(false);if(window.history.length > 1){router.back();}else{window.history.replaceState(null,"","/training?section=workouts");window.dispatchEvent(new CustomEvent("form:section-sync"));}}}><X size={19}/>Cancel</button> : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><X size={19}/>Cancel session</button><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save session</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this session</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link> : selectedWorkout ? <>
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
@@ -749,245 +837,181 @@ export function TopNav() {
         <Link href="/training?section=workouts&mode=log" onClick={e => {setQuickOpen(false); handleNavClick(e,"/training?section=workouts&mode=log");}}><FilePen size={19}/>Log session</Link>
         <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link>
         </>}
-      </div>}
-      <AnimatePresence initial={false}>
-        {workoutRecord && quickOpen && !isMorphingCard && (
-          <motion.div
-            key="record-quick-menu"
-            layoutId={prefersReducedMotion ? undefined : "record-date-morph"}
-            className="mobile-quick-menu mobile-quick-menu-morph is-open"
-            style={{ borderRadius: 22 }}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReducedMotion || isMorphingCard ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
-            transition={prefersReducedMotion ? { duration: 0 } : {
-              layout: { type: "spring", stiffness: 360, damping: 32, mass: 0.9 },
-              opacity: { duration: 0.18 },
-              y: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-              scale: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-            }}
-          >
-            {(recordEditing ? ["Change date","Update session","Back to history"] : ["Edit session","Delete session","Back to history"]).map((label, idx) => (
-              <motion.button
-                key={label}
-                type="button"
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, delay: 0.04 + idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                onClick={()=>{
-                  if(label === "Delete" || label === "Delete session"){setRecordMorph("delete");return;}
-                  if(label === "Change date"){setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));return;}
-                  setQuickOpen(false);
-                  window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:label}));
-                }}
-              >
-                {label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel" || label === "Cancel and exit" ? <X size={19}/> : label === "Exit" || label === "Exit session" || label === "Back to history" ? <ChevronLeft size={19}/> : label === "Edit session" ? <FilePen size={19}/> : label === "Edit" ? <Pencil size={19}/> : label === "View" ? <Eye size={19}/> : label === "Delete" || label === "Delete session" ? <Trash2 size={19}/> : <Check size={19}/>} {label}
-              </motion.button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </>}
+      </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !section.match(pathname)) setPendingMobileSection(section.key);setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
       </div>)}
-      <AnimatePresence initial={false}>
-        {!isHistoryDeleteMorph && (
-          <motion.nav
-            key="mobile-nav-pill"
-            layoutId={prefersReducedMotion ? undefined : "history-delete-morph"}
-            className={`mobile-nav-pill ${isMorphingCard ? "is-picking-date-hidden" : ""} ${recordDateOpen ? "is-picking-date" : ""}`}
-            aria-label="Mobile navigation"
-            inert={isMorphingCard}
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
-            animate={{ opacity: isMorphingCard ? 0 : 1, scale: isMorphingCard ? 0.97 : 1 }}
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            transition={prefersReducedMotion ? { duration: 0 } : {
-              layout: { type: "spring", stiffness: 380, damping: 30, mass: 0.85 },
-              opacity: { duration: 0.18, delay: 0.04, ease: [0.22, 1, 0.36, 1] },
-              scale: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-            }}
-            onAnimationComplete={() => {
-              if (settlingFromDelete) setSettlingFromDelete(false);
-            }}
-            onLayoutAnimationComplete={() => {
-              if (settlingFromDelete) setSettlingFromDelete(false);
-            }}
-            style={{
-              height: 63.3,
-              borderRadius: 32,
-            }}
-          >
+      <motion.nav
+        className={`mobile-nav-pill ${isMorphingCard ? "is-picking-date-hidden" : ""} ${recordDateOpen ? "is-picking-date" : ""}`}
+        aria-label="Mobile navigation"
+        inert={isMorphingCard}
+        initial={false}
+        animate={{ opacity: isMorphingCard ? 0 : 1 }}
+        transition={prefersReducedMotion || !isMorphingCard ? { duration: 0 } : { duration: 0.14, delay: 0.06, ease: [0.4, 0, 0.2, 1] }}
+        onAnimationComplete={() => {
+          if (settlingFromDelete) setSettlingFromDelete(false);
+        }}
+        style={{ height: 63.3, borderRadius: 32 }}
+      >
             {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? Layers : Settings; const active = !(quickOpen || datePickerOpen || deleteModal.open || settlingFromDelete) && (mobileSection ?? pendingMobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {if(lockedWorkoutMenu){e.preventDefault();shakeAction();return;}setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
-            <button type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close sign out menu" : "Open sign out menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><AnimatePresence mode="wait" initial={false}><motion.span key={quickIconKey} className="grid place-items-center" initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.65 }} animate={{ opacity: 1, scale: 1 }} exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.65 }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.16, ease: [0.4, 0, 0.2, 1] }}><QuickIcon size={22.4} strokeWidth={1.8}/></motion.span></AnimatePresence></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={22.4} strokeWidth={1.8}/></span></button>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-      <AnimatePresence initial={false}>
-        {confirmRecordDelete && (
-          <motion.div
-            key="confirm-delete"
-            layoutId={prefersReducedMotion ? undefined : (historyDeleteTarget ? "history-delete-morph" : "record-date-morph")}
-            className="mobile-nav-date-card mobile-nav-confirm-content"
-            style={{ borderRadius: 28 }}
-            role="group"
-            aria-label="Confirm workout deletion"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            transition={prefersReducedMotion ? { duration: 0 } : {
-              layout: { type: "spring", stiffness: 360, damping: 32, mass: 0.9 },
-              opacity: { duration: 0.18 },
-              y: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-              scale: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-            }}
-          >
-            <div className="px-4 py-3 text-left">
-              <motion.p
-                className="text-sm font-semibold text-ink"
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {historyDeleteTarget?.message ?? "Delete this session?"}
-              </motion.p>
-              <motion.p
-                className="mt-1 text-xs text-muted"
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
-              >
-                This action cannot be undone.
-              </motion.p>
-              {recordDeleteError && (
-                <motion.p
-                  className="mt-2 text-xs text-negative"
-                  role="alert"
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  Could not delete. Try again.
-                </motion.p>
-              )}
-              <div className="mt-4 flex justify-between gap-2">
-                <motion.button
-                  type="button"
-                  disabled={recordDeleteBusy}
-                  initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;if(!prefersReducedMotion) setSettlingFromDelete(true);setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}
-                >
-                  Cancel
-                </motion.button>
-                <motion.button
-                  type="button"
-                  disabled={recordDeleteBusy}
-                  initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}
-                >
-                  <span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span>
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <AnimatePresence initial={false}>
-        {recordDateOpen && (
-          <motion.div
-            key="pick-date"
-            layoutId={prefersReducedMotion ? undefined : "record-date-morph"}
-            className="mobile-nav-date-card mobile-nav-date-content"
-            style={{ borderRadius: 28 }}
-            role="group"
-            aria-label="Choose date"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            transition={prefersReducedMotion ? { duration: 0 } : {
-              layout: { type: "spring", stiffness: 360, damping: 32, mass: 0.9 },
-              opacity: { duration: 0.18 },
-              y: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-              scale: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-            }}
-          >
-            <div className="px-3 py-2.5">
-              <motion.div
-                className="mb-2.5 flex items-center justify-center overflow-hidden"
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <AnimatePresence mode="wait" initial={false}>
+            <button ref={plusRef} type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close sign out menu" : "Open sign out menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><AnimatePresence initial={false}><motion.span key={quickIconKey} className="grid place-items-center" style={{ gridArea: "1 / 1" }} initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.55, rotate: -60, filter: "blur(3px)" }} animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.55, rotate: 60, filter: "blur(3px)" }} transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.24, bounce: 0.05, opacity: { duration: 0.14, ease: "easeOut" }, filter: { duration: 0.14, ease: "easeOut" } }}><QuickIcon size={22.4} strokeWidth={1.8}/></motion.span></AnimatePresence></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={22.4} strokeWidth={1.8}/></span></button>
+      </motion.nav>
+      {/* One persistent liquid surface: the + button, the action menu, the date picker and the delete
+          confirmation are all states of this single shape, so it morphs between them instead of swapping. */}
+      <div
+        ref={morphSurfaceRef}
+        className="mobile-nav-date-card nav-morph-surface"
+        aria-hidden={morphMode === "idle" || undefined}
+        inert={morphMode === "idle"}
+        style={{ pointerEvents: morphMode === "idle" ? "none" : "auto" }}
+      >
+        <AnimatePresence initial={false}>
+          {morphMode !== "idle" && (
+            <motion.div
+              key={morphMode}
+              data-morph-key={morphMode}
+              className={`nav-morph-content ${morphMode === "date" ? "mobile-nav-date-content" : "mobile-nav-confirm-content"} p-1.5`}
+              style={{
+                width: mobileNavWidth || "100%",
+                transformOrigin: "50% 100%",
+              }}
+              {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : {})}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.04, ease: [0.22, 1, 0.36, 1] } }}
+              exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.98, filter: "blur(3px)", transition: { duration: 0.1, ease: [0.4, 0, 1, 1] } }}
+            >
+              {morphMode === "delete" ? (
+                <div className="px-4 py-3 text-left">
                   <motion.p
-                    key={format(recordDateMonth, "yyyy-MM")}
-                    className="text-center text-sm font-semibold tracking-tight text-ink"
-                    initial={prefersReducedMotion || recordDateDirection === "stack" ? false : { opacity: 0, x: recordDateDirection === "next" ? 18 : -18 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={prefersReducedMotion || recordDateDirection === "stack" ? { opacity: 0 } : { opacity: 0, x: recordDateDirection === "next" ? -18 : 18 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-sm font-semibold text-ink"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {format(recordDateMonth, "MMMM yyyy")}
+                    {historyDeleteTarget?.message ?? "Delete this session?"}
                   </motion.p>
-                </AnimatePresence>
-              </motion.div>
-              <motion.div
-                className="mobile-date-floating-panel p-0"
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
-                onTouchStart={(event) => { recordDateSwipeStart.current = event.touches[0]?.clientX ?? null; }}
-                onTouchEnd={(event) => {
-                  const start = recordDateSwipeStart.current;
-                  recordDateSwipeStart.current = null;
-                  if (start === null) return;
-                  const dx = (event.changedTouches[0]?.clientX ?? start) - start;
-                  if (Math.abs(dx) < 55) return;
-                  if (dx < 0 && !isAfter(startOfToday(), endOfMonth(recordDateMonth))) return;
-                  setRecordDateDirection(dx < 0 ? "next" : "previous");
-                  setRecordDateMonth((current) => dx < 0 ? addMonths(current, 1) : subMonths(current, 1));
-                }}
-                onTouchCancel={() => { recordDateSwipeStart.current = null; }}
-              >
-                <Calendar
-                  month={recordDateMonth}
-                  showMarkers={false}
-                  showSyncStatus={false}
-                  hideHeader
-                  monthTransition={recordDateDirection}
-                  onDateSelect={(nextDate) => {
-                    window.dispatchEvent(new CustomEvent("form:set-record-date", { detail: format(nextDate, "yyyy-MM-dd") }));
-                    setRecordMorph(null);
-                    setQuickOpen(true);
-                  }}
-                />
-              </motion.div>
-              <motion.div
-                className="mt-3 flex"
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, delay: 0.13, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <button
-                  type="button"
-                  className="mobile-nav-date-cancel"
-                  onClick={() => {
-                    setRecordMorph(null);
-                    setQuickOpen(true);
-                  }}
-                >
-                  Cancel
-                </button>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  <motion.p
+                    className="mt-1 text-xs text-muted"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    This action cannot be undone.
+                  </motion.p>
+                  <AnimatePresence initial={false}>
+                    {recordDeleteError && (
+                      <motion.p
+                        className="overflow-hidden text-xs text-negative"
+                        role="alert"
+                        initial={prefersReducedMotion ? false : { opacity: 0, height: 0, marginTop: 0 }}
+                        animate={{ opacity: 1, height: "auto", marginTop: 8 }}
+                        exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        Could not delete. Try again.
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                  <div className="mt-4 flex justify-between gap-2">
+                    <motion.button
+                      type="button"
+                      disabled={recordDeleteBusy}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;if(!prefersReducedMotion) setSettlingFromDelete(true);setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}
+                    >
+                      Cancel
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      disabled={recordDeleteBusy}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Delete"}));}}
+                    >
+                      <span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span>
+                    </motion.button>
+                  </div>
+                </div>
+              ) : (
+                <div className="px-3 py-2.5">
+                  <motion.div
+                    className="mb-2.5 flex items-center justify-center overflow-hidden"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.p
+                        key={format(recordDateMonth, "yyyy-MM")}
+                        className="text-center text-sm font-semibold tracking-tight text-ink"
+                        initial={prefersReducedMotion || recordDateDirection === "stack" ? false : { opacity: 0, x: recordDateDirection === "next" ? 22 : -22, filter: "blur(3px)" }}
+                        animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                        exit={prefersReducedMotion || recordDateDirection === "stack" ? { opacity: 0 } : { opacity: 0, x: recordDateDirection === "next" ? -22 : 22, filter: "blur(3px)" }}
+                        transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.26, bounce: 0, opacity: { duration: 0.16 }, filter: { duration: 0.16 } }}
+                      >
+                        {format(recordDateMonth, "MMMM yyyy")}
+                      </motion.p>
+                    </AnimatePresence>
+                  </motion.div>
+                  <motion.div
+                    className="mobile-date-floating-panel p-0"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    onTouchStart={(event) => { recordDateSwipeStart.current = event.touches[0]?.clientX ?? null; }}
+                    onTouchEnd={(event) => {
+                      const start = recordDateSwipeStart.current;
+                      recordDateSwipeStart.current = null;
+                      if (start === null) return;
+                      const dx = (event.changedTouches[0]?.clientX ?? start) - start;
+                      if (Math.abs(dx) < 55) return;
+                      if (dx < 0 && !isAfter(startOfToday(), endOfMonth(recordDateMonth))) return;
+                      setRecordDateDirection(dx < 0 ? "next" : "previous");
+                      setRecordDateMonth((current) => dx < 0 ? addMonths(current, 1) : subMonths(current, 1));
+                    }}
+                    onTouchCancel={() => { recordDateSwipeStart.current = null; }}
+                  >
+                    <Calendar
+                      month={recordDateMonth}
+                      showMarkers={false}
+                      showSyncStatus={false}
+                      hideHeader
+                      monthTransition={recordDateDirection}
+                      onDateSelect={(nextDate) => {
+                        window.dispatchEvent(new CustomEvent("form:set-record-date", { detail: format(nextDate, "yyyy-MM-dd") }));
+                        setRecordMorph(null);
+                        setQuickOpen(true);
+                      }}
+                    />
+                  </motion.div>
+                  <motion.div
+                    className="mt-3 flex"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <button
+                      type="button"
+                      className="mobile-nav-date-cancel"
+                      onClick={() => {
+                        setRecordMorph(null);
+                        setQuickOpen(true);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </motion.div>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
-    </LayoutGroup>
     <div className={`topnav-shell ${scrollHidden && !surfaceOpen ? "is-scroll-hidden" : ""}`} onPointerLeave={(event) => { if (event.pointerType === "mouse" && window.matchMedia("(min-width: 1281px)").matches) scheduleClose(); }}>
       <div
         aria-hidden="true"

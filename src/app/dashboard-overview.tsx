@@ -334,7 +334,7 @@ export function DashboardOverview() {
       <div data-dashboard-summary className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
         <Link
-          href={nextWorkoutHref}
+          href={`/workouts/${nextKey}/details` as Route}
           onClick={notifyRouteNavigation}
           className="dashboard-mobile-today block sm:hidden max-sm:order-1"
         >

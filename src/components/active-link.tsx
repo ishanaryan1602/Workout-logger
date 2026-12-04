@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 
 type NavIcon = "dashboard" | "log" | "settings";
 const MotionLink = motion(Link);
+// The pill and its label share one spring so the label never lags behind the shape it lives in.
+const linkMorph = { type: "spring", visualDuration: 0.32, bounce: 0.05, restDelta: 0.5 } as const;
 
 function Icon({ name }: { name: NavIcon }) {
   const paths = {
@@ -23,7 +25,7 @@ export function ActiveLink({ href, label, exact = false, className, icon, labelC
   const active = exact ? pathname === href : pathname.startsWith(href);
   const linkClass = cn("group flex whitespace-nowrap text-muted transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-purple/70 focus-visible:ring-offset-2 focus-visible:ring-offset-paper", className, active && "text-ink");
   if (!expandOnHover) return <Link href={href as Route} aria-label={label} aria-current={active ? "page" : undefined} className={linkClass}><span className="relative inline-flex items-center gap-2">{icon && <Icon name={icon}/>}<span className={labelClassName}>{label}</span></span></Link>;
-  return <MotionLink data-nav-href={href} href={href as Route} aria-label={label} aria-current={active ? "page" : undefined} animate={{ width: expanded ? expandedWidth : 32 }} onMouseEnter={() => onHoverChange?.(true)} onFocus={() => onHoverChange?.(true)} transition={{ duration: .55, ease: [.22, 1, .36, 1] }} className={linkClass}>
-    <span className="top-nav-link-content"><span className="top-nav-icon">{icon && <Icon name={icon}/>}</span><motion.span className={labelClassName} animate={{ width: expanded ? expandedWidth - 45 : 0, opacity: expanded ? 1 : 0 }} transition={{ duration: .75, ease: [.22, 1, .36, 1] }}>{label}</motion.span></span>
+  return <MotionLink data-nav-href={href} href={href as Route} aria-label={label} aria-current={active ? "page" : undefined} animate={{ width: expanded ? expandedWidth : 32 }} onMouseEnter={() => onHoverChange?.(true)} onFocus={() => onHoverChange?.(true)} transition={linkMorph} className={linkClass}>
+    <span className="top-nav-link-content"><span className="top-nav-icon">{icon && <Icon name={icon}/>}</span><motion.span className={labelClassName} initial={false} animate={{ width: expanded ? expandedWidth - 45 : 0, opacity: expanded ? 1 : 0, filter: expanded ? "blur(0px)" : "blur(3px)", ...(expanded ? { transitionEnd: { filter: "none" } } : {}) }} transition={{ ...linkMorph, opacity: { duration: expanded ? .28 : .16, delay: expanded ? .06 : 0, ease: "easeOut" }, filter: { duration: expanded ? .3 : .16, delay: expanded ? .06 : 0, ease: "easeOut" } }}>{label}</motion.span></span>
   </MotionLink>;
 }
