@@ -477,6 +477,11 @@
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
+      "target": "@/features/exercises/schemas",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
       "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
@@ -851,6 +856,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\exercises\\schemas.test.ts",
+      "target": "./schemas",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\measurements\\repository.ts",
       "target": "@/features/workouts/schemas",
       "type": "IMPORTS"
@@ -938,6 +948,11 @@
     {
       "source": "src\\features\\workouts\\data\\program-repository.ts",
       "target": "@/lib/config",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\data\\program-repository.ts",
+      "target": "@/features/exercises/schemas",
       "type": "IMPORTS"
     },
     {

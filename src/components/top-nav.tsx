@@ -244,6 +244,7 @@ export function TopNav() {
   const recordDateSwipeStart = useRef<number | null>(null);
   const [recordDeleteBusy,setRecordDeleteBusy] = useState(false);
   const [recordDeleteError,setRecordDeleteError] = useState(false);
+  const [settlingFromDelete, setSettlingFromDelete] = useState(false);
   const [historyDeleteTarget, setHistoryDeleteTarget] = useState<{ id: string; message: string } | null>(null);
   const isHistoryDeleteMorph = confirmRecordDelete && Boolean(historyDeleteTarget);
   useEffect(() => {
@@ -792,20 +793,23 @@ export function TopNav() {
             className={`mobile-nav-pill ${isMorphingCard ? "is-picking-date-hidden" : ""} ${recordDateOpen ? "is-picking-date" : ""}`}
             aria-label="Mobile navigation"
             inert={isMorphingCard}
-            initial={false}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: isMorphingCard ? 0 : 1, scale: isMorphingCard ? 0.97 : 1 }}
             exit={{ opacity: 0, transition: { duration: 0 } }}
             transition={prefersReducedMotion ? { duration: 0 } : {
-              layout: { type: "spring", stiffness: 360, damping: 32, mass: 0.9 },
-              opacity: { duration: 0.18 },
-              scale: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+              layout: { type: "spring", stiffness: 380, damping: 30, mass: 0.85 },
+              opacity: { duration: 0.18, delay: 0.04, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+            }}
+            onAnimationComplete={() => {
+              if (settlingFromDelete) setSettlingFromDelete(false);
             }}
             style={{
               height: 63.3,
               borderRadius: 32,
             }}
           >
-            {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? Layers : Settings; const active = !(quickOpen || datePickerOpen || deleteModal.open) && (mobileSection ?? pendingMobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {if(lockedWorkoutMenu){e.preventDefault();shakeAction();return;}setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
+            {navSections.map(section => {const Icon = section.key === "dashboard" ? House : section.key === "training" ? Landmark : section.key === "workouts" ? Layers : Settings; const active = !(quickOpen || datePickerOpen || deleteModal.open || settlingFromDelete) && (mobileSection ?? pendingMobileSection ?? activeSectionKey) === section.key; const cls = `mobile-nav-item ${active ? "is-active" : ""}`; const content = <><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></>; return section.items?.length ? <button type="button" key={section.key} aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} aria-expanded={mobileSection === section.key} className={cls} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}setQuickOpen(false);setMobileSection(v => v === section.key ? null : section.key);}}>{content}</button> : <Link key={section.key} href="/" aria-label={section.label} aria-current={activeSectionKey === section.key ? "page" : undefined} className={cls} onClick={e => {if(lockedWorkoutMenu){e.preventDefault();shakeAction();return;}setQuickOpen(false);setMobileSection(null);handleNavClick(e,"/");}}>{content}</Link>;})}
             <button type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close sign out menu" : "Open sign out menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><AnimatePresence mode="wait" initial={false}><motion.span key={quickIconKey} className="grid place-items-center" initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.65 }} animate={{ opacity: 1, scale: 1 }} exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.65 }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.16, ease: [0.4, 0, 0.2, 1] }}><QuickIcon size={22.4} strokeWidth={1.8}/></motion.span></AnimatePresence></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={22.4} strokeWidth={1.8}/></span></button>
           </motion.nav>
         )}
@@ -864,7 +868,7 @@ export function TopNav() {
                   initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}
+                  onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;if(!prefersReducedMotion) setSettlingFromDelete(true);setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}
                 >
                   Cancel
                 </motion.button>

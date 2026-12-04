@@ -445,6 +445,24 @@
       ]
     },
     {
+      "id": "src\\features\\exercises\\schemas.test.ts",
+      "path": "src\\features\\exercises\\schemas.test.ts",
+      "type": "Schema",
+      "symbols": []
+    },
+    {
+      "id": "src\\features\\exercises\\schemas.ts",
+      "path": "src\\features\\exercises\\schemas.ts",
+      "type": "Schema",
+      "symbols": [
+        "repdbExerciseSchema",
+        "repdbDatasetSchema",
+        "RepdbExerciseInput",
+        "ExerciseCatalogRow",
+        "normalizeRepdbExercise"
+      ]
+    },
+    {
       "id": "src\\features\\measurements\\repository.ts",
       "path": "src\\features\\measurements\\repository.ts",
       "type": "Service",

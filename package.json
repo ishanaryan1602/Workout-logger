@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "graph:generate": "tsx scripts/generate-project-map.ts",
     "graph:check": "tsx scripts/generate-project-map.ts --check",
-    "graph:impact": "tsx scripts/project-impact.ts"
+    "graph:impact": "tsx scripts/project-impact.ts",
+    "seed:exercises": "tsx scripts/seed-exercises.ts"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",

@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/config";
+import type { ExerciseCatalogRow } from "@/features/exercises/schemas";
 import { VERSION_2_START_DATE, WORKOUT_TEMPLATES } from "./template";
 import type { DayKey } from "@/types";
 
@@ -10,6 +11,7 @@ export type ProgramExercise = {
   repRange?: string;
   notes?: string;
   finisher?: string;
+  catalog?: ExerciseCatalogRow;
 };
 
 export type ProgramDay = {
@@ -37,6 +39,7 @@ type ProgramExerciseRow = {
   notes: string | null;
   finisher: string | null;
   sort_order: number;
+  exercises: ExerciseCatalogRow | ExerciseCatalogRow[] | null;
 };
 
 type ProgramDayRow = {
@@ -99,14 +102,20 @@ function mapRows(rows: ProgramVersionRow[]): WorkoutProgram[] {
         sortOrder: day.sort_order,
         exercises: (day.workout_program_exercises ?? [])
           .sort((a, b) => a.sort_order - b.sort_order)
-          .map((exercise) => ({
-            id: exercise.exercise_id,
-            name: exercise.exercise_name,
-            sets: exercise.prescribed_sets,
-            repRange: exercise.rep_range ?? undefined,
-            notes: exercise.notes ?? undefined,
-            finisher: exercise.finisher ?? undefined,
-          })),
+          .map((exercise) => {
+            const catalog = Array.isArray(exercise.exercises)
+              ? exercise.exercises[0]
+              : exercise.exercises;
+            return {
+              id: exercise.exercise_id,
+              name: catalog?.name ?? exercise.exercise_name,
+              sets: exercise.prescribed_sets,
+              repRange: exercise.rep_range ?? undefined,
+              notes: exercise.notes ?? undefined,
+              finisher: exercise.finisher ?? undefined,
+              catalog: catalog ?? undefined,
+            };
+          }),
       }])
     ),
   }));
@@ -125,7 +134,7 @@ export async function loadWorkoutPrograms(): Promise<WorkoutProgram[]> {
   plansPromise = (async () => {
     const { data, error } = await getSupabaseClient()
       .from("workout_program_versions")
-      .select("version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, sort_order))")
+      .select("version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, sort_order, exercises(id, name, description, body_part, category, difficulty, mechanic, force, equipment, met, primary_muscles, secondary_muscles)))")
       .order("version", { ascending: true });
     if (error) throw error;
     return mapRows((data ?? []) as ProgramVersionRow[]);

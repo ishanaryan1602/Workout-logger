@@ -31,8 +31,11 @@ import {
 
 type DraftSet = { weight: string; reps: string; rir: string };
 
-function historyExerciseName(exercise: LoggedExercise) {
-  return exercise.exerciseName;
+function historyExerciseName(
+  exercise: LoggedExercise,
+  templateExercises: Array<{ id: string; name: string }>
+) {
+  return templateExercises.find((item) => item.id === exercise.exerciseId)?.name ?? exercise.exerciseName;
 }
 
 function buildDraftEntries(
@@ -294,7 +297,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           onDateSelect={isEditing ? (nextDate) => setDraftDate(format(nextDate, "yyyy-MM-dd")) : undefined}
         />
         {workout.exercises.map((exercise, exerciseIndex) => {
-          const exerciseName = historyExerciseName(exercise);
+          const exerciseName = historyExerciseName(exercise, templateExercises);
           const isActiveExercise = exercise.exerciseId === selectedExerciseId;
           const templateItem = templateExercises.find((item) => item.id === exercise.exerciseId);
           const draftSets = drafts[exercise.exerciseId] ?? [];

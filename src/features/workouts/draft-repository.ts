@@ -13,9 +13,15 @@ export function readWorkoutDraft(userId: string) {
   return storage().workoutDrafts.get(userId);
 }
 
+function notifyDraftChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("form:draft-change"));
+  }
+}
+
 export async function startWorkoutDraft(userId: string, dayKey: DayKey): Promise<WorkoutDraft> {
   const db = storage();
-  return db.transaction("rw", db.workoutDrafts, async () => {
+  const created = await db.transaction("rw", db.workoutDrafts, async () => {
     const existing = await db.workoutDrafts.get(userId);
     if (existing) return existing;
     const draft: WorkoutDraft = {
@@ -34,6 +40,8 @@ export async function startWorkoutDraft(userId: string, dayKey: DayKey): Promise
     await db.workoutDrafts.add(draft);
     return draft;
   });
+  notifyDraftChange();
+  return created;
 }
 
 async function changeDraft(draft: WorkoutDraft, change: (current: WorkoutDraft) => Promise<unknown>) {
@@ -45,6 +53,7 @@ async function changeDraft(draft: WorkoutDraft, change: (current: WorkoutDraft) 
     }
     await change(current);
   });
+  notifyDraftChange();
 }
 
 export async function logDraftSet(draft: WorkoutDraft, exerciseId: string, input: LoggedSet) {

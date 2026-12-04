@@ -321,12 +321,6 @@ export function DashboardWorkout({
           </label>
         </div>
 
-        {draft && (
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <Badge tone="positive">{count} {count === 1 ? "set" : "sets"} saved on device</Badge>
-          </div>
-        )}
-
         {error && <p role="alert" className="mt-3 text-sm text-negative">{error}</p>}
         {finishedId && !draft && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -341,10 +335,12 @@ export function DashboardWorkout({
           <p className="mb-4 text-center text-xs text-muted">Previous weights and reps are prefilled when available. Tap Log set to record what you did.</p>
           {draft.exercises.map((exercise, index) => {
             const revealStyle = { "--exercise-reveal-delay": `${index * 180}ms` } as CSSProperties;
-            const finisher = program.days[draft.dayKey]?.exercises.find(({ id }) => id === exercise.exerciseId)?.finisher;
+            const programExercise = program.days[draft.dayKey]?.exercises.find(({ id }) => id === exercise.exerciseId);
+            const finisher = programExercise?.finisher;
+            const exerciseName = programExercise?.name ?? exercise.exerciseName;
             return (
-              <section key={exercise.exerciseId} aria-label={exercise.exerciseName} className="workout-page-exercises">
-                <GlassExerciseLabel name={exercise.exerciseName} first={index === 0} style={revealStyle} />
+              <section key={exercise.exerciseId} aria-label={exerciseName} className="workout-page-exercises">
+                <GlassExerciseLabel name={exerciseName} first={index === 0} style={revealStyle} />
                 <GlassTableCard
                   columns={3}
                   style={revealStyle}
@@ -366,7 +362,7 @@ export function DashboardWorkout({
                     return <DashboardSet
                       key={`${draft.id}-${rowId}`}
                       number={number}
-                      exerciseName={exercise.exerciseName}
+                      exerciseName={exerciseName}
                       saved={saved}
                       previous={previous.get(exercise.exerciseId)?.get(number)}
                       busy={busy || paused}
