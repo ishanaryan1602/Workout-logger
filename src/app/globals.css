@@ -1541,7 +1541,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 
 @media (width < 640px) {
- .mobile-page-header-slot { height:36px; }
+ .mobile-page-header-slot { height:44px; }
  .mobile-page-header {
    position:fixed; top:0; left:0; right:0; z-index:55;
    padding:calc(10px + env(safe-area-inset-top,0px)) 22px 12px;

@@ -4,6 +4,7 @@ import { DashboardWorkout } from "./dashboard-workout";
 import { TrendCard, TrendSlider } from "./dashboard-trends";
 import { useAuth } from "@/components/auth-provider";
 import { SyncStatus } from "@/components/sync-status";
+import { usePageTrail } from "@/lib/page-trail";
 
 
 import Link from "next/link";
@@ -38,6 +39,7 @@ const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "push-b" | "pul
 ];
 
 export function DashboardOverview() {
+  usePageTrail("Dashboard");
   const router = useRouter();
   const { user } = useAuth();
   const workoutLoggerRef = useRef<{ openScheduled: () => void }>(null);
@@ -296,6 +298,7 @@ export function DashboardOverview() {
       </div>
       <PageHeader
         title="Dashboard"
+        status={<SyncStatus />}
         description="Track training consistency, weekly volume, and your next scheduled workout."
         className="mb-8 max-sm:hidden"
       />

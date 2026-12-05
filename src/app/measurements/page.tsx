@@ -83,8 +83,11 @@ function MeasurementPage() {
         new CustomEvent("form:measurement-record-mode", { detail: { record: isRecord && !loading, editing: isEditing } })
       );
     const act = (event: Event) => {
-      if (!existing || busy) return;
       const action = (event as CustomEvent<string>).detail;
+      if (action === "Change date" && (isEditing || !existing)) {
+        window.dispatchEvent(new CustomEvent("form:open-record-date", { detail: { date: format(formDate, "yyyy-MM-dd") } }));
+      }
+      if (!existing || busy) return;
       if (action === "Delete") {
         setBusy(true);
         void deleteMeasurement(existing.id)
@@ -102,9 +105,6 @@ function MeasurementPage() {
       if (action === "Update measurement") {
         document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();
       }
-      if (action === "Change date" && isEditing) {
-        window.dispatchEvent(new CustomEvent("form:open-record-date", { detail: { date: format(formDate, "yyyy-MM-dd") } }));
-      }
       if (action === "Cancel edit") {
         // Leave edit mode without saving and return to viewing the saved entry.
         setDraftDate(null);
@@ -113,7 +113,9 @@ function MeasurementPage() {
     };
     const setDate = (event: Event) => {
       const next = (event as CustomEvent<string>).detail;
-      if (isEditing && next) setDraftDate(next);
+      if (!next || next > format(new Date(), "yyyy-MM-dd")) return;
+      if (isEditing) setDraftDate(next);
+      else if (!existing) router.replace(`/measurements?date=${next}`);
     };
     window.addEventListener("form:request-measurement-record-mode", publish);
     window.addEventListener("form:measurement-record-action", act);
@@ -143,13 +145,15 @@ function MeasurementPage() {
     return <p className="text-sm text-muted">Measurement not found.</p>;
   }
 
+  const logging = !isRecord && !loading;
+
   return (
     <DetailLayout
-      backHref="/training"
-      backLabel="Training"
-      breadcrumbSection="Measurement"
-      breadcrumbSectionHref={HISTORY_HREF}
-      currentLabel="Measurements"
+      backHref={logging ? "/" : "/training"}
+      backLabel={logging ? "Dashboard" : "Training"}
+      breadcrumbSection={logging ? undefined : "Measurement history"}
+      breadcrumbSectionHref={logging ? undefined : HISTORY_HREF}
+      currentLabel={logging ? "Log measurement" : "Measurements"}
       description="Record body weight and circumference check-ins for your current physique log."
       breadcrumbTail={format(formDate, "d MMM yyyy")}
       scrollable
@@ -164,7 +168,6 @@ function MeasurementPage() {
           prefill={previous}
           readOnly={readOnly}
           onEdit={isRecord ? startEditing : undefined}
-          onDateChange={isEditing ? (next) => setDraftDate(next) : undefined}
           onSaved={goToHistory}
         />
       </div>

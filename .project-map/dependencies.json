@@ -72,6 +72,11 @@
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/lib/page-trail",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/components/calendar",
       "type": "IMPORTS"
     },
@@ -852,12 +857,17 @@
     },
     {
       "source": "src\\components\\ui.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\ui.tsx",
       "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
       "source": "src\\components\\ui.tsx",
-      "target": "@/lib/utils",
+      "target": "@/lib/page-trail",
       "type": "IMPORTS"
     },
     {
@@ -1168,6 +1178,11 @@
     {
       "source": "src\\lib\\local-mutations.ts",
       "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\page-trail.test.ts",
+      "target": "@/lib/page-trail",
       "type": "IMPORTS"
     },
     {

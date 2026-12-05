@@ -18,6 +18,7 @@ export function DetailLayout({
   children,
   scrollable = false,
   showHeader = false,
+  hideStatus,
 
 }: {
   backHref: string;
@@ -36,6 +37,7 @@ export function DetailLayout({
   scrollable?: boolean;
   showHeader?: boolean;
   showMobileTitle?: boolean;
+  hideStatus?: boolean;
 }) {
   const breadcrumbItems: BreadcrumbItem[] = [{ label: backLabel, href: backHref }];
   if (breadcrumbSection) breadcrumbItems.push({ label: breadcrumbSection, href: breadcrumbSectionHref });
@@ -46,7 +48,7 @@ export function DetailLayout({
 
   return (
     <div className="workout-detail training-page mx-auto flex min-h-0 w-full flex-col max-sm:px-[6px]">
-      <MobilePageHeader title={headingTitle} backHref={breadcrumbSectionHref ?? backHref} />
+      <MobilePageHeader title={String(headingTitle)} backHref={breadcrumbSectionHref ?? backHref} backLabel={breadcrumbSection ?? backLabel} hideStatus={hideStatus} />
       <PageHeader
         title={headingTitle}
         showMobileTitle={false}

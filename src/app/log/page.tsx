@@ -131,7 +131,7 @@ export default function LogPage() {
 
   const selectedMeasurements = calendarEntries.find((entry) => isSameDay(entry.date, summaryDate))?.measurements.filter(({ logged }) => logged) ?? [];
 
-  return <SectionPageLayout eyebrow="Training" title="Training" description="Track workouts and measurements from one place." items={sections} activeId={active} onSelect={(id) => selectSection(id as LogSection)} sidebarAriaLabel="Log sections" contentAriaLabel={sections.find(([id]) => id === active)?.[1] ?? "Training"} fixedViewport>
+  return <SectionPageLayout hideStatus={active === "workouts"} eyebrow="Training" title="Training" description="Track workouts and measurements from one place." items={sections} activeId={active} onSelect={(id) => selectSection(id as LogSection)} sidebarAriaLabel="Log sections" contentAriaLabel={sections.find(([id]) => id === active)?.[1] ?? "Training"} fixedViewport>
     {active === "workouts" && <WorkoutList logMode={workoutLogMode} />}
     {active === "workout-history" && <WorkoutHistory onViewCalendar={() => selectSection("calendar")} />}
     {active === "calendar" && <div className={loading ? "contents max-sm:hidden" : "contents"}><Calendar selectedDate={selectedDate} markedDates={markedDates} measurementDates={markedDates} workoutDates={workouts.filter((item) => item.status === "completed").map((item) => parseISO(item.startedAt))} entries={calendarEntries} onDateSelect={selectDate} /></div>}

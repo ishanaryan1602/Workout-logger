@@ -22,6 +22,7 @@ export type SectionPageLayoutProps = {
   fixedViewport?: boolean;
   sidebarWidthClass?: string;
   contentClassName?: string;
+  hideStatus?: boolean;
   children: ReactNode;
 };
 
@@ -41,6 +42,7 @@ export function SectionPageLayout({
   fixedViewport = false,
   sidebarWidthClass = WORKSPACE_SIDEBAR_WIDTH_CLASS,
   contentClassName = "min-h-64",
+  hideStatus,
   children,
 }: SectionPageLayoutProps) {
   useLayoutEffect(() => {
@@ -49,7 +51,7 @@ export function SectionPageLayout({
 
   const layout = (
     <>
-      <MobilePageHeader title={contentAriaLabel ?? items.find(([id]) => id === activeId)?.[1] ?? title} />
+      <MobilePageHeader title={contentAriaLabel ?? items.find(([id]) => id === activeId)?.[1] ?? String(title)} hideStatus={hideStatus} />
       <PageHeader eyebrow={eyebrow} title={title} description={description} className="max-sm:hidden" />
       <SidebarGrid
         className={fixedViewport ? "training-layout min-h-0 flex-1" : undefined}

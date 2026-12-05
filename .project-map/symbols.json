@@ -711,6 +711,22 @@
       ]
     },
     {
+      "id": "src\\lib\\page-trail.test.ts",
+      "path": "src\\lib\\page-trail.test.ts",
+      "type": "Test",
+      "symbols": []
+    },
+    {
+      "id": "src\\lib\\page-trail.ts",
+      "path": "src\\lib\\page-trail.ts",
+      "type": "Service",
+      "symbols": [
+        "TrailPage",
+        "visit",
+        "usePageTrail"
+      ]
+    },
+    {
       "id": "src\\lib\\query-client.ts",
       "path": "src\\lib\\query-client.ts",
       "type": "Service",

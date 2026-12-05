@@ -85,7 +85,7 @@ export default function WorkoutDetails({ params }: { params: Promise<{ dayKey: s
 
   const totalSets = day.exercises.reduce((total, exercise) => total + exercise.sets, 0);
 
-  return <DetailLayout backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} showMobileTitle description={`${day.exercises.length} exercises · ${totalSets} sets`} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
+  return <DetailLayout hideStatus backHref="/training?section=workouts" backLabel="Training" breadcrumbSection="Workouts" breadcrumbSectionHref="/training?section=workouts" currentLabel={day.label} showMobileTitle description={`${day.exercises.length} exercises · ${totalSets} sets`} scrollable sidebar={<SessionSequence exercises={day.exercises} />}>
     <WorkoutExerciseDetails exercises={day.exercises} purposes={purposes} targets={targets} />
     <div className="workout-action-bar hidden justify-center sm:flex min-[1281px]:justify-end">
       <Link href={`/workouts/${dayKey}`} className="card-btn hidden h-10 items-center justify-center rounded-xl px-5 text-sm font-medium sm:inline-flex">

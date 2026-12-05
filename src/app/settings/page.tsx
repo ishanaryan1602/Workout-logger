@@ -29,7 +29,7 @@ export default function Settings() {
   useEffect(() => {
     const syncSection = () => {
       const hash = window.location.hash.slice(1);
-      if (settingsSections.some(([id]) => id === hash)) setActive(hash);
+      setActive(settingsSections.some(([id]) => id === hash) ? hash : settingsSections[0][0]);
     };
     syncSection();
     window.addEventListener("hashchange", syncSection);
