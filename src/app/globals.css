@@ -1354,7 +1354,9 @@ html:not(.light) body .frost-card :is(.card-btn,.card-btn-secondary):is(:hover,:
  .mobile-nav-pill:has(> :nth-child(2).is-active)::before {transform:translateX(calc(100% / 2.7 + 2px));}
  .mobile-nav-pill:has(> :nth-child(3).is-active)::before {transform:translateX(calc(200% / 2.7 + 4px));}
  .mobile-nav-pill:has(> :nth-child(4).is-active)::before {transform:translateX(calc(300% / 2.7 + 6px));}
+ .mobile-nav-pill:has(.mobile-nav-plus.is-open)::before {width:calc((100% - 20px) / 5);transform:translateX(calc(400% + 8px));}
  .mobile-nav-pill .mobile-nav-item.is-active {background:transparent;}
+ .mobile-nav-pill .mobile-nav-plus {display:flex;flex:1 1 0;width:auto;height:46px;min-width:0;border:0;box-shadow:none;background:transparent;color:hsl(var(--purple));}
  .mobile-quick-menu :is(a,button) + :is(a,button) {border-top:0;}
 }
 @media (prefers-reduced-motion:reduce) {.mobile-nav-pill::before {transition:none;}}
@@ -1368,6 +1370,7 @@ html:not(.light) body .frost-card :is(.card-btn,.card-btn-secondary):is(:hover,:
  .mobile-nav-pill:has(> :nth-child(2).is-active)::before {transform:translateX(calc(100% + 2px));}
  .mobile-nav-pill:has(> :nth-child(3).is-active)::before {transform:translateX(calc(200% + 4px));}
  .mobile-nav-pill:has(> :nth-child(4).is-active)::before {transform:translateX(calc(300% + 6px));}
+ .mobile-nav-pill:has(.mobile-nav-plus.is-open)::before {width:var(--nav-slot);transform:translateX(calc(400% + 8px));}
  .mobile-quick-menu > button {display:flex;align-items:center;gap:10px;text-align:left;font-size:13px;color:hsl(var(--ink));}
  .mobile-quick-menu > button:disabled {opacity:.45;cursor:not-allowed;}
  .workout-finish-actions.dashboard-mobile-actions {position:relative;bottom:auto;}
@@ -1385,6 +1388,7 @@ html:not(.light) body .frost-card :is(.card-btn,.card-btn-secondary):is(:hover,:
  .mobile-nav-pill:has(> :nth-child(2).is-active)::before {left:calc(8px + var(--nav-unit));transform:none;}
  .mobile-nav-pill:has(> :nth-child(3).is-active)::before {left:calc(10px + var(--nav-unit)*2);transform:none;}
  .mobile-nav-pill:has(> :nth-child(4).is-active)::before {left:calc(12px + var(--nav-unit)*3);transform:none;}
+ .mobile-nav-pill:has(.mobile-nav-plus.is-open)::before {width:calc((100% - 20px)/5);left:calc(14px + (100% - 20px)*.8);transform:none;}
 }
 @media (prefers-reduced-motion:reduce) {.mobile-nav-pill::before,.mobile-nav-pill .mobile-nav-item,.mobile-nav-pill .mobile-nav-item span {transition:none!important;}}
 
@@ -1476,7 +1480,6 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  }
  html body .mobile-nav-bottom-scrim.is-at-end {opacity:0;}
  html:not(.light) body .mobile-nav-pill,
- html:not(.light) body .mobile-nav-detached,
  html:not(.light) body .mobile-quick-menu,
  html:not(.light) body .mobile-nav-date-card {
    border-color:transparent;
@@ -1484,7 +1487,6 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
    box-shadow:0 0 28px rgb(0 0 0 / .95),0 10px 28px rgb(0 0 0 / .9),0 2px 10px rgb(0 0 0 / .85);
  }
  html.light body .mobile-nav-pill,
- html.light body .mobile-nav-detached,
  html.light body .mobile-quick-menu,
  html.light body .mobile-nav-date-card {
    border-color:transparent;
@@ -1494,8 +1496,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 
 @media (width < 640px) {
- html.light body .mobile-nav-pill,
- html.light body .mobile-nav-detached {
+ html.light body .mobile-nav-pill {
    box-shadow:0 3px 8px rgb(0 0 0 / .07),0 8px 24px rgb(0 0 0 / .13);
  }
 }
@@ -1596,7 +1597,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 
 @media (width < 640px) {
  body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-pill {pointer-events:none!important;}
- body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-detached[data-history-modal-close="true"] {pointer-events:auto!important;}
+ body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-pill [data-history-modal-close="true"] {pointer-events:auto!important;}
 }
 
 @media (width < 640px) {
@@ -1606,7 +1607,7 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 
 @media (width < 640px) {
- .mobile-nav-detached[data-date-picker-close="true"] {background:transparent!important;}
+ .mobile-nav-pill [data-date-picker-close="true"] {background:transparent!important;}
  .mobile-nav-plus.is-open .modal-close-rotate {transform:rotate(45deg);animation:modal-close-turn 420ms cubic-bezier(.4,0,.2,1) both;}
 }
 @keyframes modal-close-turn {from {transform:rotate(0deg);} to {transform:rotate(45deg);}}
@@ -1620,11 +1621,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  .mobile-nav-pill.is-confirming-delete,.mobile-nav-pill.is-returning-from-confirm {will-change:height,border-radius;}
  .mobile-bottom-nav .mobile-nav-pill.is-confirming-delete::before {opacity:0!important;transition:opacity 140ms ease!important;}
  .mobile-bottom-nav .mobile-nav-pill.is-returning-from-confirm::before {transition:opacity var(--nav-motion)!important;}
- .mobile-nav-pill.is-returning-from-confirm > .mobile-nav-item {animation:mobile-menu-row-in 240ms cubic-bezier(.22,1,.36,1) both;}
+ .mobile-nav-pill.is-returning-from-confirm > :is(.mobile-nav-item,.mobile-nav-plus) {animation:mobile-menu-row-in 240ms cubic-bezier(.22,1,.36,1) both;}
  .mobile-nav-pill.is-returning-from-confirm > :nth-child(1) {animation-delay:40ms;}
  .mobile-nav-pill.is-returning-from-confirm > :nth-child(2) {animation-delay:65ms;}
  .mobile-nav-pill.is-returning-from-confirm > :nth-child(3) {animation-delay:90ms;}
  .mobile-nav-pill.is-returning-from-confirm > :nth-child(4) {animation-delay:115ms;}
+ .mobile-nav-pill.is-returning-from-confirm > :nth-child(5) {animation-delay:140ms;}
  .mobile-nav-confirm-content,.mobile-nav-date-content {width:100%;}
  .mobile-nav-confirm-content button,.mobile-nav-date-cancel {flex:1;border-radius:9999px;min-height:42px;background:hsl(var(--line)/.48);font-size:13px;}
  .mobile-nav-confirm-content button:last-child {background:hsl(var(--negative)/.10);}
@@ -1634,11 +1636,11 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 @media (prefers-reduced-motion:reduce) {
  .mobile-nav-pill {transition:none;}
- .mobile-nav-pill.is-returning-from-confirm > .mobile-nav-item {animation:none;}
+ .mobile-nav-pill.is-returning-from-confirm > :is(.mobile-nav-item,.mobile-nav-plus) {animation:none;}
 }
 
 @media (width < 640px) {
- .mobile-bottom-nav .mobile-nav-pill {--nav-unit:calc((100% - 18px)/5.7);}
+ .mobile-bottom-nav .mobile-nav-pill {--nav-unit:calc((100% - 20px)/5.7);}
  .mobile-bottom-nav .mobile-nav-pill::before {width:calc(var(--nav-unit)*2.7);}
  .mobile-bottom-nav .mobile-nav-pill:not(:has(> .is-active))::before {opacity:0;}
  body:has(.history-delete-dialog[data-state="open"]) .mobile-nav-detached[data-history-modal-close="true"],body:has([data-date-actions-open="true"] .glass-date-calendar-panel) .mobile-nav-detached[data-date-picker-close="true"] {pointer-events:auto!important;}
@@ -1646,6 +1648,22 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 
 /* Workout date picker: anchor the calendar above the integrated mobile navigation. */
 @media (width < 640px) {
+  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {
+    position:relative; flex:1 1 0; width:auto; height:46px; min-width:0;
+    border:0; box-shadow:none; background:transparent; display:flex;
+    align-items:center; justify-content:center; color:hsl(var(--purple));
+  }
+  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open {
+    color:hsl(var(--purple));
+  }
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open) > .mobile-nav-item {
+    flex-grow:1;
+  }
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {
+    opacity:1; width:calc((100% - 20px)/5);
+    left:calc(14px + (100% - 20px)*.8);
+  }
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus) {--nav-unit:calc((100% - 20px)/6.7);}
   [data-date-actions-open="true"] > .glass-date-action-panel:has(.mobile-date-floating-panel) {
     position:fixed; top:auto; bottom:var(--mobile-nav-bottom);
     left:max(20px, env(safe-area-inset-left)); right:max(20px, env(safe-area-inset-right));
@@ -1662,18 +1680,19 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
   }
   .mobile-date-floating-panel .calendar-grid-cell {padding:0;}
   body:has(.mobile-date-floating-panel) .mobile-bottom-nav {z-index:90;}
-  body:has([data-date-actions-open="true"] .mobile-date-floating-panel) .mobile-nav-detached[data-date-picker-close="true"] {
+  body:has([data-date-actions-open="true"] .mobile-date-floating-panel) .mobile-nav-pill [data-date-picker-close="true"] {
     pointer-events:auto!important; color:hsl(var(--purple))!important;
   }
 }
 
 @media (width < 640px) {
+  .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {opacity:1;}
   .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;transform-origin:bottom right;}
   .mobile-bottom-nav .mobile-signout-menu > button {white-space:nowrap;}
 }
 
 @media (width < 640px) {
-  .mobile-bottom-nav .mobile-account-action svg {transform:none!important;}
+  .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action svg {transform:none!important;}
   .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;}
 }
 
@@ -1714,7 +1733,7 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
    box-shadow:none;
  }
  html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item:not(.is-active),
- html.light body .mobile-bottom-nav .mobile-nav-detached,
+ html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus,
  html.light body .mobile-quick-menu a svg,
  html.light body .mobile-section-menu svg,
  html.light .topnav-dropdown-icon {
@@ -1747,10 +1766,12 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
    color:#fff;
    box-shadow:0 0 20px -2px rgb(255 255 255 / .22);
  }
- body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active {
+ body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active,
+ body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open {
    color:#fff;
  }
- html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active {
+ html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active,
+ html.light body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open {
    color:hsl(var(--ink));
  }
  .mobile-bottom-nav .mobile-nav-pill {--nav-motion:360ms cubic-bezier(.25,.8,.25,1);}
@@ -1763,12 +1784,10 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
 @media(prefers-reduced-motion:reduce){.startup-loader span,.mobile-bottom-nav .mobile-nav-pill.workout-action-shake::before{animation:none;}}
 
 @media (width < 640px) {
- /* Shrunk from 63.3px; the extra 5.65px insets keep the end curves on the same centres as the iPhone corners. */
- .mobile-bottom-nav {height:52px;left:calc(max(20px,env(safe-area-inset-left)) + 5.65px);right:calc(max(20px,env(safe-area-inset-right)) + 5.65px);bottom:calc(var(--mobile-nav-bottom) + 5.65px);}
- .mobile-bottom-nav .mobile-quick-menu {bottom:60px;}
- .mobile-bottom-nav .mobile-nav-pill:not(.is-confirming-delete) {height:52px;}
- .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item {height:40px;}
- .mobile-bottom-nav .mobile-nav-detached {width:50px;height:50px;}
+ .mobile-bottom-nav {height:63.3px;}
+ .mobile-bottom-nav .mobile-nav-pill:not(.is-confirming-delete) {height:63.3px;}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item,
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
 }
 
 @media (width < 640px) { html.light body .mobile-quick-backdrop {background:rgb(0 0 0 / 0.12);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);} }
@@ -1789,7 +1808,7 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
 }
 
 @media (width < 640px) {
- .mobile-workout-log-button {bottom:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 69.65px);}
+ .mobile-workout-log-button {bottom:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 63.3px + 12px);}
 }
 
 /* Mobile liquid morph surface: one shape that springs between the + button, action menu, date card and delete card. */
@@ -1866,4 +1885,16 @@ html body .mobile-section-menu:not(.mobile-signout-menu) > button { align-items:
   .mobile-quick-menu.is-open > :nth-child(7) { animation-delay: 360ms; }
   .mobile-quick-menu.is-open > :nth-child(8) { animation-delay: 420ms; }
   .mobile-quick-menu.is-open > :nth-child(n+9) { animation-delay: 480ms; }
+}
+
+/* Selected pill sits 6px inside the bar: 5px inset plus the 1px border. */
+@media (width < 640px) {
+ .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus) {padding:5px;--nav-unit:calc((100% - 18px)/6.7);}
+ .mobile-bottom-nav .mobile-nav-pill::before {top:5px;bottom:5px;left:5px;}
+ .mobile-bottom-nav .mobile-nav-pill:has(> :nth-child(2).is-active)::before {left:calc(7px + var(--nav-unit));}
+ .mobile-bottom-nav .mobile-nav-pill:has(> :nth-child(3).is-active)::before {left:calc(9px + var(--nav-unit)*2);}
+ .mobile-bottom-nav .mobile-nav-pill:has(> :nth-child(4).is-active)::before {left:calc(11px + var(--nav-unit)*3);}
+ .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-open)::before {width:calc((100% - 18px)/5);left:calc(13px + (100% - 18px)*.8);}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item,
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:51.3px;}
 }
