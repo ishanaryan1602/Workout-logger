@@ -437,7 +437,8 @@
         "PageHeader",
         "HeroSplit",
         "StatCard",
-        "MobilePageHeader"
+        "MobilePageHeader",
+        "RecordDateHeading"
       ]
     },
     {

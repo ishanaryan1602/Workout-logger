@@ -13,11 +13,10 @@ import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { DayKey } from "@/types";
-import { CancelButton } from "@/components/ui";
+import { CancelButton, RecordDateHeading } from "@/components/ui";
 import {
   GlassSetCells,
   GlassExerciseLabel,
-  GlassDatePill,
   GlassTableCard,
   GlassTableConnector,
   GlassTableRow,
@@ -118,6 +117,27 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
   }, [editId, exercises]);
 
 
+  // Mobile "Change date" lives in the nav's quick menu, which owns the date card.
+  useEffect(() => {
+    const act = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== "Change date") return;
+      window.dispatchEvent(new CustomEvent("form:open-record-date", { detail: { date: selectedDate || format(new Date(), "yyyy-MM-dd") } }));
+    };
+    const setDate = (event: Event) => {
+      const next = (event as CustomEvent<string>).detail;
+      if (!next || next > format(new Date(), "yyyy-MM-dd")) return;
+      const query = new URLSearchParams({ date: next });
+      if (editId) query.set("edit", editId);
+      router.replace(`/workouts/${dayKey}?${query.toString()}`);
+    };
+    window.addEventListener("form:workout-record-action", act);
+    window.addEventListener("form:set-record-date", setDate);
+    return () => {
+      window.removeEventListener("form:workout-record-action", act);
+      window.removeEventListener("form:set-record-date", setDate);
+    };
+  }, [dayKey, editId, selectedDate, router]);
+
   function selectExercise(id: string) {
     setActiveExerciseId(id);
     window.dispatchEvent(new CustomEvent("workout:select", { detail: id }));
@@ -192,9 +212,6 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
   const actions = (
     <>
       <span data-workout-form-cancel><CancelButton fallbackHref="/training?section=calendar" disabled={saving} /></span>
-      <button type="button" data-open-date-picker className="card-btn-secondary h-10 rounded-xl px-3 text-sm font-medium sm:hidden">
-        {editId ? "Change date" : "Choose date"}
-      </button>
       <Link
         href={`/training?section=calendar&workout=${encodeURIComponent(dayKey)}`}
         className="card-btn-secondary hidden h-10 items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-medium sm:inline-flex"
@@ -218,11 +235,9 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
 
       <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
-          <GlassDatePill date={workoutDate} title="Workout actions" actions={actions} onDateSelect={(date) => {
-            const params = new URLSearchParams({ date: format(date, "yyyy-MM-dd") });
-            if (editId) params.set("edit", editId);
-            router.replace(`/workouts/${dayKey}?${params.toString()}`);
-          }} />
+          <div className="measure-reveal pb-5 sm:hidden">
+            <RecordDateHeading date={workoutDate} />
+          </div>
           {exercises.map((exercise, exerciseIndex) => {
             const isActiveExercise = exercise.id === activeExerciseId;
             const sets = entries[exercise.id] ?? [];

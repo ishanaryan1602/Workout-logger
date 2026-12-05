@@ -1,4 +1,5 @@
 "use client";
+import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Route } from "next";
 import { useEffect, useState } from "react";
@@ -66,4 +67,16 @@ export function MobilePageHeader({title,backHref="/",backLabel="Dashboard",hideS
 </div>
 {!hideStatus && <SyncStatus />}
  </header></div>;
+}
+
+/** Mobile weekday + date heading shared by record view, edit and log pages. */
+export function RecordDateHeading({ date }: { date: Date }) {
+  return (
+    <>
+      <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{format(date, "EEEE")}</p>
+      <h2 className="mt-0.5 truncate text-[1.375rem] font-semibold leading-tight tracking-tight text-ink">
+        <time dateTime={format(date, "yyyy-MM-dd")}>{format(date, "d MMMM yyyy")}</time>
+      </h2>
+    </>
+  );
 }

@@ -538,7 +538,8 @@
         "PageHeader",
         "HeroSplit",
         "StatCard",
-        "MobilePageHeader"
+        "MobilePageHeader",
+        "RecordDateHeading"
       ],
       "purpose": "Project module",
       "feature": "core"

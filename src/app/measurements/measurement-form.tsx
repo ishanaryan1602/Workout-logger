@@ -4,7 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { format } from "date-fns";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
-import { CancelButton } from "@/components/ui";
+import { CancelButton, RecordDateHeading } from "@/components/ui";
 import { MeasurementDateTakenError, updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
 import { scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
@@ -156,10 +156,7 @@ export function MeasurementForm({ date, existing, prefill, readOnly = false, onS
       <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={scrollRef} className="measurement-scroll measurement-page-fields max-sm:-mx-[22px] -mt-4 min-h-0 overflow-y-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
           <div className="measure-reveal min-w-0 sm:hidden">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{format(date, "EEEE")}</p>
-            <h2 className="mt-0.5 truncate text-[1.375rem] font-semibold leading-tight tracking-tight text-ink">
-              <time dateTime={format(date, "yyyy-MM-dd")}>{format(date, "d MMMM yyyy")}</time>
-            </h2>
+            <RecordDateHeading date={date} />
           </div>
 
           <MobileMeasurementFields

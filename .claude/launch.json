@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "form-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "-p", "3001"],
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set NEXT_DIST_DIR=.next-preview&& npm run dev -- -p 3001"],
       "port": 3001
     }
   ]

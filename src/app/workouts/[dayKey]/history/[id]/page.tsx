@@ -10,7 +10,7 @@ import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { getWorkoutById, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
-import { CancelButton } from "@/components/ui";
+import { CancelButton, RecordDateHeading } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
@@ -309,10 +309,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
       <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
         {/* Mobile: date as a heading; Change date / Edit / Update live in the nav's quick menu. */}
         <div className={cn("measure-reveal sm:hidden", isEditing && "pb-5")}>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{format(workoutDate, "EEEE")}</p>
-          <h2 className="mt-0.5 truncate text-[1.375rem] font-semibold leading-tight tracking-tight text-ink">
-            <time dateTime={format(workoutDate, "yyyy-MM-dd")}>{format(workoutDate, "d MMMM yyyy")}</time>
-          </h2>
+          <RecordDateHeading date={workoutDate} />
         </div>
 
         {/* Mobile view: session summary sits at the top, under the date. */}
@@ -333,7 +330,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
               <div className="measure-reveal pt-3" style={{ "--measure-delay": "60ms" } as CSSProperties}>
                 <WorkoutSummaryCard completedSets={completedSets} targetSets={setTarget} items={breakdown} />
                 {/* Extra space separates the summary from the exercise list below. */}
-                <div aria-hidden="true" className="h-4" />
+                <div aria-hidden="true" className="h-7" />
               </div>
             </motion.div>
           )}
