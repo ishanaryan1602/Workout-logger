@@ -38,7 +38,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(()=>{try{const m=localStorage.getItem("form-mode");const f=localStorage.getItem("form-font");const light=m==="system"?matchMedia("(prefers-color-scheme: light)").matches:m!=="dark";document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark";document.documentElement.dataset.accent="blue";document.documentElement.dataset.font=f==="poppins"||f==="inter"||f==="roboto"?f:"poppins"}catch{}})()`,
+            __html: `(()=>{try{const m=localStorage.getItem("form-mode");const f=localStorage.getItem("form-font");const light=m==="system"?matchMedia("(prefers-color-scheme: light)").matches:m!=="dark";document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark";document.documentElement.dataset.accent="emerald";document.documentElement.dataset.font=f==="poppins"||f==="inter"||f==="roboto"?f:"poppins"}catch{}})()`,
           }}
         />
       </head>

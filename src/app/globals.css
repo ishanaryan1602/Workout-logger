@@ -88,7 +88,7 @@ button.topnav-link { background: transparent; cursor: pointer; }
 .topnav-mega-panel.is-enter-left .topnav-dropdown-item:nth-last-child(5) { animation-delay: 64ms; }
 .topnav-mega-panel.is-enter-left .topnav-dropdown-item:nth-last-child(6) { animation-delay: 75ms; }
 .topnav-dropdown-item:focus-visible { outline: none; }
-.topnav-dropdown-main { display: flex; min-height: 3.4rem; align-items: center; gap: .85rem; }
+.topnav-dropdown-main { display: flex; min-height: 3.4rem; align-items: flex-start; gap: .85rem; }
 .topnav-dropdown-icon { display: inline-flex; width: 3rem; height: 3rem; flex: 0 0 auto; align-items: center; justify-content: center; border: 1px solid hsl(var(--purple) / .3); border-radius: .75rem; background: transparent; box-shadow: none; color: hsl(var(--purple)); transition: border-color .24s ease, color .24s ease, box-shadow .26s ease, transform .26s cubic-bezier(.22,1,.36,1); }
 .topnav-dropdown-item:hover .topnav-dropdown-icon, .topnav-dropdown-item:focus-visible .topnav-dropdown-icon { border-color: hsl(var(--purple) / .6); background: transparent; color: hsl(var(--purple)); box-shadow: 0 0 20px -2px hsl(var(--purple) / .38); transform: scale(1.06); }
 html.light .topnav-dropdown-item:hover .topnav-dropdown-icon, html.light .topnav-dropdown-item:focus-visible .topnav-dropdown-icon { border-color: hsl(var(--purple) / .55); background: transparent; color: hsl(var(--purple)); box-shadow: 0 0 18px -2px hsl(var(--purple) / .28); }
@@ -860,9 +860,6 @@ html.light .glass-action-dialog button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Give the logging action enough room beside two numeric fields on phones. */
-.dashboard-workout-table col:nth-child(n) { width: 33.3333%; }
-
 .glass-action-dialog {
   border: 1px solid hsl(var(--line) / .7);
   background-image: radial-gradient(120% 120% at 50% 50%, transparent 46%, rgb(255 255 255 / .08) 100%);
@@ -1240,13 +1237,6 @@ html.light .topnav-hover-box { box-shadow: 0 0 6px hsl(var(--purple) / .26); }
 .signin-screen { background: hsl(var(--paper)) !important; opacity: 1; }
 
 
-.glass-toast.signin-toast { background: #000 !important; background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-html.light .glass-toast.signin-toast { background: #fff !important; }
-@media (prefers-reduced-motion: no-preference) {
- .glass-toast.signin-toast[data-state="open"] { animation: glass-toast-in 160ms ease-out both; }
- .glass-toast.signin-toast[data-state="closing"] { animation: glass-toast-out 160ms ease-in both; }
-}
-
 .login-form input { font-size: 0.875rem; line-height: 1.25rem; }
 @media (pointer: coarse) {
   .login-form input { font-size: 16px !important; }
@@ -1290,6 +1280,10 @@ html.light body :is(.frost-card,.card-btn,.card-btn-secondary,.topnav-action-pri
 html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-input):is(:hover,:focus-visible) {
   background: hsl(var(--panel)) !important;
 }
+/* --panel is the card colour, so buttons inside a card would vanish on hover (dark theme). */
+html:not(.light) body .frost-card :is(.card-btn,.card-btn-secondary):is(:hover,:focus-visible) {
+  background: hsl(var(--line) / .75) !important;
+}
 
 .mobile-bottom-nav { display:none; }
 @media (width < 640px) {
@@ -1322,7 +1316,7 @@ html body :is(.card-btn,.card-btn-secondary,.topnav-action-primary,.workout-inpu
 @media (width < 640px) {
  .mobile-nav-plus {width:44px;height:44px;}
  .mobile-section-menu {left:0;right:52px;width:auto;max-height:calc(100dvh - 120px);overflow-y:auto;transform-origin:bottom center;}
- .mobile-section-menu :is(a,button) {display:flex;align-items:center;gap:10px;padding:12px;border:1px solid hsl(var(--line));border-radius:14px;text-align:left;font-size:13px;color:hsl(var(--ink));}
+ .mobile-section-menu :is(a,button) {display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid hsl(var(--line));border-radius:14px;text-align:left;font-size:13px;color:hsl(var(--ink));}
  .mobile-section-menu svg {flex-shrink:0;color:hsl(var(--purple));}
  .mobile-section-menu strong {display:block;font-weight:500;}
  .mobile-section-menu small {display:block;font-size:11px;color:hsl(var(--muted));margin-top:3px;}
@@ -1698,7 +1692,6 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 }
 
 @media (width < 640px) {
-  .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action:not(.is-open) {color:hsl(var(--muted));}
   .mobile-bottom-nav .mobile-nav-pill > .mobile-account-action svg {transform:none!important;}
   .mobile-bottom-nav .mobile-signout-menu {left:auto;right:0;width:max-content;max-width:100%;}
 }
@@ -1864,55 +1857,32 @@ html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !
   .measure-reveal { animation: table-reveal .32s cubic-bezier(.22,1,.36,1) var(--measure-delay, 0ms) both; }
 }
 
-/* Mobile session view/edit: no dotted connectors between exercise labels and cards */
-@media (width < 640px) {
-  .session-record-exercises .workout-exercise-label > .workout-card-connector { display: none; }
-  .session-record-exercises .workout-exercise-label { padding-top: 1.25rem; padding-bottom: .5rem; }
-  .session-record-exercises .workout-exercise-pill { justify-content: flex-start; padding-inline: 0; }
-  /* Exercise name as a plain section heading, like TORSO on the measurements page */
-  html body .session-record-exercises .workout-exercise-pill > span {
-    background: none !important; border: 0 !important; box-shadow: none !important;
-    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-    padding: 0 .25rem; border-radius: 0; text-align: left;
-    font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em;
-    color: hsl(var(--muted));
-  }
-}
-
-/* Mobile session view/edit: timeline down the exercise list.
-   Each item draws its dot beside the exercise name and a line segment down to the next item's dot. */
-@media (width < 640px) {
-  .session-timeline-item {
-    --timeline-dot-y: calc(1.25rem + 8px); /* label top padding + half the 16px name line */
-    position: relative;
-    padding-left: 1.25rem;
-  }
-  .session-timeline-item::before {
-    content: "";
-    position: absolute; left: 0; top: var(--timeline-dot-y); z-index: 1;
-    width: 9px; height: 9px; transform: translateY(-50%);
-    border-radius: 9999px;
-    border: 1.5px solid hsl(var(--muted) / .7);
-    background: hsl(var(--paper));
-  }
-  .session-timeline-item::after {
-    content: "";
-    position: absolute; left: 4px; width: 1px;
-    top: var(--timeline-dot-y);
-    bottom: calc(-1 * var(--timeline-dot-y));
-    background: hsl(var(--line));
-  }
-  /* The last segment runs to the bottom of the final card. */
-  .session-timeline-item:last-child::after { bottom: 0; }
-  /* Pull the name in so it sits about 6px from the circle (cards stay where they are). */
-  .session-timeline-item > .workout-exercise-label { margin-left: -9px; }
-  .session-timeline-item > .workout-table-card {
-    animation-delay: calc(var(--exercise-reveal-delay) + 90ms);
-  }
-}
-
 /* Progress bars that grow from 0 to their value on load (left to right). */
 @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: no-preference) {
   .bar-grow { transform-origin: left center; animation: bar-grow .7s cubic-bezier(.22,1,.36,1) var(--bar-delay, 0ms) both; }
+}
+
+/* Weekly progress: only the graph (not the day labels) draws in left to right when it mounts or the trend changes. */
+@keyframes trend-draw { from { opacity: 0; clip-path: inset(-10% 100% -10% -4%); } to { opacity: 1; clip-path: inset(-10% -4% -10% -4%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .frost-card .trend-draw { animation: trend-draw .6s cubic-bezier(.22,1,.36,1) both; }
+}
+
+/* Workout reminder: its confirm button is an accent action, not the delete card's red one. */
+html body .mobile-nav-confirm-content.mobile-nav-remind-content button:last-child { background: hsl(var(--purple)); color: hsl(0 0% 8%); }
+html.light body .mobile-nav-confirm-content.mobile-nav-remind-content button:last-child { color: #fff; }
+/* Two-line Sign out entry: icon on the title line, like the links above it. */
+html body .mobile-section-menu:not(.mobile-signout-menu) > button { align-items: flex-start; }
+/* Phone menus: a clearer row stagger that also covers menus with more than four rows. */
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  .mobile-quick-menu.is-open > :nth-child(1) { animation-delay: 0ms; }
+  .mobile-quick-menu.is-open > :nth-child(2) { animation-delay: 60ms; }
+  .mobile-quick-menu.is-open > :nth-child(3) { animation-delay: 120ms; }
+  .mobile-quick-menu.is-open > :nth-child(4) { animation-delay: 180ms; }
+  .mobile-quick-menu.is-open > :nth-child(5) { animation-delay: 240ms; }
+  .mobile-quick-menu.is-open > :nth-child(6) { animation-delay: 300ms; }
+  .mobile-quick-menu.is-open > :nth-child(7) { animation-delay: 360ms; }
+  .mobile-quick-menu.is-open > :nth-child(8) { animation-delay: 420ms; }
+  .mobile-quick-menu.is-open > :nth-child(n+9) { animation-delay: 480ms; }
 }

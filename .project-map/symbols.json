@@ -49,6 +49,16 @@
       ]
     },
     {
+      "id": "src\\app\\dashboard-trends.tsx",
+      "path": "src\\app\\dashboard-trends.tsx",
+      "type": "Service",
+      "symbols": [
+        "TrendPoint",
+        "TrendCard",
+        "TrendSlider"
+      ]
+    },
+    {
       "id": "src\\app\\dashboard-typewriter.tsx",
       "path": "src\\app\\dashboard-typewriter.tsx",
       "type": "Service",
@@ -232,6 +242,14 @@
       ]
     },
     {
+      "id": "src\\components\\accordion.tsx",
+      "path": "src\\components\\accordion.tsx",
+      "type": "Component",
+      "symbols": [
+        "Accordion"
+      ]
+    },
+    {
       "id": "src\\components\\active-link.tsx",
       "path": "src\\components\\active-link.tsx",
       "type": "Component",
@@ -298,6 +316,8 @@
       "type": "Component",
       "symbols": [
         "GLASS_CELL_INPUT_CLASS",
+        "GlassSetValue",
+        "GlassSetCells",
         "useScrollBottomSpace",
         "useCardScrollSnap",
         "GlassTableCard",
@@ -433,6 +453,14 @@
       ]
     },
     {
+      "id": "src\\components\\workout-reminder.tsx",
+      "path": "src\\components\\workout-reminder.tsx",
+      "type": "Component",
+      "symbols": [
+        "WorkoutReminder"
+      ]
+    },
+    {
       "id": "src\\features\\backup\\export-restore.test.ts",
       "path": "src\\features\\backup\\export-restore.test.ts",
       "type": "Test",
@@ -562,6 +590,21 @@
         "readWorkoutDraft",
         "discardWorkoutDraft",
         "previousWorkoutSets"
+      ]
+    },
+    {
+      "id": "src\\features\\workouts\\reminder.test.ts",
+      "path": "src\\features\\workouts\\reminder.test.ts",
+      "type": "Test",
+      "symbols": []
+    },
+    {
+      "id": "src\\features\\workouts\\reminder.ts",
+      "path": "src\\features\\workouts\\reminder.ts",
+      "type": "Service",
+      "symbols": [
+        "inReminderWindow",
+        "loggedOn"
       ]
     },
     {

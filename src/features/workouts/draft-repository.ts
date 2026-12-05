@@ -71,6 +71,18 @@ export async function logDraftSet(draft: WorkoutDraft, exerciseId: string, input
   return next;
 }
 
+export async function removeDraftSet(draft: WorkoutDraft, exerciseId: string, setNumber: number) {
+  const next: WorkoutDraft = {
+    ...draft,
+    revision: draft.revision + 1,
+    exercises: draft.exercises.map((exercise) => exercise.exerciseId === exerciseId
+      ? { ...exercise, sets: exercise.sets.filter((entry) => entry.setNumber !== setNumber) }
+      : exercise),
+  };
+  await changeDraft(draft, () => storage().workoutDrafts.put(next));
+  return next;
+}
+
 export function discardWorkoutDraft(draft: WorkoutDraft) {
   return changeDraft(draft, () => storage().workoutDrafts.delete(draft.userId));
 }

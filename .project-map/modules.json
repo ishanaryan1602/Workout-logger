@@ -62,6 +62,18 @@
       "feature": "core"
     },
     {
+      "id": "src\\app\\dashboard-trends.tsx",
+      "path": "src\\app\\dashboard-trends.tsx",
+      "type": "Service",
+      "symbols": [
+        "TrendPoint",
+        "TrendCard",
+        "TrendSlider"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\app\\dashboard-typewriter.tsx",
       "path": "src\\app\\dashboard-typewriter.tsx",
       "type": "Service",
@@ -291,6 +303,16 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\accordion.tsx",
+      "path": "src\\components\\accordion.tsx",
+      "type": "Component",
+      "symbols": [
+        "Accordion"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\components\\active-link.tsx",
       "path": "src\\components\\active-link.tsx",
       "type": "Component",
@@ -371,6 +393,8 @@
       "type": "Component",
       "symbols": [
         "GLASS_CELL_INPUT_CLASS",
+        "GlassSetValue",
+        "GlassSetCells",
         "useScrollBottomSpace",
         "useCardScrollSnap",
         "GlassTableCard",
@@ -534,6 +558,16 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\workout-reminder.tsx",
+      "path": "src\\components\\workout-reminder.tsx",
+      "type": "Component",
+      "symbols": [
+        "WorkoutReminder"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\features\\backup\\export-restore.test.ts",
       "path": "src\\features\\backup\\export-restore.test.ts",
       "type": "Test",
@@ -687,6 +721,25 @@
         "readWorkoutDraft",
         "discardWorkoutDraft",
         "previousWorkoutSets"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\workouts\\reminder.test.ts",
+      "path": "src\\features\\workouts\\reminder.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\workouts\\reminder.ts",
+      "path": "src\\features\\workouts\\reminder.ts",
+      "type": "Service",
+      "symbols": [
+        "inReminderWindow",
+        "loggedOn"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -1001,6 +1054,11 @@
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
+      "target": "./dashboard-trends",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/components/auth-provider",
       "type": "IMPORTS"
     },
@@ -1082,6 +1140,11 @@
     {
       "source": "src\\app\\dashboard-stats.tsx",
       "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-trends.tsx",
+      "target": "@/components/ui",
       "type": "IMPORTS"
     },
     {
@@ -1326,17 +1389,12 @@
     },
     {
       "source": "src\\app\\settings\\page.tsx",
-      "target": "@/components/auth-provider",
+      "target": "@/components/accordion",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/components/section-page-layout",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\settings\\page.tsx",
-      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
@@ -1347,6 +1405,16 @@
     {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/features/backup/export-restore",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
@@ -1427,6 +1495,11 @@
     {
       "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
       "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
+      "target": "@/components/accordion",
       "type": "IMPORTS"
     },
     {
@@ -1595,6 +1668,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\accordion.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\active-link.tsx",
       "target": "@/lib/utils",
       "type": "IMPORTS"
@@ -1607,6 +1685,11 @@
     {
       "source": "src\\components\\app-shell.tsx",
       "target": "@/components/top-nav",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\app-shell.tsx",
+      "target": "@/components/workout-reminder",
       "type": "IMPORTS"
     },
     {
@@ -1682,6 +1765,11 @@
     {
       "source": "src\\components\\history-timeline.tsx",
       "target": "@/lib/accordion-reveal",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\history-timeline.tsx",
+      "target": "@/components/accordion",
       "type": "IMPORTS"
     },
     {
@@ -1787,6 +1875,31 @@
     {
       "source": "src\\components\\workout-aside-cards.tsx",
       "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-reminder.tsx",
+      "target": "@/components/auth-provider",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-reminder.tsx",
+      "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-reminder.tsx",
+      "target": "@/features/workouts/reminder",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-reminder.tsx",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\workout-reminder.tsx",
+      "target": "@/lib/toast",
       "type": "IMPORTS"
     },
     {
@@ -1951,6 +2064,21 @@
     },
     {
       "source": "src\\features\\workouts\\draft-repository.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\reminder.test.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\reminder.test.ts",
+      "target": "./reminder",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\reminder.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },

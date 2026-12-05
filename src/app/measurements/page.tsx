@@ -76,7 +76,7 @@ function MeasurementPage() {
     setEditingOverride(true);
   }
 
-  // Wire the mobile nav's record menu (Edit / Delete / Change date / Update / Back to history).
+  // Wire the mobile nav's record menu (Edit / Delete / Change date / Update / Cancel edit).
   useEffect(() => {
     const publish = () =>
       window.dispatchEvent(
@@ -105,8 +105,7 @@ function MeasurementPage() {
       if (action === "Change date" && isEditing) {
         window.dispatchEvent(new CustomEvent("form:open-record-date", { detail: { date: format(formDate, "yyyy-MM-dd") } }));
       }
-      if (action === "Back to history") goToHistory();
-      if (action === "Cancel") {
+      if (action === "Cancel edit") {
         // Leave edit mode without saving and return to viewing the saved entry.
         setDraftDate(null);
         setEditingOverride(false);

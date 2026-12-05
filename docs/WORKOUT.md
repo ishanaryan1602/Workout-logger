@@ -13,7 +13,9 @@ dashboard, or tap the scheduled workout card to start that split. The picker
 shows Push, Pull, Leg A, and Leg B. The
 account-scoped IndexedDB draft holds confirmed sets and can be resumed on the
 same device. Weight and reps from the latest completed workout for each exercise
-are editable suggestions. **Log set** or **Update** confirms the values locally.
+appear only as placeholders. A set is saved locally once both weight and reps are
+typed; editing replaces it and clearing a box removes it. The status pill shows
+a spinner while saving. A half-filled row blocks finishing.
 
 **Finish workout** adds the completed session and its sync-queue entry in the
 same IndexedDB transaction that removes the draft. Supabase receives the

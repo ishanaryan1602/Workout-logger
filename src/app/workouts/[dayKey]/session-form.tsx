@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import type { DayKey } from "@/types";
 import { CancelButton } from "@/components/ui";
 import {
-  GLASS_CELL_INPUT_CLASS,
+  GlassSetCells,
   GlassExerciseLabel,
   GlassDatePill,
   GlassTableCard,
@@ -251,7 +251,6 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                 >
                   {Array.from({ length: exercise.sets }, (_, index) => {
                     const row = sets[index] ?? { weight: "", reps: "", rir: "" };
-                    const inputClass = cn(GLASS_CELL_INPUT_CLASS, "text-center min-[1281px]:text-right");
                     return (
                       <GlassTableRow key={index} comfortable>
                         <td className="hidden px-3 py-3 text-xs font-light text-ink sm:whitespace-nowrap sm:px-4 min-[1281px]:table-cell min-[1281px]:text-sm min-[1281px]:font-normal">
@@ -266,53 +265,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                             </div>
                           ) : null}
                         </td>
-                        <td className="px-1 py-2.5 sm:px-2">
-                          <label className="block">
-                            <span className="sr-only">{exercise.name} set {index + 1} weight in kg</span>
-                            <input
-                              name={`${exercise.id}-weight-${index}`}
-                              type="number"
-                              min="0"
-                              step="0.5"
-                              inputMode="decimal"
-                              placeholder="kg"
-                              value={row.weight}
-                              onChange={(event) => updateSet(exercise.id, index, { weight: event.target.value })}
-                              className={inputClass}
-                            />
-                          </label>
-                        </td>
-                        <td className="px-1 py-2.5 sm:px-2">
-                          <label className="block">
-                            <span className="sr-only">{exercise.name} set {index + 1} repetitions</span>
-                            <input
-                              name={`${exercise.id}-reps-${index}`}
-                              type="number"
-                              min="0"
-                              inputMode="decimal"
-                              placeholder="reps"
-                              value={row.reps}
-                              onChange={(event) => updateSet(exercise.id, index, { reps: event.target.value })}
-                              className={inputClass}
-                            />
-                          </label>
-                        </td>
-                        <td className="px-1 py-2.5 sm:px-2">
-                          <label className="block">
-                            <span className="sr-only">{exercise.name} set {index + 1} reps in reserve</span>
-                            <input
-                              name={`${exercise.id}-rir-${index}`}
-                              type="number"
-                              min="0"
-                              max="5"
-                              inputMode="decimal"
-                              placeholder="RIR"
-                              value={row.rir}
-                              onChange={(event) => updateSet(exercise.id, index, { rir: event.target.value })}
-                              className={inputClass}
-                            />
-                          </label>
-                        </td>
+                        <GlassSetCells label={`${exercise.name} set ${index + 1}`} values={{ weight: row.weight, reps: row.reps, rir: row.rir }} onChange={(change) => updateSet(exercise.id, index, change)} />
                       </GlassTableRow>
                     );
                   })}

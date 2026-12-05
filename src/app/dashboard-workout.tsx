@@ -3,14 +3,15 @@
 import { liveQuery } from "dexie";
 import { CheckCircle, CalendarDays, Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type Ref } from "react";
-import { GLASS_CELL_INPUT_CLASS, GlassExerciseLabel, GlassTableCard, GlassTableRow } from "@/components/glass-table";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
+import { GlassExerciseLabel, GlassSetCells, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Badge, Button, Card } from "@/components/ui";
 import { isSameDay, addDays } from "date-fns";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import {
   discardWorkoutDraft,
   logDraftSet,
+  removeDraftSet,
   previousWorkoutSets,
   readWorkoutDraft,
   startWorkoutDraft,
@@ -28,11 +29,6 @@ function splitKey(day: DayKey) {
   return day;
 }
 
-const fields = [
-  ["weight", "Weight (kg)", "any"],
-  ["reps", "Reps", "1"],
-] as const;
-
 function slideFooter(actions: HTMLDivElement | null, showFinish: boolean, instant = false) {
   if (!actions) return;
   actions.scrollTo({
@@ -42,72 +38,34 @@ function slideFooter(actions: HTMLDivElement | null, showFinish: boolean, instan
 }
 
 function DashboardSet({
-  number, exerciseName, saved, previous, busy, onLog, onDirty,
+  number, exerciseName, saved, previous, busy, onType,
 }: {
   number: number;
   exerciseName: string;
   saved?: LoggedSet;
   previous?: LoggedSet;
   busy: boolean;
-  onLog: (set: LoggedSet) => Promise<boolean>;
-  onDirty: (dirty: boolean) => void;
+  onType: (values: { weight: string; reps: string }) => void;
 }) {
-  const formId = useId();
   const [changes, setChanges] = useState<Partial<SetValues>>({});
+  // Last session's numbers are only hints: nothing is saved unless it is typed.
   const values = {
-    weight: changes.weight ?? (saved ?? previous)?.weight.toString() ?? "",
-    reps: changes.reps ?? (saved ?? previous)?.repetitions.toString() ?? "",
+    weight: changes.weight ?? saved?.weight.toString() ?? "",
+    reps: changes.reps ?? saved?.repetitions.toString() ?? "",
   };
-  const dirty = Object.keys(changes).length > 0;
-
-  async function log() {
-    if (await onLog({
-      setNumber: number,
-      weight: Number(values.weight),
-      repetitions: Number(values.reps),
-      actualRIR: saved?.actualRIR,
-      completed: true,
-    })) setChanges({});
-  }
 
   return (
     <GlassTableRow comfortable>
-      {fields.map(([key, label, step]) => (
-        <td key={key} className="px-1 py-2">
-          <input
-            aria-label={`${exerciseName} set ${number} ${label}`}
-            type="number"
-            min="0"
-            step={step}
-            inputMode={step === "1" ? "numeric" : "decimal"}
-            placeholder={key === "weight" ? "kg" : label}
-            value={values[key]}
-            required
-            disabled={busy}
-            className={`${GLASS_CELL_INPUT_CLASS} text-center`}
-            onChange={(event) => {
-              setChanges({ ...changes, [key]: event.target.value });
-              if (saved) onDirty(true);
-            }}
-            form={formId}
-          />
-        </td>
-      ))}
-      <td className="px-1 py-2 text-center">
-        <form id={formId} onSubmit={(event: FormEvent) => {
-          event.preventDefault();
-          if (!busy && isCompletedSetEntry(values)) void log();
-        }}>
-          <Button
-            type="submit"
-            variant={saved ? "outline" : "primary"}
-            className="min-h-10 px-1.5 py-1 text-xs disabled:opacity-50"
-            disabled={busy || !isCompletedSetEntry(values) || Boolean(saved && !dirty)}
-          >
-            {saved ? dirty ? "Update" : "Logged" : "Log set"}
-          </Button>
-        </form>
-      </td>
+      <GlassSetCells
+        label={`${exerciseName} set ${number}`}
+        values={values}
+        placeholders={{ weight: previous?.weight.toString(), reps: previous?.repetitions.toString() }}
+        disabled={busy}
+        onChange={(change) => {
+          setChanges({ ...changes, ...change });
+          onType({ ...values, ...change });
+        }}
+      />
     </GlassTableRow>
   );
 }
@@ -238,10 +196,57 @@ export function DashboardWorkout({
     },
   }));
 
+  // The reminder's "Log now" asks for this switch to turn on, possibly from another page.
+  useEffect(() => {
+    if (draft === undefined || planLoading) return;
+    const start = () => {
+      if (!sessionStorage.getItem("form:start-workout")) return;
+      sessionStorage.removeItem("form:start-workout");
+      if (draft) { setOpen(true); setPaused(false); } else openWorkout(scheduledDay);
+      document.getElementById("dashboard-workout")?.scrollIntoView({ block: "start" });
+    };
+    start();
+    window.addEventListener("form:start-workout", start);
+    return () => window.removeEventListener("form:start-workout", start);
+  });
+
+  // One write at a time; the same set number is replaced, never added again.
+  const saving = useRef(Promise.resolve());
+  const savedTimer = useRef<number>(undefined);
+  function saveRow(exerciseId: string, setNumber: number, values: { weight: string; reps: string }) {
+    const complete = isCompletedSetEntry(values);
+    const rowId = `${exerciseId}-${setNumber}`;
+    setDirty((rows) => {
+      const next = new Set(rows);
+      if (!complete && (values.weight || values.reps)) next.add(rowId);
+      else next.delete(rowId);
+      return next;
+    });
+    const task = saving.current.then(async () => {
+      const latest = await readWorkoutDraft(userId);
+      if (!latest) return;
+      const saved = latest.exercises.find((exercise) => exercise.exerciseId === exerciseId)?.sets.find((set) => set.setNumber === setNumber);
+      if (!complete && !saved) return;
+      window.clearTimeout(savedTimer.current);
+      window.dispatchEvent(new CustomEvent("form:draft-saving", { detail: true }));
+      setDraft(complete
+        ? await logDraftSet(latest, exerciseId, { setNumber, weight: Number(values.weight), repetitions: Number(values.reps), actualRIR: saved?.actualRIR, completed: true })
+        : await removeDraftSet(latest, exerciseId, setNumber));
+    }).catch((failure) => setError(failure instanceof Error ? failure.message : "Could not save. Try again."))
+      .finally(() => {
+        if (saving.current !== task) return;
+        // The write takes milliseconds, so the spinner is held long enough to be seen.
+        window.clearTimeout(savedTimer.current);
+        savedTimer.current = window.setTimeout(() => window.dispatchEvent(new CustomEvent("form:draft-saving", { detail: false })), 600);
+      });
+    saving.current = task;
+  }
+
   function finish() {
     if (!draft) return;
     void run(async () => {
-      const workout = await finishWorkoutDraft(draft);
+      await saving.current;
+      const workout = await finishWorkoutDraft((await readWorkoutDraft(userId)) ?? draft);
       setDraft(null);
       setOpen(false);
       setPaused(false);
@@ -332,7 +337,7 @@ export function DashboardWorkout({
 
       {draft && open && (
         <div className="mt-4">
-          <p className="mb-4 text-center text-xs text-muted">Previous weights and reps are prefilled when available. Tap Log set to record what you did.</p>
+          <p className="mb-4 text-center text-xs text-muted">Faded numbers show last time. A set saves once you type both kg and reps.</p>
           {draft.exercises.map((exercise, index) => {
             const revealStyle = { "--exercise-reveal-delay": `${index * 180}ms` } as CSSProperties;
             const programExercise = program.days[draft.dayKey]?.exercises.find(({ id }) => id === exercise.exerciseId);
@@ -342,9 +347,8 @@ export function DashboardWorkout({
               <section key={exercise.exerciseId} aria-label={exerciseName} className="workout-page-exercises">
                 <GlassExerciseLabel name={exerciseName} first={index === 0} style={revealStyle} />
                 <GlassTableCard
-                  columns={3}
+                  columns={2}
                   style={revealStyle}
-                  tableClassName="dashboard-workout-table"
                   footer={finisher && (
                     <p className="border-t border-line/55 px-4 py-2.5 text-xs leading-5 text-caution">{finisher}</p>
                   )}
@@ -352,32 +356,21 @@ export function DashboardWorkout({
                   {Array.from({ length: exercise.prescribedSets }, (_, index) => {
                     const number = index + 1;
                     const saved = exercise.sets.find((set) => set.setNumber === number);
-                    const rowId = `${exercise.exerciseId}-${number}`;
-                    const setDirtyRow = (value: boolean) => setDirty((rows) => {
-                      const next = new Set(rows);
-                      if (value) next.add(rowId);
-                      else next.delete(rowId);
-                      return next;
-                    });
                     return <DashboardSet
-                      key={`${draft.id}-${rowId}`}
+                      key={`${draft.id}-${exercise.exerciseId}-${number}`}
                       number={number}
                       exerciseName={exerciseName}
                       saved={saved}
                       previous={previous.get(exercise.exerciseId)?.get(number)}
                       busy={busy || paused}
-                      onDirty={setDirtyRow}
-                      onLog={(set) => run(async () => {
-                        setDraft(await logDraftSet(draft, exercise.exerciseId, set));
-                        setDirtyRow(false);
-                      })}
+                      onType={(values) => saveRow(exercise.exerciseId, number, values)}
                     />;
                   })}
                 </GlassTableCard>
               </section>
             );
           })}
-          {dirty.size > 0 && <p className="mt-4 text-xs text-caution">Tap Update on edited sets before finishing.</p>}
+          {dirty.size > 0 && <p className="mt-4 text-xs text-caution">Fill both kg and reps, or clear the row, before finishing.</p>}
         </div>
       )}
 

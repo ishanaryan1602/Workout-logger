@@ -39,7 +39,6 @@ export default function LoginPage() {
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          toast.success("Account created", "Signed in to Lift Log.");
           router.replace("/");
           return;
         }
@@ -55,7 +54,6 @@ export default function LoginPage() {
           password,
         });
         if (signInError) throw signInError;
-        toast.success("Signed in", "Welcome back.");
         router.replace("/");
       }
     } catch (err) {

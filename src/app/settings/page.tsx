@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Plus } from "lucide-react";
-import { useAuth } from "@/components/auth-provider";
+import { Accordion } from "@/components/accordion";
 import { SectionPageLayout } from "@/components/section-page-layout";
-import { SyncStatus } from "@/components/sync-status";
 import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup, restoreBackupJson } from "@/features/backup/export-restore";
+import { useAuth } from "@/components/auth-provider";
+import { SyncStatus } from "@/components/sync-status";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { toast } from "@/lib/toast";
 
@@ -18,13 +19,13 @@ const settingsSections = [
 
 export default function Settings() {
   const { user, configured } = useAuth();
-  const [active, setActive] = useState("program");
-  const [busy, setBusy] = useState<"json" | "csv" | "restore" | "delete" | null>(null);
-  const [backupExpanded, setBackupExpanded] = useState<"json" | "csv" | "restore" | "delete">("json");
-  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const { current, loading: planLoading } = useWorkoutProgram();
   const activeVersion = current(new Date())?.version;
+  const [active, setActive] = useState("program");
+  const [busy, setBusy] = useState<"json" | "csv" | "restore" | "delete" | null>(null);
+  const [backupExpanded, setBackupExpanded] = useState<"json" | "csv" | "restore" | "delete" | null>(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const syncSection = () => {
@@ -161,7 +162,7 @@ export default function Settings() {
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Appearance</h2>
           <p className="max-sm:pt-3 sm:mt-2 text-sm text-muted">
-            Mode and font for the whole workspace. Sky blue is the fixed highlight accent.
+            Mode and font for the whole workspace. Emerald is the fixed highlight accent.
           </p>
           <div className="mt-7">
             <ThemeSettings />
@@ -235,35 +236,30 @@ export default function Settings() {
                       : "bg-transparent"
                   }`}
                 >
-                  <button
-                    type="button"
-                    data-no-press
-                    aria-expanded={isExpanded}
-                    onClick={() => {
-                      setBackupExpanded(item.key);
+                  <Accordion
+                    open={isExpanded}
+                    onToggle={() => {
+                      setBackupExpanded(isExpanded ? null : item.key);
                       if (item.key !== "delete") setConfirmDeleteAll(false);
                     }}
-                    className="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
+                    triggerClassName="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
+                    header={
+                      <>
+                        <span className="flex min-w-0 flex-1 items-baseline gap-x-2">
+                          <span className="shrink-0 text-[14px] font-medium text-ink">{item.title}</span>
+                        </span>
+                        <Plus
+                          size={18}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                          className={`shrink-0 text-ink transition-transform duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
+                            isExpanded ? "rotate-45" : ""
+                          }`}
+                        />
+                      </>
+                    }
                   >
-                    <span className="flex min-w-0 flex-1 items-baseline gap-x-2">
-                      <span className="shrink-0 text-[14px] font-medium text-ink">{item.title}</span>
-                    </span>
-                    <Plus
-                      size={18}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                      className={`shrink-0 text-ink transition-transform duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                        isExpanded ? "rotate-45" : ""
-                      }`}
-                    />
-                  </button>
-                  <div
-                    className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                      isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
-                    inert={!isExpanded}
-                  >
-                    <div className="min-h-0 overflow-hidden px-3.5">
+                    <div className="px-3.5">
                       <div className="pb-3.5">
                         <p
                           className={`text-xs leading-5 text-muted transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
@@ -313,7 +309,7 @@ export default function Settings() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </Accordion>
                 </div>
               );
             })}

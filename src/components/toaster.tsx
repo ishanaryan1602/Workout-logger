@@ -29,8 +29,7 @@ function ToastCard({ item }: { item: ToastItem }) {
   const [closing, setClosing] = useState(false);
   const dismissTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
-  const isSignIn = item.variant === "success" && item.title === "Signed in";
-  const remainingRef = useRef(isSignIn ? 1600 : item.durationMs);
+  const remainingRef = useRef(item.durationMs);
   const startedAtRef = useRef(0);
 
   const clearDismissTimer = useCallback(() => {
@@ -57,11 +56,11 @@ function ToastCard({ item }: { item: ToastItem }) {
   }, [clearDismissTimer, closing, item.durationMs, triggerClose]);
 
   const pauseDismissTimer = useCallback(() => {
-    if (isSignIn || dismissTimerRef.current == null) return;
+    if (dismissTimerRef.current == null) return;
     clearDismissTimer();
     const elapsed = Date.now() - startedAtRef.current;
     remainingRef.current = Math.max(0, remainingRef.current - elapsed);
-  }, [clearDismissTimer, isSignIn]);
+  }, [clearDismissTimer]);
 
   useEffect(() => {
     startDismissTimer();
@@ -83,7 +82,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       onMouseLeave={startDismissTimer}
       onFocusCapture={pauseDismissTimer}
       onBlurCapture={startDismissTimer}
-      className={cn(toastVariants({ variant: item.variant }), isSignIn && "signin-toast")}
+      className={toastVariants({ variant: item.variant })}
     >
       <span
         aria-hidden="true"
@@ -101,7 +100,7 @@ function ToastCard({ item }: { item: ToastItem }) {
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-5 text-ink">{isSignIn ? "Signed in successfully" : item.title}</p>
+        <p className="text-sm font-medium leading-5 text-ink">{item.title}</p>
         {item.description && (
           <p className="mt-0.5 text-xs leading-4 text-muted">{item.description}</p>
         )}

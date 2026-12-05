@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { getLocalDatabase } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
@@ -11,6 +12,12 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
   const [draftSets, setDraftSets] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    const track = (event: Event) => setSaving(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener("form:draft-saving", track);
+    return () => window.removeEventListener("form:draft-saving", track);
+  }, []);
   const syncState = useSyncExternalStore(
     subscribeSyncState,
     () => user ? getSyncState(user.id) : "idle",
@@ -51,9 +58,13 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
   if (!user) return null;
   const hasDraft = !contextual && draftSets !== null;
   const draftLabel = hasDraft
-    ? `${draftSets} ${draftSets === 1 ? "set" : "sets"} synced`
+    ? `${draftSets} saved`
     : null;
-  const label = !online
+  // Saving is a write on this device, so it shows even while offline.
+  const showSaving = saving && !contextual;
+  const label = showSaving
+    ? "Saving…"
+    : !online
     ? "Offline"
     : syncState === "failed"
       ? "Sync failed"
@@ -75,12 +86,12 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
       className="sync-status-control"
       data-sync-status={label.toLowerCase().replace(" ", "-")}
     >
-      <span className="relative flex h-1.5 w-1.5">
+      {showSaving ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className="relative flex h-1.5 w-1.5">
         {shouldBlink && (
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-caution opacity-75" />
         )}
         <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${dotClass}`} />
-      </span>
+      </span>}
       <span className="inline">{label}</span>
     </button>
   );

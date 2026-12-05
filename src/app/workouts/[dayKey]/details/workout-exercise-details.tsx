@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import type { ExerciseCatalogRow } from "@/features/exercises/schemas";
 import type { ProgramExercise as ExerciseTemplate } from "@/features/workouts/data/program-repository";
+import { Accordion } from "@/components/accordion";
 import { BarListCard } from "@/components/workout-aside-cards";
 import { revealOpeningItem } from "@/lib/accordion-reveal";
 import { ExerciseScroll } from "./exercise-scroll";
@@ -132,11 +133,9 @@ export function WorkoutExerciseDetails({
 
           return (
             <div key={exercise.id} data-exercise-card={exercise.id} style={{ animationDelay: `${index * 70}ms` }} className={`mobile-workout-exercise-card ${isActive ? "is-expanded" : ""}`}>
-              <button
-                type="button"
-                data-no-press
-                aria-expanded={isActive}
-                onClick={() => {
+              <Accordion
+                open={isActive}
+                onToggle={() => {
                   if (isActive) {
                     setOpenId(null);
                     return;
@@ -149,16 +148,19 @@ export function WorkoutExerciseDetails({
                   setSelectedId(exercise.id);
                   window.dispatchEvent(new CustomEvent("workout:select", { detail: exercise.id }));
                 }}
-                className="mobile-workout-exercise-row"
-              >
+                triggerClassName="mobile-workout-exercise-row"
+                panelClassName="mobile-workout-exercise-description"
+                header={
+                  <>
                 <span className="flex min-w-0 flex-1 items-baseline gap-x-2 text-left">
                   <span className="truncate">{displayName}</span>
                   <span className="shrink-0 text-xs text-muted">· {exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</span>
                 </span>
                 <Plus className="mobile-workout-exercise-toggle" size={18} strokeWidth={1.8} aria-hidden="true" />
-              </button>
-              <div className={`mobile-workout-exercise-description grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                <div className="min-h-0 overflow-hidden px-[14px]">
+                  </>
+                }
+              >
+                <div className="px-[14px]">
                   <div className={`pb-[14px] transition-transform duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isActive ? "translate-y-0" : "-translate-y-1.5"}`}>
                     <ExerciseStructuredDetails
                       entry={entry}
@@ -167,7 +169,7 @@ export function WorkoutExerciseDetails({
                     />
                   </div>
                 </div>
-              </div>
+              </Accordion>
             </div>
           );
         })}

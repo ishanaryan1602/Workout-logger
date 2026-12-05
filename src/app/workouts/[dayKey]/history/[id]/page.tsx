@@ -16,7 +16,8 @@ import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import type { LoggedExercise, WorkoutSessionRecord } from "@/types";
 import {
-  GLASS_CELL_INPUT_CLASS,
+  GlassSetCells,
+  GlassSetValue,
   GlassExerciseLabel,
   GlassTableCard,
   GlassTableConnector,
@@ -124,8 +125,8 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
       if (action === "Edit" || action === "Edit session") enterEditMode();
       if (action === "Update" || action === "Update session") void saveEdits();
       if (action === "Change date" && isEditing) window.dispatchEvent(new CustomEvent("form:open-record-date",{detail:{date:format(workoutDate,"yyyy-MM-dd")}}));
-      if (action === "Back to history" || action === "Cancel and exit" || action === "Exit" || action === "Exit session") { notifyRouteNavigation(); router.push("/training?section=workout-history"); return; }
-      if (action === "Cancel") { if (isEditing) {setIsEditing(false);setHasToggledEdit(true);} else {notifyRouteNavigation();router.push("/training?section=workout-history");} }
+      if (action === "Cancel and exit" || action === "Exit" || action === "Exit session") { notifyRouteNavigation(); router.push("/training?section=workout-history"); return; }
+      if (action === "Cancel edit") { setIsEditing(false);setHasToggledEdit(true); }
     };
     const setDate = (event: Event) => {
       const next = (event as CustomEvent<string>).detail;
@@ -305,9 +306,9 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
 
   return <DetailLayout backHref="/training?section=workout-history" backLabel="Training" breadcrumbSection="Workout history" breadcrumbSectionHref="/training?section=workout-history" currentLabel={label} description={<span key={isEditing ? "edit-desc" : "view-desc"} className={`${swapClass} inline-block`}>{isEditing ? `Edit logged weight, reps, and effort (${liveCompletedSets} of ${setTarget} sets entered).` : `${completedSets} of ${setTarget} prescribed sets logged.`}</span>} breadcrumbTail={date} scrollable sidebar={<SessionSequence exercises={templateExercises} />}>
     <div className="grid min-h-0 flex-1 gap-6 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
-      <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises session-record-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
+      <div ref={scrollRef} className="workout-exercise-scroll workout-page-exercises max-sm:-mx-[22px] -mt-4 min-h-0 overflow-auto max-sm:px-[22px] pt-4 sm:-mx-7 sm:-mt-5 sm:px-7 sm:pt-5" style={{ paddingBottom: bottomSpace }}>
         {/* Mobile: date as a heading; Change date / Edit / Update live in the nav's quick menu. */}
-        <div className="measure-reveal sm:hidden">
+        <div className={cn("measure-reveal sm:hidden", isEditing && "pb-5")}>
           <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{format(workoutDate, "EEEE")}</p>
           <h2 className="mt-0.5 truncate text-[1.375rem] font-semibold leading-tight tracking-tight text-ink">
             <time dateTime={format(workoutDate, "yyyy-MM-dd")}>{format(workoutDate, "d MMMM yyyy")}</time>
@@ -339,7 +340,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         </AnimatePresence>
 
         {/* Re-keyed on mode so the cards replay their staggered entrance when switching view/edit. */}
-        <div key={isEditing ? "timeline-edit" : "timeline-view"} className="session-timeline sm:contents">
+        <div key={isEditing ? "timeline-edit" : "timeline-view"} className="sm:contents">
         {exercises.map((exercise, exerciseIndex) => {
           const exerciseName = historyExerciseName(exercise, templateExercises);
           const isActiveExercise = exercise.exerciseId === selectedExerciseId;
@@ -349,10 +350,9 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
             ? draftSets.length
             : Math.max(exercise.prescribedSets, ...exercise.sets.map((set) => set.setNumber));
           const revealStyle = { "--exercise-reveal-delay": `${exerciseIndex * 70}ms` } as CSSProperties;
-          const inputClass = cn(GLASS_CELL_INPUT_CLASS, "text-center min-[1281px]:text-right");
 
           return (
-            <div key={exercise.exerciseId} className="session-timeline-item sm:contents">
+            <div key={exercise.exerciseId} className="sm:contents">
               <GlassExerciseLabel name={exerciseName} first={exerciseIndex === 0} style={revealStyle} />
               {exerciseIndex > 0 && (
                 <div className="hidden sm:block"><GlassTableConnector /></div>
@@ -391,64 +391,12 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                         ) : null}
                       </td>
                       {isEditing ? (
-                        <>
-                          <td className="px-1 py-2.5 sm:px-2">
-                            <label className="block">
-                              <span className="sr-only">{exerciseName} set {index + 1} weight in kg</span>
-                              <input
-                                name={`${exercise.exerciseId}-weight-${index}`}
-                                type="number"
-                                min="0"
-                                step="0.5"
-                                inputMode="decimal"
-                                placeholder="kg"
-                                value={draftSet.weight}
-                                onChange={(event) => updateDraftSet(exercise.exerciseId, index, { weight: event.target.value })}
-                                className={inputClass}
-                              />
-                            </label>
-                          </td>
-                          <td className="px-1 py-2.5 sm:px-2">
-                            <label className="block">
-                              <span className="sr-only">{exerciseName} set {index + 1} repetitions</span>
-                              <input
-                                name={`${exercise.exerciseId}-reps-${index}`}
-                                type="number"
-                                min="0"
-                                placeholder="reps"
-                                value={draftSet.reps}
-                                onChange={(event) => updateDraftSet(exercise.exerciseId, index, { reps: event.target.value })}
-                                className={inputClass}
-                              />
-                            </label>
-                          </td>
-                          <td className="px-1 py-2.5 sm:px-2">
-                            <label className="block">
-                              <span className="sr-only">{exerciseName} set {index + 1} reps in reserve</span>
-                              <input
-                                name={`${exercise.exerciseId}-rir-${index}`}
-                                type="number"
-                                min="0"
-                                max="5"
-                                placeholder="RIR"
-                                value={draftSet.rir}
-                                onChange={(event) => updateDraftSet(exercise.exerciseId, index, { rir: event.target.value })}
-                                className={inputClass}
-                              />
-                            </label>
-                          </td>
-                        </>
+                          <GlassSetCells label={`${exerciseName} set ${index + 1}`} values={{ weight: draftSet.weight, reps: draftSet.reps, rir: draftSet.rir }} onChange={(change) => updateDraftSet(exercise.exerciseId, index, change)} />
                       ) : savedSet ? (
                         <>
-                          <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet.weight} <span className="text-xs text-muted">kg</span>
-                          </td>
-                          <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet.repetitions} <span className="text-xs text-muted">reps</span>
-                          </td>
-                          <td className={cn("px-2 py-3 font-sans text-sm tabular-nums text-ink sm:px-4", "text-center min-[1281px]:text-right")}>
-                            {savedSet.actualRIR != null && <>{savedSet.actualRIR} <span className="text-xs text-muted">RIR</span></>}
-                          </td>
+                          <GlassSetValue field="weight" value={savedSet.weight} />
+                          <GlassSetValue field="reps" value={savedSet.repetitions} />
+                          <GlassSetValue field="rir" value={savedSet.actualRIR} />
                         </>
                       ) : (
                         <td colSpan={4} className="px-3 py-3 text-center text-[11px] leading-4 text-muted">

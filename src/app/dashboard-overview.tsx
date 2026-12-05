@@ -1,6 +1,7 @@
 "use client";
 
 import { DashboardWorkout } from "./dashboard-workout";
+import { TrendCard, TrendSlider } from "./dashboard-trends";
 import { useAuth } from "@/components/auth-provider";
 import { SyncStatus } from "@/components/sync-status";
 
@@ -53,7 +54,6 @@ export function DashboardOverview() {
   const [measurements, setMeasurements] = useState<MeasurementRecord[]>(() => user ? queryClient.getQueryData<MeasurementRecord[]>(queryKeys.measurements(user.id)) ?? [] : []);
   const [dataReady, setDataReady] = useState(false);
   const [graphProgress, setGraphProgress] = useState(0);
-  const [activeChartIndex, setActiveChartIndex] = useState<number | null>(null);
   const { programs, current, next, loading: planLoading } = useWorkoutProgram();
 
   useEffect(() => {
@@ -220,51 +220,29 @@ export function DashboardOverview() {
     });
   }, [workouts, programs]);
 
-  const svgSeries = useMemo(() => {
-    const width = 800;
-    const height = 220;
-    const padY = 24;
-    const baselineY = height - padY;
-    const targetSessions = 6;
-    const maxSessions = Math.max(
-      targetSessions,
-      ...currentWeekSeries.map((day) => day.cumulativeSessions)
-    );
+  // Body weight is logged weekly, so its trend spans recent check-ins instead of this week's days.
+  const weighIns = useMemo(
+    () =>
+      measurements
+        .filter((item) => item.bodyWeightKg != null)
+        .sort((a, b) => new Date(a.measuredAt).getTime() - new Date(b.measuredAt).getTime())
+        .slice(-7),
+    [measurements]
+  );
 
-    const coords = currentWeekSeries.map((day, index) => {
-      const x = (index / (currentWeekSeries.length - 1)) * width;
-      const targetY = !day.isFuture
-        ? baselineY - (day.cumulativeSessions / maxSessions) * (height - padY * 2)
-        : baselineY - (day.cumulativeSessions / maxSessions) * (height - padY * 2);
-      const y = baselineY + (targetY - baselineY) * graphProgress;
-      return { ...day, x, y };
-    });
-
-    const targetGoalY =
-      baselineY - (targetSessions / maxSessions) * (height - padY * 2);
-
-    const smoothCurve = (pts: Array<{ x: number; y: number }>) =>
-      pts.reduce((acc, point, index, arr) => {
-        if (index === 0) return `M ${point.x} ${point.y}`;
-        const prev = arr[index - 1];
-        const cx = (prev.x + point.x) / 2;
-        return `${acc} C ${cx} ${prev.y}, ${cx} ${point.y}, ${point.x} ${point.y}`;
-      }, "");
-
-    const hasAnyThisWeek = coords.some((d) => !d.isFuture && d.cumulativeSessions > 0);
-    const reachedCoords = coords.filter((d) => !d.isFuture);
-    const futureStartIndex = Math.max(0, reachedCoords.length - 1);
-    const futureCoords = hasAnyThisWeek ? coords.slice(futureStartIndex) : coords;
-
-    const activePath =
-      hasAnyThisWeek && reachedCoords.length >= 2 ? smoothCurve(reachedCoords) : "";
-    const activeAreaPath = activePath
-      ? `${activePath} L ${reachedCoords[reachedCoords.length - 1].x} ${baselineY} L ${reachedCoords[0].x} ${baselineY} Z`
-      : "";
-    const emptyPath = futureCoords.length >= 2 ? smoothCurve(futureCoords) : "";
-
-    return { width, height, targetGoalY, coords, emptyPath, activePath, activeAreaPath };
-  }, [currentWeekSeries, graphProgress]);
+  const weightPoints = weighIns.map((item) => ({
+    id: item.id,
+    label: format(parseISO(item.measuredAt), "d/M"),
+    fullLabel: format(parseISO(item.measuredAt), "EEE d MMM"),
+    isToday: isSameDay(parseISO(item.measuredAt), new Date()),
+    isFuture: false,
+    daySessions: 1,
+    daySets: 0,
+    cumulativeSessions: 0,
+    cumulativeSets: 0,
+    splitNames: "",
+    value: Number(item.bodyWeightKg),
+  }));
 
   const workoutDates = useMemo(
     () =>
@@ -283,6 +261,8 @@ export function DashboardOverview() {
     [measurements]
   );
   const latestMeasurement = sortedMeasurements[0];
+  // The check-in card has done its job once today has a body weight.
+  const weighedToday = measurements.some((item) => item.bodyWeightKg != null && item.measuredAt.slice(0, 10) === format(new Date(), "yyyy-MM-dd"));
   const measurementCheckInStatus = useMemo(() => {
     const now = new Date();
     const todayKey = format(now, "yyyy-MM-dd");
@@ -304,10 +284,6 @@ export function DashboardOverview() {
   const ringOffset =
     ringCircumference - ((weeklyPercent * graphProgress) / 100) * ringCircumference;
   const waveScaleY = Math.max(0.02, graphProgress);
-  const todaySummaryPoint =
-    svgSeries.coords.find((day) => day.isToday) ?? svgSeries.coords[svgSeries.coords.length - 1];
-  const highlightedPoint =
-    activeChartIndex !== null ? svgSeries.coords[activeChartIndex] : todaySummaryPoint;
 
   return (
     <div className="dashboard-page max-sm:px-[6px]">
@@ -341,7 +317,7 @@ export function DashboardOverview() {
           <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <Badge tone="positive" className="-ml-[3px] rounded-[7px] border-0 bg-paper">{nextIsToday ? "Today" : "Tomorrow"}</Badge>
+                <span className="text-xs font-medium text-positive">{nextIsToday ? "Today" : "Tomorrow"}</span>
                 <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
               <h3 className="mt-3 text-base font-medium tracking-tight text-ink">
@@ -501,144 +477,28 @@ export function DashboardOverview() {
           aria-label="Volume progress and next session"
           className="grid gap-4 max-sm:contents min-[1281px]:grid-cols-[1.35fr_.95fr]"
         >
-          <Link href="/training?section=workout-history" onClick={notifyRouteNavigation} className="block h-full max-sm:order-3">
-            <Card className="flex h-full min-h-[22rem] flex-col justify-between p-5">
-              <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center sm:gap-3">
-                <div>
-                  <h2 className="text-base font-medium tracking-tight text-ink">
-                    Weekly progress
-                  </h2>
-                  <SyncStatus contextual />
-                  <p className="mt-0.5 text-xs text-muted">
-                    This week’s completed sessions toward your 6-session goal
-                  </p>
-                </div>
-                {highlightedPoint && (
-                  <div className="hidden sm:block"><Badge tone="neutral">
-                    {highlightedPoint.isFuture
-                      ? `${highlightedPoint.fullLabel} · Upcoming`
-                      : highlightedPoint.daySessions > 0
-                        ? `${highlightedPoint.fullLabel} · ${highlightedPoint.splitNames} · ${highlightedPoint.daySets} sets (${highlightedPoint.cumulativeSessions}/${weeklyTarget})`
-                        : `${highlightedPoint.fullLabel} · ${highlightedPoint.cumulativeSessions}/${weeklyTarget} sessions · ${highlightedPoint.cumulativeSets} sets`}
-                  </Badge></div>
-                )}
-              </div>
-
-              <div className="mt-4 px-1">
-                <div className="relative h-60 w-full">
-                  <svg
-                    viewBox={`0 0 ${svgSeries.width} ${svgSeries.height}`}
-                    preserveAspectRatio="none"
-                    className="h-full w-full overflow-visible"
-                    role="img"
-                    aria-label="Weekly workouts completed curve"
-                  >
-                    <defs>
-                      <linearGradient
-                        id="dashboard-volume-fill"
-                        gradientUnits="userSpaceOnUse"
-                        x1="0"
-                        y1="24"
-                        x2="0"
-                        y2="196"
-                      >
-                        <stop offset="0%" stopColor="hsl(var(--purple))" stopOpacity="0.16" />
-                        <stop offset="50%" stopColor="hsl(var(--purple))" stopOpacity="0.06" />
-                        <stop offset="85%" stopColor="hsl(var(--purple))" stopOpacity="0.015" />
-                        <stop offset="100%" stopColor="hsl(var(--purple))" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    {[0.25, 0.5, 0.75].map((ratio) => (
-                      <line
-                        key={ratio}
-                        x1="0"
-                        x2={svgSeries.width}
-                        y1={svgSeries.height * ratio}
-                        y2={svgSeries.height * ratio}
-                        stroke="hsl(var(--line) / .45)"
-                        strokeDasharray="3 4"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    ))}
-                    <line
-                      x1="0"
-                      x2={svgSeries.width}
-                      y1={svgSeries.targetGoalY}
-                      y2={svgSeries.targetGoalY}
-                      stroke="hsl(var(--positive) / .38)"
-                      strokeWidth="1.5"
-                      strokeDasharray="4 4"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {svgSeries.emptyPath && (
-                      <path
-                        d={svgSeries.emptyPath}
-                        fill="none"
-                        stroke="hsl(var(--muted) / .38)"
-                        strokeWidth="2"
-                        strokeDasharray="5 5"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    )}
-                    {svgSeries.activeAreaPath && (
-                      <path d={svgSeries.activeAreaPath} fill="url(#dashboard-volume-fill)" />
-                    )}
-                    {svgSeries.activePath && (
-                      <path
-                        d={svgSeries.activePath}
-                        fill="none"
-                        stroke="hsl(var(--purple))"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    )}
-                  </svg>
-                  {svgSeries.coords.map((point, index) => {
-                    const isHighlighted = highlightedPoint?.id === point.id;
-                    const leftPercent = (index / (svgSeries.coords.length - 1)) * 100;
-                    const topPercent = (point.y / svgSeries.height) * 100;
-                    return (
-                      <span
-                        key={point.id}
-                        onMouseEnter={() => setActiveChartIndex(index)}
-                        onMouseLeave={() => setActiveChartIndex(null)}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 p-1.5"
-                        style={{ left: `${leftPercent}%`, top: `${topPercent}%` }}
-                      >
-                        <span
-                          className={`block rounded-full border-2 transition-transform ${
-                            point.isFuture
-                              ? `h-2 w-2 bg-paper ${isHighlighted ? "scale-110 border-muted/75" : "border-muted/40"}`
-                              : point.daySessions > 0
-                                ? `border-purple bg-purple ${isHighlighted ? "h-2.5 w-2.5 scale-110" : "h-2.5 w-2.5"}`
-                                : `border-purple bg-paper ${isHighlighted ? "h-2.5 w-2.5 scale-110" : "h-2 w-2"}`
-                          }`}
-                        />
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
-                  {svgSeries.coords.map((point) => (
-                    <span
-                      key={point.id}
-                      className={
-                        point.isToday
-                          ? "font-medium text-ink"
-                          : point.isFuture
-                            ? "opacity-45"
-                            : undefined
-                      }
-                    >
-                      {point.label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          </Link>
+          <div className="enter h-full min-w-0 max-sm:order-3">
+            <TrendSlider>
+              <TrendCard
+                kind="sessions"
+                title={<Link href="/training?section=workout-history" onClick={notifyRouteNavigation}>Weekly progress</Link>}
+                subtitle={`This week: ${currentWeekSeries.find((day) => day.isToday)?.cumulativeSessions ?? 0} of your ${weeklyTarget}-session goal`}
+                points={currentWeekSeries.map((day) => ({ ...day, value: day.cumulativeSessions }))}
+                weeklyTarget={weeklyTarget}
+                progress={graphProgress}
+              >
+                <SyncStatus contextual />
+              </TrendCard>
+              <TrendCard
+                kind="weight"
+                title="Body check-in"
+                subtitle={weighIns.length ? `Latest: ${weighIns[weighIns.length - 1].bodyWeightKg} kg · ${weighIns.length === 1 ? "1 check-in so far" : `last ${weighIns.length} check-ins`}` : "No body weight logged yet"}
+                points={weightPoints}
+                weeklyTarget={weeklyTarget}
+                progress={graphProgress}
+              />
+            </TrendSlider>
+          </div>
 
           <Link href="/training?section=calendar" onClick={notifyRouteNavigation} className="block h-full max-sm:order-4">
             <Card className="mobile-calendar-card flex h-full min-h-[22rem] flex-col p-5">
@@ -701,7 +561,7 @@ export function DashboardOverview() {
       </div>
 
       <aside className="space-y-4 max-sm:contents">
-        <Link href="/measurements" onClick={notifyRouteNavigation} className={`checkin-card-link ${today.getDay() === 6 ? "block max-sm:order-2" : "hidden sm:block"}`}>
+        {!weighedToday && <div className={`checkin-card-link ${today.getDay() === 6 ? "block max-sm:order-2" : "hidden sm:block"}`}>
           <Card className="flex flex-col justify-between p-5 max-sm:p-4">
             {(() => {
               const entered = measurementCheckInStatus === "Entered today";
@@ -734,10 +594,10 @@ export function DashboardOverview() {
                     </span>
                   </div>
 
-                  <span className="card-btn mt-4 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium">
+                  <Link href="/measurements" onClick={notifyRouteNavigation} className="card-btn mt-4 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium focus-visible:ring-2 focus-visible:ring-purple">
                     {entered ? "View measurements" : "Log measurement"}
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
+                  </Link>
                 </div>
               );
             })()}
@@ -782,11 +642,11 @@ export function DashboardOverview() {
               </div>
             </div>
 
-            <span className="card-btn mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium max-sm:hidden">
+            <Link href="/measurements" onClick={notifyRouteNavigation} className="card-btn mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium max-sm:hidden focus-visible:ring-2 focus-visible:ring-purple">
               Log measurement <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </span>
+            </Link>
           </Card>
-        </Link>
+        </div>}
 
         <div
           role="link"

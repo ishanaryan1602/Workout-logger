@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { revealOpeningItem } from "@/lib/accordion-reveal";
+import { Accordion } from "@/components/accordion";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
 
@@ -486,11 +487,9 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       style={{ animationDelay: `${30 + Math.min(index, 6) * 18}ms` }}
                       className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-line/25" : "bg-transparent"}`}
                     >
-                      <button
-                        type="button"
-                        data-no-press
-                        aria-expanded={isExpanded}
-                        onClick={() => {
+                      <Accordion
+                        open={isExpanded}
+                        onToggle={() => {
                           if (isExpanded) {
                             setExpandedId(null);
                             return;
@@ -501,8 +500,10 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                             ".history-accordion-panel",
                           );
                         }}
-                        className="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
-                      >
+                        triggerClassName="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
+                        panelClassName="history-accordion-panel"
+                        header={
+                          <>
                         <span className="flex min-w-0 flex-1 items-baseline gap-x-2">
                           <span className="shrink-0 text-[14px] font-medium text-ink">{rowTitle}</span>
                           {rowCollapsedMeta && (
@@ -524,12 +525,10 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           aria-hidden="true"
                           className={`shrink-0 text-ink transition-transform duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "rotate-45" : ""}`}
                         />
-                      </button>
-                      <div
-                        className={`history-accordion-panel grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-                        inert={!isExpanded}
+                          </>
+                        }
                       >
-                        <div className="min-h-0 overflow-hidden px-3.5">
+                        <div className="px-3.5">
                           <div className="space-y-1 pb-3.5">
                             {rowMeta && (
                               <p
@@ -582,7 +581,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </Accordion>
                     </article>
                   );
                 })}

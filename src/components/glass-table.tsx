@@ -9,6 +9,69 @@ import { Calendar } from "./calendar";
 export const GLASS_CELL_INPUT_CLASS =
   "w-full border-0 bg-transparent px-2 py-1 font-sans text-sm tabular-nums text-ink outline-none placeholder:text-muted/55 focus:placeholder:opacity-0";
 
+const SET_FIELDS = {
+  weight: { label: "weight in kg", unit: "kg", step: "any", inputMode: "decimal" },
+  reps: { label: "repetitions", unit: "reps", step: "1", inputMode: "numeric" },
+  rir: { label: "reps in reserve", unit: "RIR", step: "any", inputMode: "decimal", max: "5" },
+} as const;
+
+type SetField = keyof typeof SET_FIELDS;
+
+// Shared by the editable and read-only set cells so their sizes cannot drift apart.
+const SET_ROW_CLASS = "flex min-h-11 items-center justify-center gap-1 min-[1281px]:justify-end";
+const SET_UNIT_CLASS = "-ml-px mt-1 text-[10px] text-muted";
+
+/** One logged value of a set, read-only. */
+export function GlassSetValue({ field, value }: { field: SetField; value?: number }) {
+  return (
+    <td className="px-1 py-2.5 sm:px-2">
+      {value != null && (
+        <div className={SET_ROW_CLASS}>
+          <span className="font-sans text-lg tabular-nums text-ink">{value}</span>
+          <span className={SET_UNIT_CLASS}>{SET_FIELDS[field].unit}</span>
+        </div>
+      )}
+    </td>
+  );
+}
+
+/** The input cells of one set row, shared by the log session, edit session and dashboard logger. */
+export function GlassSetCells({ label, values, onChange, disabled, placeholders }: {
+  label: string;
+  /** Only the fields given get a cell. */
+  values: Partial<Record<SetField, string>>;
+  onChange: (change: Partial<Record<SetField, string>>) => void;
+  disabled?: boolean;
+  /** Replaces the default kg / reps hint. */
+  placeholders?: Partial<Record<SetField, string>>;
+}) {
+  return (Object.keys(SET_FIELDS) as SetField[]).filter((field) => values[field] !== undefined).map((field) => {
+    const { label: fieldLabel, unit, ...input } = SET_FIELDS[field];
+    const hint = placeholders?.[field] ?? "0";
+    return (
+      <td key={field} className="px-1 py-2.5 sm:px-2">
+        {/* The label makes the unit and the space around the box focus the input too. */}
+        <label className={cn(SET_ROW_CLASS, "cursor-text")}>
+          <input
+            {...input}
+            type="number"
+            min="0"
+            aria-label={`${label} ${fieldLabel}`}
+            value={values[field]}
+            disabled={disabled}
+            placeholder={hint}
+            // Sized to its text so the number and unit sit together in the middle; needs !px-0 or the padding hides short values.
+            style={{ width: `${Math.max(1, (values[field] || hint).length) + 0.5}ch` }}
+            className={cn(GLASS_CELL_INPUT_CLASS, "shrink-0 !px-0 !text-lg text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none")}
+            onChange={(event) => onChange({ [field]: event.target.value })}
+          />
+          <span aria-hidden="true" className={SET_UNIT_CLASS}>{unit}</span>
+        </label>
+      </td>
+    );
+  });
+}
+
 /**
  * Keeps enough trailing scroll padding below the last card so jumping to any
  * sidebar section can scroll that card cleanly to the top of the container.
@@ -348,7 +411,7 @@ export function GlassTableRow({
 
 export function GlassExerciseLabel({ name, first, style }: { name: string; first: boolean; style: CSSProperties }) {
   return (
-    <div className="workout-exercise-label sm:hidden [&>.workout-card-connector]:h-6" style={style}>
+    <div className="workout-exercise-label sm:hidden [&>.workout-card-connector]:h-6 [&>.workout-card-connector:last-child]:h-2" style={style}>
       {!first && <GlassTableConnector />}
       <div className="workout-exercise-pill flex justify-center px-3">
         <span className="frost-pill rounded-full px-3 py-1 text-center text-xs font-medium text-ink">{name}</span>
@@ -626,20 +689,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
 }
 
 
-/** Vertical dotted connector rendered between stacked glass exercise cards. */
+/** Spacing between stacked glass exercise cards. */
 export function GlassTableConnector() {
-  return (
-    <div aria-hidden="true" className="workout-card-connector flex h-12 shrink-0 items-stretch justify-center">
-      <span
-        className="h-full w-1"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, hsl(var(--muted) / 0.5) 1px, transparent 1.25px)",
-          backgroundPosition: "center top",
-          backgroundRepeat: "repeat-y",
-          backgroundSize: "4px 5px",
-        }}
-      />
-    </div>
-  );
+  return <div aria-hidden="true" className="workout-card-connector h-12 shrink-0" />;
 }
