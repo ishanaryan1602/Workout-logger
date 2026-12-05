@@ -298,7 +298,7 @@ function MobileMeasurementFields({
             {...inputProps("bodyWeightKg")}
             // Size the input to its content so "kg" sits right beside the number.
             style={{ width: numberWidth(values.bodyWeightKg) }}
-            className={`${MOBILE_INPUT_CLASS} text-right text-5xl font-semibold tracking-tight`}
+            className={`${MOBILE_INPUT_CLASS} ios-large-text text-right text-5xl font-semibold tracking-tight`}
           />
           <span className="text-base text-muted">kg</span>
         </span>

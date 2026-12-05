@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import type { ExerciseCatalogRow } from "@/features/exercises/schemas";
 import type { ProgramExercise as ExerciseTemplate } from "@/features/workouts/data/program-repository";
+import { BarListCard } from "@/components/workout-aside-cards";
+import { revealOpeningItem } from "@/lib/accordion-reveal";
 import { ExerciseScroll } from "./exercise-scroll";
 
 const PILL_CLASS = "frost-pill muscle-target-pill rounded-full px-2 py-1 text-[10px] capitalize text-muted";
@@ -28,7 +30,7 @@ function ExerciseStructuredDetails({
   const muscles = Array.from(new Set([...primary, ...secondary]));
 
   return (
-    <div className={`space-y-2.5 ${centered ? "text-center" : "text-left"}`}>
+    <div className={centered ? "space-y-2.5 text-center" : "space-y-3.5 text-left"}>
       <p className="workout-description-copy text-xs leading-5 text-muted min-[1281px]:text-sm min-[1281px]:leading-6">
         {description}
       </p>
@@ -44,6 +46,44 @@ function ExerciseStructuredDetails({
   );
 }
 
+/**
+ * Sets per body part for the day, from each exercise's database catalog entry (exercises.body_part).
+ * Exercises without a catalog entry or body part are skipped.
+ */
+function muscleSetTotals(exercises: ExerciseTemplate[]) {
+  const totals = new Map<string, number>();
+  for (const exercise of exercises) {
+    const bodyPart = exercise.catalog?.body_part;
+    if (bodyPart) totals.set(bodyPart, (totals.get(bodyPart) ?? 0) + exercise.sets);
+  }
+  return Array.from(totals.entries())
+    .map(([muscle, sets]) => ({ muscle, sets }))
+    .sort((a, b) => b.sets - a.sets || a.muscle.localeCompare(b.muscle));
+}
+
+function MuscleSetsCard({ exercises }: { exercises: ExerciseTemplate[] }) {
+  const rows = muscleSetTotals(exercises);
+  if (rows.length === 0) return null;
+  const totalSets = exercises.reduce((total, exercise) => total + exercise.sets, 0);
+  const maxSets = Math.max(...rows.map((row) => row.sets), 1);
+
+  return (
+    <BarListCard
+      title="Sets by body part"
+      meta={`${totalSets} ${totalSets === 1 ? "set" : "sets"}`}
+      className="mb-4 shrink-0 sm:hidden"
+      rows={rows.map(({ muscle, sets }) => ({
+        key: muscle,
+        label: formatMuscleLabel(muscle),
+        value: String(sets),
+        percent: (sets / maxSets) * 100,
+        description: `${formatMuscleLabel(muscle)}: ${sets} ${sets === 1 ? "set" : "sets"}`,
+      }))}
+    />
+  );
+}
+
+
 export function WorkoutExerciseDetails({
   exercises,
   purposes,
@@ -54,6 +94,9 @@ export function WorkoutExerciseDetails({
   targets: Record<string, string[]>;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(exercises[0]?.id ?? null);
+  // Mobile accordion: everything starts closed; tapping an open item closes it.
+  const [openId, setOpenId] = useState<string | null>(exercises.length === 1 ? exercises[0].id : null);
+
   const selectedExercise = exercises.find((exercise) => exercise.id === selectedId) ?? exercises[0];
   const selectedCatalog = selectedExercise?.catalog;
   const selectedDescription =
@@ -65,17 +108,21 @@ export function WorkoutExerciseDetails({
   useEffect(() => {
     const syncSelection = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
-      if (exercises.some((exercise) => exercise.id === id)) setSelectedId(id);
+      if (exercises.some((exercise) => exercise.id === id)) {
+        setSelectedId(id);
+        setOpenId(id);
+      }
     };
     window.addEventListener("workout:select", syncSelection);
     return () => window.removeEventListener("workout:select", syncSelection);
   }, [exercises]);
 
   return <div className="mobile-workout-detail-content flex min-h-0 flex-1 flex-col justify-start sm:justify-center">
+    <MuscleSetsCard exercises={exercises} />
     {selectedExercise && (
       <div role="group" aria-label="Exercises" className="mobile-workout-exercise-list flex flex-col gap-1.5 sm:hidden">
         {exercises.map((exercise, index) => {
-          const isActive = exercise.id === selectedExercise.id;
+          const isActive = exercise.id === openId;
           const entry = exercise.catalog;
           const displayName = entry?.name ?? exercise.name;
           const description =
@@ -84,12 +131,21 @@ export function WorkoutExerciseDetails({
             "Included to provide balanced, progressive training for this session.";
 
           return (
-            <div key={exercise.id} style={{ animationDelay: `${index * 70}ms` }} className={`mobile-workout-exercise-card ${isActive ? "is-expanded" : ""}`}>
+            <div key={exercise.id} data-exercise-card={exercise.id} style={{ animationDelay: `${index * 70}ms` }} className={`mobile-workout-exercise-card ${isActive ? "is-expanded" : ""}`}>
               <button
                 type="button"
                 data-no-press
                 aria-expanded={isActive}
                 onClick={() => {
+                  if (isActive) {
+                    setOpenId(null);
+                    return;
+                  }
+                  setOpenId(exercise.id);
+                  revealOpeningItem(
+                    () => document.querySelector<HTMLElement>(`[data-exercise-card="${CSS.escape(exercise.id)}"]`),
+                    ".mobile-workout-exercise-description",
+                  );
                   setSelectedId(exercise.id);
                   window.dispatchEvent(new CustomEvent("workout:select", { detail: exercise.id }));
                 }}

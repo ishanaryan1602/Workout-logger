@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 import type { Route } from "next";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -31,6 +30,7 @@ export function HeroSplit({left,right,className}:{left:React.ReactNode;right:Rea
 export function StatCard({label,icon,iconTone="purple",value,valueClassName,meta}:{label:string;icon:React.ReactNode;iconTone?:"positive"|"purple"|"caution";value:React.ReactNode;valueClassName?:string;meta:React.ReactNode}){return <div className="frost-card rounded-[1.5rem] p-5"><div className="flex items-center gap-2 text-sm text-muted"><span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg",iconTone==="positive"&&"bg-positive/15 text-positive",iconTone==="purple"&&"bg-purple/15 text-purple",iconTone==="caution"&&"bg-caution/15 text-caution")}>{icon}</span>{label}</div><p className={cn("mt-4 text-3xl font-medium tracking-tight",valueClassName)}>{value}</p><p className="mt-2 text-sm text-muted">{meta}</p></div>}
 
 export function MobilePageHeader({title,backHref="/"}:{title:React.ReactNode;backHref?:string}) {
+ const router = useRouter();
  const [mode,setMode] = useState<"top"|"hidden"|"shown">("top");
  useEffect(() => {
    let last = Math.max(0,window.scrollY);
@@ -50,7 +50,7 @@ export function MobilePageHeader({title,backHref="/"}:{title:React.ReactNode;bac
  },[title,backHref]);
  return <div className="mobile-page-header-slot mb-5 h-9 shrink-0 sm:hidden">
  <header data-scroll-mode={mode} className="mobile-page-header grid grid-cols-[36px_minmax(0,1fr)_36px] items-center gap-2">
- <Link href={backHref as Route} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full border border-line/50 bg-paper text-ink shadow-sm"><ChevronLeft size={19}/></Link>
+ <button type="button" aria-label="Back" onClick={() => { if (window.history.length > 1) router.back(); else router.replace(backHref as Route); }} className="flex h-9 w-9 items-center justify-center rounded-full border border-line/50 bg-paper text-ink shadow-sm"><ChevronLeft size={19}/></button>
  <h1 className="text-center text-[15px] font-semibold leading-tight text-ink">{title}</h1><span aria-hidden="true"/>
  </header></div>;
 }

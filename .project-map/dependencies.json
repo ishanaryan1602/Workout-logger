@@ -487,6 +487,16 @@
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
+      "target": "@/components/workout-aside-cards",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
+      "target": "@/lib/accordion-reveal",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\details\\workout-exercise-details.tsx",
       "target": "./exercise-scroll",
       "type": "IMPORTS"
     },
@@ -723,6 +733,11 @@
     {
       "source": "src\\components\\history-timeline.tsx",
       "target": "@/lib/route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\history-timeline.tsx",
+      "target": "@/lib/accordion-reveal",
       "type": "IMPORTS"
     },
     {

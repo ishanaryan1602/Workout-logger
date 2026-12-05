@@ -427,6 +427,8 @@
       "symbols": [
         "WorkoutCompletionCard",
         "MuscleSetBreakdownCard",
+        "BarListRow",
+        "BarListCard",
         "WorkoutSummaryCard"
       ]
     },
@@ -588,6 +590,15 @@
         "loggedSetSchema",
         "workoutSessionSchema",
         "measurementSchema"
+      ]
+    },
+    {
+      "id": "src\\lib\\accordion-reveal.ts",
+      "path": "src\\lib\\accordion-reveal.ts",
+      "type": "Service",
+      "symbols": [
+        "ACCORDION_OPEN_MS",
+        "revealOpeningItem"
       ]
     },
     {

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
 import { Badge, Card } from "@/components/ui";
 import type { MuscleSetBreakdownItem } from "@/features/workouts/data/muscles";
 
@@ -90,10 +91,70 @@ export function MuscleSetBreakdownCard({
   );
 }
 
+export type BarListRow = {
+  key: string;
+  label: string;
+  /** Text on the right of the label, e.g. "3/4" or "5". */
+  value: string;
+  /** Bar fill, 0–100. */
+  percent: number;
+  /** Accessible description of the row. */
+  description?: string;
+};
+
 /**
- * Compact mobile summary: completion and the per-muscle set breakdown in one card.
- * Every muscle bar has a full-width track that fills by logged / target, next to its count.
+ * Shared mobile card: a title line with a grey meta part and optional badge, then rows of
+ * name + value over a full-width bar. Bars grow from 0 on mount (see .bar-grow in globals.css).
+ * Used by the session summary (workout history) and sets by body part (workout details).
  */
+export function BarListCard({
+  title,
+  meta,
+  badge,
+  rows,
+  ariaLabel,
+  className,
+}: {
+  title: string;
+  meta?: string;
+  badge?: ReactNode;
+  rows: BarListRow[];
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <Card className={`flat-card px-5 pb-5 pt-3.5 ${className ?? ""}`}>
+      <div className="flex min-h-[26px] items-center justify-between gap-3">
+        <p className="text-xs font-medium text-ink">
+          {title}
+          {meta && <span className="text-muted"> · {meta}</span>}
+        </p>
+        {badge}
+      </div>
+
+      {rows.length > 0 && (
+        <ul className="mt-3 space-y-3.5" aria-label={ariaLabel ?? title}>
+          {rows.map((row, index) => (
+            <li key={row.key} aria-label={row.description} title={row.description}>
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-[13px] capitalize text-ink">{row.label}</span>
+                <span className="shrink-0 text-xs tabular-nums text-muted">{row.value}</span>
+              </span>
+              <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-purple/15">
+                <span
+                  className="bar-grow block h-full rounded-full bg-purple"
+                  style={{ width: `${Math.max(0, Math.min(100, row.percent))}%`, "--bar-delay": `${120 + index * 60}ms` } as CSSProperties}
+                />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+/** Mobile session summary: logged sets, completion badge, and logged/target sets per muscle. */
 export function WorkoutSummaryCard({
   completedSets,
   targetSets,
@@ -107,36 +168,18 @@ export function WorkoutSummaryCard({
   const isComplete = targetSets > 0 && completedSets >= targetSets;
 
   return (
-    <Card className="flat-card px-5 pb-5 pt-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium text-ink">
-          Session summary
-          <span className="text-muted"> · {completedSets} {completedSets === 1 ? "set" : "sets"}</span>
-        </p>
-        <Badge tone={isComplete ? "positive" : "neutral"}>{percent}%</Badge>
-      </div>
-
-      {items.length > 0 && (
-        <ul className="mt-4 space-y-3.5" aria-label="Sets by muscle group">
-          {items.map((item) => {
-            const fillPercent = item.targetSets ? Math.round((item.completedSets / item.targetSets) * 100) : 0;
-            const summary = `${item.label}: ${item.completedSets} of ${item.targetSets} ${item.targetSets === 1 ? "set" : "sets"}`;
-            return (
-              <li key={item.key} aria-label={summary} title={summary}>
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-[13px] text-ink">{item.label}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">
-                    {item.completedSets}/{item.targetSets}
-                  </span>
-                </span>
-                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-purple/15">
-                  <span className="block h-full rounded-full bg-purple" style={{ width: `${Math.min(100, fillPercent)}%` }} />
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Card>
+    <BarListCard
+      title="Session summary"
+      meta={`${completedSets} ${completedSets === 1 ? "set" : "sets"}`}
+      badge={<Badge tone={isComplete ? "positive" : "neutral"}>{percent}%</Badge>}
+      ariaLabel="Sets by muscle group"
+      rows={items.map((item) => ({
+        key: item.key,
+        label: item.label,
+        value: `${item.completedSets}/${item.targetSets}`,
+        percent: item.targetSets ? (item.completedSets / item.targetSets) * 100 : 0,
+        description: `${item.label}: ${item.completedSets} of ${item.targetSets} ${item.targetSets === 1 ? "set" : "sets"}`,
+      }))}
+    />
   );
 }

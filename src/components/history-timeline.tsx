@@ -9,6 +9,7 @@ import { ChevronDown, Clipboard, Dumbbell, Plus, RulerDimensionLine } from "luci
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { notifyRouteNavigation } from "@/lib/route-loader";
+import { revealOpeningItem } from "@/lib/accordion-reveal";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Route } from "next";
 
@@ -79,24 +80,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const [inlineConfirm, setInlineConfirm] = useState<string | null>(null);
   const [inlineDeleting, setInlineDeleting] = useState(false);
   const [inlineError, setInlineError] = useState("");
-  const expandedPanelRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const panel = expandedPanelRef.current;
-    if (!expandedId || !panel) return;
-    const scroller = panel.closest<HTMLElement>(".history-scroll");
-    if (!scroller) return;
-    let frame = 0;
-    const started = performance.now();
-    const follow = () => {
-      const viewportBottom = (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight);
-      const bottom = Math.min(scroller.getBoundingClientRect().bottom, viewportBottom - 96);
-      const delta = panel.getBoundingClientRect().bottom + 12 - bottom;
-      if (delta > 1) scroller.scrollTop += delta;
-      if (performance.now() - started < 500) frame = requestAnimationFrame(follow);
-    };
-    follow();
-    return () => cancelAnimationFrame(frame);
-  }, [expandedId, inlineConfirm, inlineError]);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   useEffect(() => {
@@ -311,13 +294,12 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     ? groups.filter((group) => group.key === displayedMonth)
     : groups;
 
+  // A lone entry opens by itself. Keyed on its id, so closing it by hand sticks.
+  const sole = visibleGroups.flatMap((group) => group.items);
+  const soleId = sole.length === 1 ? sole[0].id : null;
   useEffect(() => {
-    if (loading) return;
-    const visibleIds = new Set(visibleGroups.flatMap((group) => group.items.map((item) => item.id)));
-    if (expandedId && visibleIds.has(expandedId)) return;
-    const firstId = visibleGroups[0]?.items[0]?.id ?? null;
-    if (firstId !== expandedId) setExpandedId(firstId);
-  }, [loading, visibleGroups, expandedId]);
+    if (soleId) setExpandedId(soleId);
+  }, [soleId]);
 
   if (loading) {
     return (
@@ -500,6 +482,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                   return (
                     <article
                       key={item.id}
+                      data-history-item={item.id}
                       style={{ animationDelay: `${30 + Math.min(index, 6) * 18}ms` }}
                       className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-line/25" : "bg-transparent"}`}
                     >
@@ -508,7 +491,15 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                         data-no-press
                         aria-expanded={isExpanded}
                         onClick={() => {
+                          if (isExpanded) {
+                            setExpandedId(null);
+                            return;
+                          }
                           setExpandedId(item.id);
+                          revealOpeningItem(
+                            () => document.querySelector<HTMLElement>(`[data-history-item="${CSS.escape(item.id)}"]`),
+                            ".history-accordion-panel",
+                          );
                         }}
                         className="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
                       >
@@ -535,10 +526,10 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                         />
                       </button>
                       <div
-                        className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                        className={`history-accordion-panel grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                         inert={!isExpanded}
                       >
-                        <div ref={isExpanded ? expandedPanelRef : undefined} className="min-h-0 overflow-hidden px-3.5">
+                        <div className="min-h-0 overflow-hidden px-3.5">
                           <div className="space-y-1 pb-3.5">
                             {rowMeta && (
                               <p
@@ -705,7 +696,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       <div className={`mt-4 grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:hidden ${itemIcon === "workout" ? "!hidden" : ""} ${expandedId === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={expandedId !== item.id}>
                         <div className="min-h-0 overflow-hidden -mx-3 px-3">
                           <div aria-hidden="true" className="mx-auto h-5 w-0 border-l-2 border-dotted border-purple/70" />
-                          <div ref={expandedId === item.id ? expandedPanelRef : undefined} className="frost-card mb-3 rounded-2xl p-4 text-left scroll-mb-4">
+                          <div className="frost-card mb-3 rounded-2xl p-4 text-left scroll-mb-4">
                             <div className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`} inert={inlineConfirm !== item.id}>
                               <div className="min-h-0 overflow-hidden -mx-2 px-2"><div className="history-inline-content">
                               <p className="text-sm text-ink">{deleteConfirmMessage}</p>
