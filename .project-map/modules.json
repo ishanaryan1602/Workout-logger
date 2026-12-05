@@ -922,6 +922,25 @@
       "feature": "core"
     },
     {
+      "id": "src\\lib\\scroll-end.test.ts",
+      "path": "src\\lib\\scroll-end.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\scroll-end.ts",
+      "path": "src\\lib\\scroll-end.ts",
+      "type": "Service",
+      "symbols": [
+        "ScrollBox",
+        "isAtScrollEnd"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\lib\\supabase\\client.ts",
       "path": "src\\lib\\supabase\\client.ts",
       "type": "Service",
@@ -1846,6 +1865,11 @@
     },
     {
       "source": "src\\components\\top-nav.tsx",
+      "target": "@/lib/scroll-end",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
       "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
@@ -2207,6 +2231,11 @@
     {
       "source": "src\\lib\\route-loader.test.ts",
       "target": "./route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\scroll-end.test.ts",
+      "target": "@/lib/scroll-end",
       "type": "IMPORTS"
     },
     {

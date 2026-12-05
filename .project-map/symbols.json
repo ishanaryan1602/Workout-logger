@@ -753,6 +753,21 @@
       ]
     },
     {
+      "id": "src\\lib\\scroll-end.test.ts",
+      "path": "src\\lib\\scroll-end.test.ts",
+      "type": "Test",
+      "symbols": []
+    },
+    {
+      "id": "src\\lib\\scroll-end.ts",
+      "path": "src\\lib\\scroll-end.ts",
+      "type": "Service",
+      "symbols": [
+        "ScrollBox",
+        "isAtScrollEnd"
+      ]
+    },
+    {
       "id": "src\\lib\\supabase\\client.ts",
       "path": "src\\lib\\supabase\\client.ts",
       "type": "Service",

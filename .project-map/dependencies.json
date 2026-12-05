@@ -827,6 +827,11 @@
     },
     {
       "source": "src\\components\\top-nav.tsx",
+      "target": "@/lib/scroll-end",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
       "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
@@ -1188,6 +1193,11 @@
     {
       "source": "src\\lib\\route-loader.test.ts",
       "target": "./route-loader",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\scroll-end.test.ts",
+      "target": "@/lib/scroll-end",
       "type": "IMPORTS"
     },
     {

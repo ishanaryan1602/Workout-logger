@@ -1,5 +1,6 @@
 "use client";
 
+import { isAtScrollEnd } from "@/lib/scroll-end";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -244,6 +245,8 @@ export function TopNav() {
   const [recordDateMonth, setRecordDateMonth] = useState<Date>(() => startOfMonth(new Date()));
   const [recordDateDirection, setRecordDateDirection] = useState<"stack" | "next" | "previous">("stack");
   const recordDateSwipeStart = useRef<number | null>(null);
+  // The tapped day is only a preview until Save.
+  const [recordDatePick, setRecordDatePick] = useState<Date>(() => startOfToday());
   const [recordDeleteBusy,setRecordDeleteBusy] = useState(false);
   const [recordDeleteError,setRecordDeleteError] = useState(false);
   const [settlingFromDelete, setSettlingFromDelete] = useState(false);
@@ -258,6 +261,7 @@ export function TopNav() {
       const raw = (event as CustomEvent<{ date?: string }> | undefined)?.detail?.date;
       const parsed = raw ? parseISO(raw) : new Date();
       setRecordDateMonth(startOfMonth(isValid(parsed) ? parsed : new Date()));
+      setRecordDatePick(isValid(parsed) ? parsed : new Date());
       setRecordDateDirection("stack");
       setRecordMorph("date");
       setQuickOpen(true);
@@ -830,31 +834,33 @@ export function TopNav() {
 
   const [atPageEnd, setAtPageEnd] = useState(false);
   useEffect(() => {
-    const checkEnd = (target?: EventTarget | null) => {
-      if (!window.matchMedia("(width < 640px)").matches) return;
-      const el =
-        target instanceof HTMLElement &&
-        target !== document.documentElement &&
-        target !== document.body &&
-        target.scrollHeight > target.clientHeight + 2
-          ? target
-          : (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
-      if (!el) return;
-      const remaining = el.scrollHeight - el.clientHeight - el.scrollTop;
-      setAtPageEnd(remaining <= 24);
+    const main = document.querySelector("main");
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const page = document.scrollingElement ?? document.documentElement;
+      // Some pages scroll an inner pane instead of the document; small scroll boxes don't count.
+      const panes = Array.from(main?.querySelectorAll<HTMLElement>("*") ?? []).filter((element) =>
+        element.scrollHeight > element.clientHeight + 2 &&
+        element.clientHeight > window.innerHeight / 2 &&
+        /auto|scroll/.test(getComputedStyle(element).overflowY));
+      setAtPageEnd(isAtScrollEnd([page, ...panes]));
     };
-    const onScroll = (event: Event) => checkEnd(event.target);
-    const onResize = () => checkEnd();
-    checkEnd();
-    const raf = window.requestAnimationFrame(() => checkEnd());
-    const timer = window.setTimeout(() => checkEnd(), 250);
-    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
+    const schedule = () => { frame ||= window.requestAnimationFrame(check); };
+    // Content often arrives after navigation, so re-check whenever it changes, not only on scroll.
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    const mutation = new MutationObserver(schedule);
+    if (main) mutation.observe(main, { childList: true, subtree: true });
+    schedule();
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(timer);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onResize);
+      window.cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutation.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
     };
   }, [pathname]);
   const lockedWorkoutMenu = pathname === "/" && quickOpen && draftActions.length > 0 && !isMorphingCard;
@@ -1052,17 +1058,14 @@ export function TopNav() {
                     <Calendar
                       month={recordDateMonth}
                       showMarkers={false}
+                      selectedDate={recordDatePick}
                       hideHeader
                       monthTransition={recordDateDirection}
-                      onDateSelect={(nextDate) => {
-                        window.dispatchEvent(new CustomEvent("form:set-record-date", { detail: format(nextDate, "yyyy-MM-dd") }));
-                        setRecordMorph(null);
-                        setQuickOpen(true);
-                      }}
+                      onDateSelect={setRecordDatePick}
                     />
                   </motion.div>
                   <motion.div
-                    className="mt-3 flex"
+                    className="mt-3 flex gap-2"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
@@ -1076,6 +1079,17 @@ export function TopNav() {
                       }}
                     >
                       Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="mobile-nav-date-cancel !bg-purple !text-white"
+                      onClick={() => {
+                        window.dispatchEvent(new CustomEvent("form:set-record-date", { detail: format(recordDatePick, "yyyy-MM-dd") }));
+                        setRecordMorph(null);
+                        setQuickOpen(true);
+                      }}
+                    >
+                      Save
                     </button>
                   </motion.div>
                 </div>
