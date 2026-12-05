@@ -7,7 +7,6 @@ import { SectionPageLayout } from "@/components/section-page-layout";
 import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup, restoreBackupJson } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
-import { SyncStatus } from "@/components/sync-status";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { toast } from "@/lib/toast";
 
@@ -149,10 +148,6 @@ export default function Settings() {
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Signed in account</p>
               <div className="mt-0 flex flex-wrap items-start justify-between gap-4 sm:mt-3 sm:items-center">
                 <p className="text-sm font-medium text-ink">{user.email}</p>
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm text-muted">Sync status</span>
-                <SyncStatus />
               </div>
             </div>
           )}

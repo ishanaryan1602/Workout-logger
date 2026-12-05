@@ -417,11 +417,6 @@
     },
     {
       "source": "src\\app\\settings\\page.tsx",
-      "target": "@/components/sync-status",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\settings\\page.tsx",
       "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
@@ -721,11 +716,6 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\components\\calendar.tsx",
-      "target": "@/components/sync-status",
-      "type": "IMPORTS"
-    },
-    {
       "source": "src\\components\\click-press.tsx",
       "target": "@/lib/click-press",
       "type": "IMPORTS"
@@ -753,11 +743,6 @@
     {
       "source": "src\\components\\glass-table.tsx",
       "target": "./calendar",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\history-timeline.tsx",
-      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {
@@ -863,6 +848,11 @@
     {
       "source": "src\\components\\top-nav.tsx",
       "target": "@/components/calendar",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\ui.tsx",
+      "target": "@/components/sync-status",
       "type": "IMPORTS"
     },
     {

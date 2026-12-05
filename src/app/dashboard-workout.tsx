@@ -5,7 +5,7 @@ import { CheckCircle, CalendarDays, Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { GlassExerciseLabel, GlassSetCells, GlassTableCard, GlassTableRow } from "@/components/glass-table";
-import { Badge, Button, Card } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 import { isSameDay, addDays } from "date-fns";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import {
@@ -18,7 +18,7 @@ import {
 } from "@/features/workouts/draft-repository";
 import { finishWorkoutDraft } from "@/features/workouts/repository";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
-import { getLocalDatabase, type WorkoutDraft } from "@/lib/local-db";
+import { type WorkoutDraft } from "@/lib/local-db";
 import { scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import type { DayKey, LoggedSet, WorkoutSessionRecord } from "@/types";
@@ -96,7 +96,6 @@ export function DashboardWorkout({
   const [dirty, setDirty] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const [finishedId, setFinishedId] = useState<string>();
-  const [syncStatus, setSyncStatus] = useState("Pending sync");
   const { current, dayForDate, next, loading: planLoading } = useWorkoutProgram();
   const program = current(new Date());
   const previous = useMemo(() => previousWorkoutSets(history), [history]);
@@ -130,19 +129,6 @@ export function DashboardWorkout({
       else sessionStorage.removeItem(presentationKey);
     } catch {}
   }, [draft, open, paused, presentationKey]);
-
-  useEffect(() => {
-    const db = getLocalDatabase();
-    if (!db || !finishedId) return;
-    const subscription = liveQuery(() => db.pendingMutations.where("entityId").equals(finishedId).toArray()).subscribe({
-      next: (rows) => {
-        const pending = rows.find((row) => row.userId === userId && row.kind === "workout.create");
-        setSyncStatus(pending?.status === "failed" ? "Sync failed" : pending ? "Pending sync" : "Synced");
-      },
-      error: () => setSyncStatus("Sync status unavailable"),
-    });
-    return () => subscription.unsubscribe();
-  }, [finishedId, userId]);
 
   useEffect(() => {
     if (!hasDraft || !finishEndRef.current) return;
@@ -251,7 +237,6 @@ export function DashboardWorkout({
       setOpen(false);
       setPaused(false);
       setDirty(new Set());
-      setSyncStatus("Pending sync");
       setFinishedId(workout.id);
       onFinish(workout);
       toast.success("Workout saved", "Added to workout history.");
@@ -329,7 +314,6 @@ export function DashboardWorkout({
         {error && <p role="alert" className="mt-3 text-sm text-negative">{error}</p>}
         {finishedId && !draft && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span role="status"><Badge tone={syncStatus === "Synced" ? "positive" : "caution"}>{syncStatus}</Badge></span>
             <Link className="text-sm font-medium text-purple" href="/training?section=workout-history">View workout history</Link>
           </div>
         )}

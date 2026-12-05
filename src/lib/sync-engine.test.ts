@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { retryDelay } from "@/lib/sync-engine";
+import { measurementConflictTarget, retryDelay } from "@/lib/sync-engine";
 import { getSyncState, setSyncState } from "@/lib/sync-state";
 
 describe("sync engine policy", () => {
@@ -8,6 +8,11 @@ describe("sync engine policy", () => {
     expect(retryDelay(1)).toBe(2_000);
     expect(retryDelay(5)).toBe(32_000);
     expect(retryDelay(99)).toBe(3_600_000);
+  });
+
+  it("matches an edited measurement by id so its date can change", () => {
+    expect(measurementConflictTarget("measurement.update")).toBe("id");
+    expect(measurementConflictTarget("measurement.upsert")).toBe("user_id,measured_date");
   });
 
   it("keeps synchronization state scoped to a user", () => {

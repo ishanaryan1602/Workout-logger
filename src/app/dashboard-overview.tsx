@@ -339,7 +339,6 @@ export function DashboardOverview() {
             <Card className="flex h-full min-h-[11rem] flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-ink">Workouts</span>
-                <SyncStatus contextual />
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-caution/15 text-caution">
                   <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
@@ -372,7 +371,6 @@ export function DashboardOverview() {
             <Card className="flex h-full min-h-[11rem] flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-ink">Next split</span>
-                <SyncStatus contextual />
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-negative/15 text-negative">
                   <Activity className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
@@ -400,7 +398,6 @@ export function DashboardOverview() {
             <Card className="flex h-full min-h-[11rem] flex-col p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-ink">Weekly goal</span>
-                <SyncStatus contextual />
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-positive/15 text-positive">
                   <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
@@ -443,7 +440,6 @@ export function DashboardOverview() {
             <Card className="flex h-full min-h-[11rem] flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-ink">Total sets</span>
-                <SyncStatus contextual />
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-purple/15 text-purple">
                   <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
@@ -486,9 +482,7 @@ export function DashboardOverview() {
                 points={currentWeekSeries.map((day) => ({ ...day, value: day.cumulativeSessions }))}
                 weeklyTarget={weeklyTarget}
                 progress={graphProgress}
-              >
-                <SyncStatus contextual />
-              </TrendCard>
+              />
               <TrendCard
                 kind="weight"
                 title="Body check-in"
@@ -667,7 +661,6 @@ export function DashboardOverview() {
           <Card className="p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-base font-medium tracking-tight text-ink">Recent sessions</h2>
-              <SyncStatus contextual />
               <Link
                 href="/training?section=workout-history"
                 onClick={notifyRouteNavigation}

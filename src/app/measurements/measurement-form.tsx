@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { CancelButton } from "@/components/ui";
-import { updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
+import { MeasurementDateTakenError, updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
 import { scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -107,9 +107,10 @@ export function MeasurementForm({ date, existing, prefill, readOnly = false, onS
       scrollPageToTop(scrollRef.current);
       onSaved();
       return;
-    } catch {
-      toast.error("Measurements not saved", "Add at least one measurement before saving.");
-      setMessage("Add at least one measurement before saving.");
+    } catch (error) {
+      const reason = error instanceof MeasurementDateTakenError ? error.message : "Add at least one measurement before saving.";
+      toast.error("Measurements not saved", reason);
+      setMessage(reason);
       setLoading(false);
     }
   }

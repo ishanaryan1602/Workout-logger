@@ -10,6 +10,11 @@ export function retryDelay(attempts: number): number {
   return Math.min(60 * 60_000, 2 ** Math.min(attempts, 12) * 1_000);
 }
 
+// An edit can move the date, so it must match its row by id; a new entry replaces whatever is on that date.
+export function measurementConflictTarget(kind: PendingMutation["kind"]): string {
+  return kind === "measurement.update" ? "id" : "user_id,measured_date";
+}
+
 async function dbWorkoutRows(userId: string, id: string, input: ReturnType<typeof workoutSessionSchema.parse>) {
   const programs = await loadWorkoutPrograms();
   const version = input.templateVersion ?? programForDate(programs, input.startedAt)?.version;
@@ -81,7 +86,7 @@ async function processMutation(mutation: PendingMutation): Promise<void> {
     notes: input.notes ?? null,
     updated_at: new Date().toISOString(),
   };
-  const { error } = await supabase.from("measurements").upsert(row, { onConflict: "user_id,measured_date" });
+  const { error } = await supabase.from("measurements").upsert(row, { onConflict: measurementConflictTarget(mutation.kind) });
   if (error) throw error;
 }
 

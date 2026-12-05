@@ -1,6 +1,5 @@
 "use client";
 
-import { SyncStatus } from "@/components/sync-status";
 
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -316,7 +315,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const header = (
     <div className="history-header mb-1 flex flex-wrap max-sm:sr-only items-center justify-between gap-4">
       <h2 className="text-xl font-medium">{title}</h2>
-      <SyncStatus contextual hidePending={!!isItemPending} />
       <Link
         href={ctaHref as Route}
         className="card-btn hidden h-10 sm:inline-flex items-center justify-center rounded-xl px-4 text-sm font-medium"
@@ -333,7 +331,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
     return (
       <>
         <section className="history-empty-state flex min-h-[calc(100dvh-192px)] w-full flex-col items-center justify-center px-4 py-12 text-center sm:hidden">
-          <SyncStatus contextual hidePending={!!isItemPending} />
           {loadFailed ? (
             <span aria-hidden="true" className="frost-subcard flex size-12 items-center justify-center rounded-2xl text-purple">
               <span className="flex items-end gap-1">
@@ -382,7 +379,6 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
 
   return (
     <div className="history-view pt-2 text-left">
-      <div className="flex justify-end sm:hidden"><SyncStatus contextual hidePending={!!isItemPending} /></div>
       <Dialog.Root open={pendingDelete !== null} onOpenChange={(open) => {
         if (!open && !deleting) setPendingDelete(null);
       }}>

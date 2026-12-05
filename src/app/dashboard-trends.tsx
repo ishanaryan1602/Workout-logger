@@ -53,14 +53,13 @@ function buildSeries(source: TrendPoint[], isWeight: boolean, progress: number, 
   return { width, height, coords, activePath, activeAreaPath };
 }
 
-export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progress, children }: {
+export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progress }: {
   kind: "sessions" | "weight";
   title: ReactNode;
   subtitle: string;
   points: TrendPoint[];
   weeklyTarget: number;
   progress: number;
-  children?: ReactNode;
 }) {
   const [activeChartIndex, setActiveChartIndex] = useState<number | null>(null);
   const isWeight = kind === "weight";
@@ -74,7 +73,6 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
       <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center sm:gap-3">
         <div>
           <h2 className="text-base font-medium tracking-tight text-ink">{title}</h2>
-          {children}
           <p className="mt-0.5 text-xs text-muted">{subtitle}</p>
         </div>
         {highlightedPoint && (

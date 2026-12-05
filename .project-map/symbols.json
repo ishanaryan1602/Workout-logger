@@ -500,7 +500,8 @@
       "symbols": [
         "MeasurementRow",
         "SaveMeasurementInput",
-        "mapMeasurementRowToRecord"
+        "mapMeasurementRowToRecord",
+        "MeasurementDateTakenError"
       ]
     },
     {
@@ -757,6 +758,7 @@
       "type": "Service",
       "symbols": [
         "retryDelay",
+        "measurementConflictTarget",
         "syncPendingMutations",
         "installSyncListeners"
       ]

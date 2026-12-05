@@ -1052,7 +1052,6 @@ export function TopNav() {
                     <Calendar
                       month={recordDateMonth}
                       showMarkers={false}
-                      showSyncStatus={false}
                       hideHeader
                       monthTransition={recordDateDirection}
                       onDateSelect={(nextDate) => {

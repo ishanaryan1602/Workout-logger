@@ -7,7 +7,7 @@ import { getLocalDatabase } from "@/lib/local-db";
 import { syncPendingMutations } from "@/lib/sync-engine";
 import { getSyncState, subscribeSyncState } from "@/lib/sync-state";
 
-export function SyncStatus({ contextual = false, hidePending = false }: { contextual?: boolean; hidePending?: boolean } = {}) {
+export function SyncStatus() {
   const { user } = useAuth();
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
@@ -30,14 +30,12 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
       const db = getLocalDatabase();
       if (db && user) {
         setPending(await db.pendingMutations.where("userId").equals(user.id).count());
-        if (!contextual) {
-          const draft = await db.workoutDrafts.get(user.id);
-          setDraftSets(
-            draft
-              ? draft.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0)
-              : null,
-          );
-        }
+        const draft = await db.workoutDrafts.get(user.id);
+        setDraftSets(
+          draft
+            ? draft.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0)
+            : null,
+        );
       }
     };
     void update();
@@ -53,16 +51,15 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
       window.removeEventListener("form:draft-change", update);
       window.clearInterval(interval);
     };
-  }, [contextual, user]);
+  }, [user]);
 
   if (!user) return null;
-  const hasDraft = !contextual && draftSets !== null;
+  const hasDraft = draftSets !== null;
   const draftLabel = hasDraft
     ? `${draftSets} saved`
     : null;
   // Saving is a write on this device, so it shows even while offline.
-  const showSaving = saving && !contextual;
-  const label = showSaving
+  const label = saving
     ? "Saving…"
     : !online
     ? "Offline"
@@ -70,10 +67,9 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
       ? "Sync failed"
       : syncState === "syncing"
         ? "Synchronizing"
-        : pending > 0 && !hidePending
+        : pending > 0
           ? `${pending} pending`
           : draftLabel ?? "Synced";
-  if (contextual && label === "Synced") return null;
   const isSyncedIdle = online && pending === 0 && syncState !== "failed" && !hasDraft;
   const shouldBlink = hasDraft && online && syncState !== "failed";
   const dotClass = isSyncedIdle ? "bg-positive" : "bg-caution";
@@ -86,7 +82,7 @@ export function SyncStatus({ contextual = false, hidePending = false }: { contex
       className="sync-status-control"
       data-sync-status={label.toLowerCase().replace(" ", "-")}
     >
-      {showSaving ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className="relative flex h-1.5 w-1.5">
+      {saving ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className="relative flex h-1.5 w-1.5">
         {shouldBlink && (
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-caution opacity-75" />
         )}

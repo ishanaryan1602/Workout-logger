@@ -73,6 +73,12 @@ function toDbColumns(payload: ReturnType<typeof measurementSchema.parse>) {
   };
 }
 
+export class MeasurementDateTakenError extends Error {
+  constructor() {
+    super("That date already has a check-in. Pick another date.");
+  }
+}
+
 let listCache: { userId: string; expires: number; promise: Promise<MeasurementRecord[]> } | undefined;
 function invalidateList() { listCache = undefined; }
 
@@ -170,6 +176,11 @@ export async function updateMeasurement(
   invalidateList();
   const payload = measurementSchema.parse(input);
   const user = await requireAuthenticatedUser();
+  const day = payload.measuredAt.toISOString().slice(0, 10);
+  // One check-in per date: catch it here, or the queued edit can never sync.
+  if ((await readLocalMeasurements(user.id)).some((row) => row.id !== id && row.measuredAt.slice(0, 10) === day)) {
+    throw new MeasurementDateTakenError();
+  }
   const localMeasurement: MeasurementRecord = {
     id,
     measuredAt: payload.measuredAt.toISOString(),
