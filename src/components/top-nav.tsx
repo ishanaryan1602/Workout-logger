@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
+import { distinctProgramDays } from "@/features/workouts/data/program-repository";
 import { listMeasurements } from "@/features/measurements/repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
@@ -164,7 +165,7 @@ const baseNavSections: readonly NavSection[] = [
     items: [
       {
         label: "Program",
-        description: "Active PPL Hypertrophy plan and block details",
+        description: "Active plan and block details",
         points: ["Active program · 16-week split", "Current block · Week 01"],
         href: "/settings#program",
         icon: "program",
@@ -208,9 +209,7 @@ export function TopNav() {
     if (!activeProgram) return section;
     if (section.key === "workouts") return {
       ...section,
-      items: Object.values(activeProgram.days)
-        .filter((day) => !day.isRestDay)
-        .sort((a, b) => a.sortOrder - b.sortOrder)
+      items: distinctProgramDays(activeProgram)
         .map((day) => ({
           label: day.label,
           description: `${day.exercises.length} exercises · ${day.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets`,
@@ -222,7 +221,7 @@ export function TopNav() {
     if (section.key === "training") return {
       ...section,
       items: section.items?.map((item) => item.label === "Workouts"
-        ? { ...item, points: Object.values(activeProgram.days).filter((day) => !day.isRestDay).map((day) => day.label) }
+        ? { ...item, points: distinctProgramDays(activeProgram).map((day) => day.label) }
         : item),
     };
     if (section.key === "settings") return {
@@ -327,7 +326,7 @@ export function TopNav() {
   const historyKind = pathname.startsWith("/training") ? trainingSection === "workout-history" ? "workout" : trainingSection === "measurement-history" ? "measurement" : null : null;
   const currentHistory = historyContext?.kind === historyKind ? historyContext : null;
   const emptyMeasurement = historyKind === "measurement" && currentHistory && !currentHistory.loading && !currentHistory.failed && !currentHistory.months.length;
-  const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|push-b|pull-b|legs-b)\/details\/?$/);
+  const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|push-b|pull-b|legs-b|upper-a|lower-a|upper-b|lower-b|accessory)\/details\/?$/);
   const settingsAction = pathname.startsWith("/settings");
   const [tappedWorkout,setTappedWorkout] = useState<{id:string;editHref:string;viewHref:string}|null>(null);
   const skipClearHistoryRef = useRef(false);
@@ -1255,8 +1254,8 @@ export function TopNav() {
                           </div>
                         </div>
                         <ul className="topnav-dropdown-points">
-                          {(dynamicPoints[item.href] ?? item.points).map((point) => (
-                            <li key={point}>{point}</li>
+                          {(dynamicPoints[item.href] ?? item.points).map((point, index) => (
+                            <li key={`${point}-${index}`}>{point}</li>
                           ))}
                         </ul>
                       </Link>

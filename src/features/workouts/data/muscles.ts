@@ -40,9 +40,14 @@ const exerciseMuscles: Record<string, MuscleGroup[]> = {
   "leg-press": ["quads", "glutes"],
   "leg-curl": ["hamstrings"],
   "leg-extension": ["quads"],
+  "single-leg-extension": ["quads"],
   "db-shrugs": ["upper_back", "shoulders"],
   "cable-wrist-curl": ["forearms"],
   "romanian-deadlift": ["hamstrings", "glutes", "lower_back"],
+  "stiff-leg-deadlift": ["hamstrings", "glutes", "lower_back"],
+  "cuffed-cable-lateral-raise": ["shoulders"],
+  "overhead-cable-triceps-extension": ["triceps"],
+  "machine-seated-crunch": ["abs"],
 };
 
 const exerciseTargets: Record<string, MuscleTarget[]> = {
@@ -72,9 +77,14 @@ const exerciseTargets: Record<string, MuscleTarget[]> = {
   "leg-press": [{ group: "quads" }, { group: "glutes" }],
   "leg-curl": [{ group: "hamstrings" }],
   "leg-extension": [{ group: "quads" }],
+  "single-leg-extension": [{ group: "quads" }],
   "db-shrugs": [{ group: "upper_back" }],
   "cable-wrist-curl": [{ group: "forearms" }],
   "romanian-deadlift": [{ group: "hamstrings" }, { group: "glutes" }, { group: "lower_back" }],
+  "stiff-leg-deadlift": [{ group: "hamstrings" }, { group: "glutes" }, { group: "lower_back" }],
+  "cuffed-cable-lateral-raise": [{ id: "deltoids" }],
+  "overhead-cable-triceps-extension": [{ group: "triceps" }],
+  "machine-seated-crunch": [{ group: "abs" }],
 };
 
 export function muscleGroupsForExercises(exercises: Pick<ExerciseTemplate, "id">[]) {

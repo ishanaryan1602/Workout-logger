@@ -5,15 +5,8 @@ import type { Route } from "next";
 import { format } from "date-fns";
 import { ArrowUpRight, Dumbbell, Plus } from "lucide-react";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
+import { distinctProgramDays } from "@/features/workouts/data/program-repository";
 import { notifyRouteNavigation } from "@/lib/route-loader";
-
-const workoutCards = [
-  { key: "push-a" as const, label: "Push workout" },
-  { key: "pull-a" as const, label: "Pull workout" },
-  { key: "legs-a" as const },
-  { key: "push-b" as const },
-  { key: "pull-b" as const },
-];
 
 export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
   const todayKey = format(new Date(), "yyyy-MM-dd");
@@ -22,9 +15,8 @@ export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
 
   if (loading || !program) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading workout plan" />;
   return <div className="workout-list-stagger grid gap-4 md:grid-cols-2 min-[1281px]:grid-cols-3">
-    {workoutCards.map(({ key }, index) => {
-      const day = program.days[key];
-      if (!day) return null;
+    {distinctProgramDays(program).map((day, index) => {
+      const key = day.dayKey;
       const href = (logMode ? `/workouts/${key}?date=${todayKey}` : `/workouts/${key}/details`) as Route;
       return <Link href={href} onClick={notifyRouteNavigation} key={key} style={{ animationDelay: `${index * 70}ms` }} className="frost-card group relative flex min-h-48 flex-col justify-between overflow-hidden rounded-[1.5rem] p-6 transition duration-300 ease-out hover:border-purple/50">
         <div className="relative">

@@ -1,4 +1,4 @@
-import type { DayKey } from "@/types";
+import type { DayKey, LegacyDayKey } from "@/types";
 
 export type ExerciseTemplate = {
   id: string;
@@ -15,7 +15,7 @@ export const VERSION_2_START_DATE = "2026-11-30";
 export const KELSO_SHRUGS_FINISHER =
   "Kelso Shrugs: Immediately after technical failure on the final chest-supported row set of both Pull days.";
 
-const VERSION_1_TEMPLATE: Record<DayKey, { label: string; exercises: ExerciseTemplate[] }> = {
+const VERSION_1_TEMPLATE: Record<LegacyDayKey, { label: string; exercises: ExerciseTemplate[] }> = {
   "push-a": {
     label: "Push workout",
     exercises: [
@@ -75,7 +75,7 @@ VERSION_1_TEMPLATE["pull-b"].exercises = VERSION_1_TEMPLATE["pull-a"].exercises.
   ...exercise,
 }));
 
-const VERSION_2_TEMPLATE: Record<DayKey, { label: string; exercises: ExerciseTemplate[] }> = {
+const VERSION_2_TEMPLATE: Record<LegacyDayKey, { label: string; exercises: ExerciseTemplate[] }> = {
   "push-a": {
     label: "Push workout",
     exercises: VERSION_1_TEMPLATE["push-a"].exercises,
@@ -126,7 +126,7 @@ const VERSION_2_TEMPLATE: Record<DayKey, { label: string; exercises: ExerciseTem
   "legs-b": VERSION_1_TEMPLATE["legs-b"],
 };
 
-export const WORKOUT_TEMPLATES: Record<WorkoutProgramVersion, Record<DayKey, { label: string; exercises: ExerciseTemplate[] }>> = {
+export const WORKOUT_TEMPLATES: Record<WorkoutProgramVersion, Record<LegacyDayKey, { label: string; exercises: ExerciseTemplate[] }>> = {
   1: VERSION_1_TEMPLATE,
   2: VERSION_2_TEMPLATE,
 };
@@ -149,7 +149,7 @@ export function getWorkoutTemplateForDate(date: Date | string) {
   return getWorkoutTemplate(getProgramVersionForDate(date));
 }
 
-export function prescribedSetTotal(day: DayKey) {
+export function prescribedSetTotal(day: LegacyDayKey) {
   return WORKOUT_TEMPLATE[day].exercises.reduce((total, exercise) => total + exercise.sets, 0);
 }
 

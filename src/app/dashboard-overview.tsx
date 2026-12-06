@@ -27,16 +27,9 @@ import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { listMeasurements } from "@/features/measurements/repository";
 import { queryClient, queryKeys } from "@/lib/query-client";
+import { distinctProgramDays } from "@/features/workouts/data/program-repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
-
-const SPLIT_CARDS: Array<{ key: "push-a" | "pull-a" | "legs-a" | "push-b" | "pull-b"; dayLabel: string }> = [
-  { key: "push-a", dayLabel: "Split 01" },
-  { key: "pull-a", dayLabel: "Split 02" },
-  { key: "legs-a", dayLabel: "Split 03" },
-  { key: "push-b", dayLabel: "Split 04" },
-  { key: "pull-b", dayLabel: "Split 05" },
-];
 
 export function DashboardOverview() {
   usePageTrail("Dashboard");
@@ -513,9 +506,9 @@ export function DashboardOverview() {
         <section aria-label="Program splits" className="pt-5 max-sm:hidden">
           <h2 className="mb-2.5 text-base font-medium tracking-tight text-ink">Workout splits</h2>
           <div className="grid gap-4 sm:grid-cols-2 min-[1281px]:grid-cols-4">
-            {SPLIT_CARDS.map(({ key, dayLabel }) => {
+            {distinctProgramDays(activeProgram).map((day, index) => ({ key: day.dayKey, dayLabel: `Split ${String(index + 1).padStart(2, "0")}` })).map(({ key, dayLabel }) => {
               const split = activeProgram.days[key];
-              const isNext = key === nextKey;
+              const isNext = key === nextKey || split.label === nextDay.label;
               const muscles = muscleSetBreakdown(split.exercises)
                 .slice(0, 2)
                 .map((m) => m.label)

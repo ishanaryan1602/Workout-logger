@@ -551,6 +551,7 @@
         "ProgramDay",
         "WorkoutProgram",
         "clearWorkoutProgramCache",
+        "distinctProgramDays",
         "programForDate",
         "programDayForDate",
         "programDay",
@@ -855,6 +856,7 @@
       "path": "src\\types\\index.ts",
       "type": "Service",
       "symbols": [
+        "LegacyDayKey",
         "DayKey",
         "Status",
         "LoggedSet",

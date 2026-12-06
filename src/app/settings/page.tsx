@@ -126,7 +126,7 @@ export default function Settings() {
           <div className="mt-8 grid max-w-xl grid-cols-[repeat(3,auto)] justify-start gap-x-9 sm:grid-cols-3 sm:justify-normal sm:gap-6 sm:py-6">
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Program</p>
-              <p className="mt-0 font-medium max-sm:text-sm sm:mt-2">PPL Hypertrophy</p>
+              <p className="mt-0 font-medium max-sm:text-sm sm:mt-2">{current(new Date())?.name ?? "—"}</p>
             </div>
             <div>
               <p className="text-[8px] uppercase tracking-normal text-muted sm:text-xs sm:tracking-[.16em]">Version</p>

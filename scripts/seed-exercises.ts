@@ -47,6 +47,38 @@ const PROGRAM_EXERCISE_LINKS: Record<string, string> = {
   "hip-adduction-machine": "hip-adduction",
 };
 
+// RepDB body parts like "Upper Arms" / "Upper Legs" are too vague for the sets-by-body-part card,
+// so program exercises get a specific muscle. Keys are catalog ids (or lower-cased names).
+const BODY_PART_OVERRIDES: Record<string, string> = {
+  "incline-db-press": "Chest",
+  "chest-press-machine": "Chest",
+  "pec-deck": "Chest",
+  "incline-db-curl": "Biceps",
+  "tricep-pushdown": "Triceps",
+  "cable overhead tricep extension": "Triceps",
+  "cable overhead triceps extension": "Triceps",
+  "reverse-curl": "Forearms",
+  "cable-wrist-curl": "Forearms",
+  "lat-pulldown": "Lats",
+  "reverse-grip-lat-pulldown": "Lats",
+  "one-arm-seated-cable-row": "Lats",
+  "chest-supported-machine-row": "Upper Back",
+  "db-shrug": "Traps",
+  "cable-lateral-raise": "Shoulders",
+  "lateral-raise": "Shoulders",
+  "dumbbell-shoulder-press": "Shoulders",
+  "machine-reverse-fly": "Shoulders",
+  "cable-crunch": "Abs",
+  "machine seated crunch": "Abs",
+  "leg-extension": "Quads",
+  "single-leg-extension": "Quads",
+  "leg-press": "Quads",
+  "leg-curl": "Hamstrings",
+  "romanian-deadlift": "Hamstrings",
+  "stiff-leg-deadlift": "Hamstrings",
+  "hip-adduction": "Adductors",
+};
+
 function loadLocalEnv() {
   const loadEnvFile = (process as NodeJS.Process & { loadEnvFile?: (path?: string) => void }).loadEnvFile;
   if (typeof loadEnvFile !== "function") return;
@@ -67,7 +99,11 @@ async function fetchExercises(): Promise<ExerciseCatalogRow[]> {
 
   const rawJson: unknown = await response.json();
   const parsed = repdbDatasetSchema.parse(rawJson);
-  return parsed.exercises.map((item) => normalizeRepdbExercise(item));
+  return parsed.exercises.map((item) => {
+    const row = normalizeRepdbExercise(item);
+    const bodyPart = BODY_PART_OVERRIDES[row.id] ?? BODY_PART_OVERRIDES[row.name.toLowerCase()];
+    return bodyPart ? { ...row, body_part: bodyPart } : row;
+  });
 }
 
 async function seedExercises() {
@@ -106,7 +142,7 @@ async function seedExercises() {
   const nameById = new Map(rows.map((row) => [row.id, row.name]));
   for (const [exerciseId, repdbId] of Object.entries(PROGRAM_EXERCISE_LINKS)) {
     const dbName = nameById.get(repdbId);
-    const { error } = await supabase
+    const query = supabase
       .from("workout_program_exercises")
       .update(
         dbName
@@ -114,6 +150,8 @@ async function seedExercises() {
           : { repdb_exercise_id: repdbId },
       )
       .eq("exercise_id", exerciseId);
+    // v3 links recline-biceps-curl to its own "recline-curl" catalog row.
+    const { error } = await (exerciseId === "recline-biceps-curl" ? query.lt("version", 3) : query);
     if (error) {
       throw new Error(`Failed to link ${exerciseId} -> ${repdbId}: ${error.message}`);
     }

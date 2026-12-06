@@ -2,7 +2,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/config";
 import type { ExerciseCatalogRow } from "@/features/exercises/schemas";
 import { VERSION_2_START_DATE, WORKOUT_TEMPLATES } from "./template";
-import type { DayKey } from "@/types";
+import type { DayKey, LegacyDayKey } from "@/types";
 
 export type ProgramExercise = {
   id: string;
@@ -62,7 +62,7 @@ type ProgramVersionRow = {
 let plansPromise: Promise<WorkoutProgram[]> | undefined;
 
 function localWorkoutPrograms(): WorkoutProgram[] {
-  const schedules: Record<number, Record<DayKey, number>> = {
+  const schedules: Record<number, Record<LegacyDayKey, number>> = {
     1: {
       "push-a": 1, "pull-a": 2, "legs-a": 3, "push-b": 4, "pull-b": 5, "legs-b": 6,
     },
@@ -79,9 +79,9 @@ function localWorkoutPrograms(): WorkoutProgram[] {
     days: Object.fromEntries(Object.entries(WORKOUT_TEMPLATES[version]).map(([dayKey, template]) => [dayKey, {
       dayKey: dayKey as DayKey,
       label: template.label,
-      weekday: schedules[version][dayKey as DayKey],
+      weekday: schedules[version][dayKey as LegacyDayKey],
       isRestDay: false,
-      sortOrder: schedules[version][dayKey as DayKey] || 7,
+      sortOrder: schedules[version][dayKey as LegacyDayKey] || 7,
       exercises: template.exercises.map((exercise) => ({ ...exercise })),
     }])),
   }));
@@ -145,6 +145,20 @@ export async function loadWorkoutPrograms(): Promise<WorkoutProgram[]> {
     plansPromise = undefined;
     throw error;
   }
+}
+
+/** Workout cards: one per distinct session, so a repeated day (e.g. Upper on Mon and Thu) shows once. */
+export function distinctProgramDays(program: WorkoutProgram): ProgramDay[] {
+  const seen = new Set<string>();
+  return Object.values(program.days)
+    .filter((day) => !day.isRestDay)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .filter((day) => {
+      const signature = `${day.label}|${day.exercises.map((exercise) => `${exercise.id}:${exercise.sets}`).join(",")}`;
+      if (seen.has(signature)) return false;
+      seen.add(signature);
+      return true;
+    });
 }
 
 export function programForDate(programs: WorkoutProgram[], date: Date | string): WorkoutProgram | undefined {

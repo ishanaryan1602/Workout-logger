@@ -676,6 +676,7 @@
         "ProgramDay",
         "WorkoutProgram",
         "clearWorkoutProgramCache",
+        "distinctProgramDays",
         "programForDate",
         "programDayForDate",
         "programDay",
@@ -1046,6 +1047,7 @@
       "path": "src\\types\\index.ts",
       "type": "Service",
       "symbols": [
+        "LegacyDayKey",
         "DayKey",
         "Status",
         "LoggedSet",
@@ -1166,6 +1168,11 @@
     {
       "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/lib/query-client",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1521,6 +1528,11 @@
     {
       "source": "src\\app\\workouts\\workout-list.tsx",
       "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\workout-list.tsx",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -1891,6 +1903,11 @@
     {
       "source": "src\\components\\top-nav.tsx",
       "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {

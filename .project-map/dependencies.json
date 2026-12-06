@@ -112,6 +112,11 @@
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
@@ -463,6 +468,11 @@
     {
       "source": "src\\app\\workouts\\workout-list.tsx",
       "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\workout-list.tsx",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {
@@ -833,6 +843,11 @@
     {
       "source": "src\\components\\top-nav.tsx",
       "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/features/workouts/data/program-repository",
       "type": "IMPORTS"
     },
     {

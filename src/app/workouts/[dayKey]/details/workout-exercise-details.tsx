@@ -52,13 +52,17 @@ function ExerciseStructuredDetails({
  * Exercises without a catalog entry or body part are skipped.
  */
 function muscleSetTotals(exercises: ExerciseTemplate[]) {
-  const totals = new Map<string, number>();
+  // Catalog rows can spell the same body part differently ("Upper Arms" / "upper_arms" / trailing space), so group on a normalised key.
+  const totals = new Map<string, { muscle: string; sets: number }>();
   for (const exercise of exercises) {
-    const bodyPart = exercise.catalog?.body_part;
-    if (bodyPart) totals.set(bodyPart, (totals.get(bodyPart) ?? 0) + exercise.sets);
+    const bodyPart = exercise.catalog?.body_part?.trim();
+    if (!bodyPart) continue;
+    const key = bodyPart.toLowerCase().replace(/[_\s]+/g, " ");
+    const entry = totals.get(key) ?? { muscle: bodyPart, sets: 0 };
+    entry.sets += exercise.sets;
+    totals.set(key, entry);
   }
-  return Array.from(totals.entries())
-    .map(([muscle, sets]) => ({ muscle, sets }))
+  return Array.from(totals.values())
     .sort((a, b) => b.sets - a.sets || a.muscle.localeCompare(b.muscle));
 }
 
