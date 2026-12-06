@@ -72,8 +72,12 @@ export function MeasurementForm({ date, existing, prefill, readOnly = false, onS
     window.dispatchEvent(new CustomEvent("measurement:select", { detail: field }));
   }
 
+  const submitting = useRef(false);
+
   async function submit() {
-    if (readOnly) return;
+    // State updates lag a tap behind, so a second Save would slip through on `loading` alone.
+    if (readOnly || submitting.current) return;
+    submitting.current = true;
     setLoading(true);
     setMessage("");
     const payload: {
@@ -109,6 +113,7 @@ export function MeasurementForm({ date, existing, prefill, readOnly = false, onS
       const reason = error instanceof MeasurementDateTakenError ? error.message : "Add at least one measurement before saving.";
       toast.error("Measurements not saved", reason);
       setMessage(reason);
+      submitting.current = false;
       setLoading(false);
     }
   }

@@ -72,7 +72,9 @@ export function SyncStatus() {
           : draftLabel ?? "Synced";
   const isSyncedIdle = online && pending === 0 && syncState !== "failed" && !hasDraft;
   const shouldBlink = hasDraft && online && syncState !== "failed";
-  const dotClass = isSyncedIdle ? "bg-positive" : "bg-caution";
+  // Gray: offline. Red: failed. Spinner: work in progress. Green: all synced. Amber: unfinished draft.
+  const working = saving || (online && syncState !== "failed" && (syncState === "syncing" || pending > 0));
+  const dotClass = isSyncedIdle ? "bg-positive" : !online ? "bg-muted" : syncState === "failed" ? "bg-negative" : "bg-caution";
   return (
     <button
       type="button"
@@ -82,7 +84,7 @@ export function SyncStatus() {
       className="sync-status-control"
       data-sync-status={label.toLowerCase().replace(" ", "-")}
     >
-      {saving ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className="relative flex h-1.5 w-1.5">
+      {working ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className="relative flex h-1.5 w-1.5">
         {shouldBlink && (
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-caution opacity-75" />
         )}

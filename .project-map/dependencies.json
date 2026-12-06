@@ -942,6 +942,11 @@
     },
     {
       "source": "src\\features\\measurements\\repository.ts",
+      "target": "@/lib/serialize",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\measurements\\repository.ts",
       "target": "@/features/workouts/schemas",
       "type": "IMPORTS"
     },
@@ -1198,6 +1203,11 @@
     {
       "source": "src\\lib\\scroll-end.test.ts",
       "target": "@/lib/scroll-end",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\serialize.test.ts",
+      "target": "@/lib/serialize",
       "type": "IMPORTS"
     },
     {

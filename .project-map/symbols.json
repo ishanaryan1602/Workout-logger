@@ -502,7 +502,8 @@
         "MeasurementRow",
         "SaveMeasurementInput",
         "mapMeasurementRowToRecord",
-        "MeasurementDateTakenError"
+        "MeasurementDateTakenError",
+        "upsertMeasurement"
       ]
     },
     {
@@ -766,6 +767,20 @@
       "symbols": [
         "ScrollBox",
         "isAtScrollEnd"
+      ]
+    },
+    {
+      "id": "src\\lib\\serialize.test.ts",
+      "path": "src\\lib\\serialize.test.ts",
+      "type": "Test",
+      "symbols": []
+    },
+    {
+      "id": "src\\lib\\serialize.ts",
+      "path": "src\\lib\\serialize.ts",
+      "type": "Service",
+      "symbols": [
+        "serialize"
       ]
     },
     {

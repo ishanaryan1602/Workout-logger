@@ -31,10 +31,12 @@ export function PageHeader({eyebrow: _eyebrow,title,description,actions,breadcru
 export function HeroSplit({left,right,className}:{left:React.ReactNode;right:React.ReactNode;className?:string}){return <section className={cn("relative overflow-visible rounded-[2rem] bg-transparent px-0 pb-4 pt-0 min-[1281px]:pb-6",className)}><div className="hero-split-grid relative grid gap-10 min-[1281px]:grid-cols-[1.1fr_.9fr] min-[1281px]:items-end">{left}{right}</div></section>}
 export function StatCard({label,icon,iconTone="purple",value,valueClassName,meta}:{label:string;icon:React.ReactNode;iconTone?:"positive"|"purple"|"caution";value:React.ReactNode;valueClassName?:string;meta:React.ReactNode}){return <div className="frost-card rounded-[1.5rem] p-5"><div className="flex items-center gap-2 text-sm text-muted"><span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg",iconTone==="positive"&&"bg-positive/15 text-positive",iconTone==="purple"&&"bg-purple/15 text-purple",iconTone==="caution"&&"bg-caution/15 text-caution")}>{icon}</span>{label}</div><p className={cn("mt-4 text-3xl font-medium tracking-tight",valueClassName)}>{value}</p><p className="mt-2 text-sm text-muted">{meta}</p></div>}
 
-export function MobilePageHeader({title,backHref="/",backLabel="Dashboard",hideStatus=false}:{title:string;backHref?:string;backLabel?:string;hideStatus?:boolean}) {
+export function MobilePageHeader({title,backHref="/",backLabel="Dashboard",hideStatus=false,parent}:{title:string;backHref?:string;backLabel?:string;hideStatus?:boolean;parent?:string}) {
  const router = useRouter();
  const previous = usePageTrail(title);
- const from = previous ?? { href: backHref, title: backLabel };
+ // Coming from a sibling section of the same page, name the page itself ("Training"), not that section.
+ const sibling = parent && previous && previous.href.split(/[?#]/)[0] === window.location.pathname;
+ const from = sibling ? { href: window.location.pathname, title: parent } : previous ?? { href: backHref, title: backLabel };
  function goBack() {
    const url = new URL(from.href, window.location.origin);
    if (url.pathname !== window.location.pathname) { router.push(from.href as Route); return; }

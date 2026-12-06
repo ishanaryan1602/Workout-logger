@@ -423,7 +423,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         </Dialog.Portal>
       </Dialog.Root>
       {header}
-      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className={`history-month-nav relative flex flex-wrap gap-2 max-sm:justify-center max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] ${activeMonth === null ? "max-sm:hidden" : ""}`}>
+      <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className={`history-month-nav relative flex flex-wrap gap-2 max-sm:justify-center max-sm:hidden`}>
         {monthFilters.map((filter) => {
           const isActive = activeMonth === filter.key;
           return (

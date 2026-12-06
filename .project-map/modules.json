@@ -617,7 +617,8 @@
         "MeasurementRow",
         "SaveMeasurementInput",
         "mapMeasurementRowToRecord",
-        "MeasurementDateTakenError"
+        "MeasurementDateTakenError",
+        "upsertMeasurement"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -937,6 +938,24 @@
       "symbols": [
         "ScrollBox",
         "isAtScrollEnd"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\serialize.test.ts",
+      "path": "src\\lib\\serialize.test.ts",
+      "type": "Test",
+      "symbols": [],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\serialize.ts",
+      "path": "src\\lib\\serialize.ts",
+      "type": "Service",
+      "symbols": [
+        "serialize"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -1981,6 +2000,11 @@
     },
     {
       "source": "src\\features\\measurements\\repository.ts",
+      "target": "@/lib/serialize",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\measurements\\repository.ts",
       "target": "@/features/workouts/schemas",
       "type": "IMPORTS"
     },
@@ -2237,6 +2261,11 @@
     {
       "source": "src\\lib\\scroll-end.test.ts",
       "target": "@/lib/scroll-end",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\serialize.test.ts",
+      "target": "@/lib/serialize",
       "type": "IMPORTS"
     },
     {

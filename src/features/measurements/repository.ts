@@ -1,3 +1,4 @@
+import { serialize } from "@/lib/serialize";
 import { measurementSchema } from "@/features/workouts/schemas";
 import { isSupabaseConfigured } from "@/lib/config";
 import { AuthenticationRequiredError, getSupabaseClient, requireAuthenticatedUser } from "@/lib/supabase/client";
@@ -125,7 +126,8 @@ async function refreshMeasurements(userId: string): Promise<MeasurementRecord[]>
   try { return await promise; } catch (error) { if (listCache?.promise === promise) invalidateList(); throw error; }
 }
 
-export async function upsertMeasurement(input: SaveMeasurementInput): Promise<MeasurementRecord> {
+// Serialized: two quick saves of one day must see each other, or each mints its own id.
+export const upsertMeasurement = serialize(async (input: SaveMeasurementInput): Promise<MeasurementRecord> => {
   invalidateList();
   const payload = measurementSchema.parse(input);
   const user = await requireAuthenticatedUser();
@@ -167,7 +169,7 @@ export async function upsertMeasurement(input: SaveMeasurementInput): Promise<Me
   if (error || !data) throw error ?? new Error("Failed to save measurement");
   invalidateList();
   return mapMeasurementRowToRecord(data as MeasurementRow);
-}
+});
 
 export async function updateMeasurement(
   id: string,

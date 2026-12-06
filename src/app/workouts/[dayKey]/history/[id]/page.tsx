@@ -125,7 +125,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
       if (action === "Edit" || action === "Edit session") enterEditMode();
       if (action === "Update" || action === "Update session") void saveEdits();
       if (action === "Change date" && isEditing) window.dispatchEvent(new CustomEvent("form:open-record-date",{detail:{date:format(workoutDate,"yyyy-MM-dd")}}));
-      if (action === "Cancel and exit" || action === "Exit" || action === "Exit session") { notifyRouteNavigation(); router.push("/training?section=workout-history"); return; }
+      if (action === "Cancel and exit" || action === "Back" || action === "Exit" || action === "Exit session") { notifyRouteNavigation(); router.push("/training?section=workout-history"); return; }
       if (action === "Cancel edit") { setIsEditing(false);setHasToggledEdit(true); }
     };
     const setDate = (event: Event) => {

@@ -101,6 +101,7 @@ function MeasurementPage() {
           });
         return;
       }
+      if (action === "Back") goToHistory();
       if (action === "Edit measurement") startEditing();
       if (action === "Update measurement") {
         document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();

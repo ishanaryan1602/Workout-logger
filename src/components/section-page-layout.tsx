@@ -51,7 +51,7 @@ export function SectionPageLayout({
 
   const layout = (
     <>
-      <MobilePageHeader title={contentAriaLabel ?? items.find(([id]) => id === activeId)?.[1] ?? String(title)} hideStatus={hideStatus} />
+      <MobilePageHeader title={contentAriaLabel ?? items.find(([id]) => id === activeId)?.[1] ?? String(title)} parent={activeId === items[0]?.[0] ? undefined : String(title)} hideStatus={hideStatus} />
       <PageHeader eyebrow={eyebrow} title={title} description={description} className="max-sm:hidden" />
       <SidebarGrid
         className={fixedViewport ? "training-layout min-h-0 flex-1" : undefined}
