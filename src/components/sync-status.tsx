@@ -55,9 +55,7 @@ export function SyncStatus() {
 
   if (!user) return null;
   const hasDraft = draftSets !== null;
-  const draftLabel = hasDraft
-    ? `${draftSets} saved`
-    : null;
+  const draftLabel = hasDraft ? "Session in progress" : null;
   // Saving is a write on this device, so it shows even while offline.
   const label = saving
     ? "Saving…"
@@ -65,11 +63,9 @@ export function SyncStatus() {
     ? "Offline"
     : syncState === "failed"
       ? "Sync failed"
-      : syncState === "syncing"
-        ? "Synchronizing"
-        : pending > 0
-          ? `${pending} pending`
-          : draftLabel ?? "Synced";
+      : syncState === "syncing" || pending > 0
+        ? "Synchronizing…"
+        : draftLabel ?? "Synced";
   const isSyncedIdle = online && pending === 0 && syncState !== "failed" && !hasDraft;
   const shouldBlink = hasDraft && online && syncState !== "failed";
   // Gray: offline. Red: failed. Spinner: work in progress. Green: all synced. Amber: unfinished draft.
@@ -84,12 +80,7 @@ export function SyncStatus() {
       className="sync-status-control"
       data-sync-status={label.toLowerCase().replace(" ", "-")}
     >
-      {working ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className="relative flex h-1.5 w-1.5">
-        {shouldBlink && (
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-caution opacity-75" />
-        )}
-        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${dotClass}`} />
-      </span>}
+      {working ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : <span className={`inline-flex h-1.5 w-1.5 rounded-full ${dotClass} ${shouldBlink ? "sync-dot-fade" : ""}`} />}
       <span className="inline">{label}</span>
     </button>
   );
