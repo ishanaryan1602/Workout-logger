@@ -1041,6 +1041,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\workouts\\data\\program-repository.test.ts",
+      "target": "./program-repository",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\workouts\\data\\program-repository.ts",
       "target": "@/lib/supabase/client",
       "type": "IMPORTS"
@@ -1178,6 +1183,11 @@
     {
       "source": "src\\lib\\click-press.test.ts",
       "target": "./click-press",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\local-cache.test.ts",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {

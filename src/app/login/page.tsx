@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button, Input } from "@/components/ui";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getSupabaseClient } from "@/lib/supabase/client";
-import { toast } from "@/lib/toast";
+import { aboveNav, toast } from "@/lib/toast";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,7 +45,7 @@ export default function LoginPage() {
         toast({
           title: "Check your email",
           description: "Confirm your email address before signing in.",
-          durationMs: 8000,
+          ...aboveNav,
         });
         setMode("signin");
       } else {
@@ -54,6 +54,7 @@ export default function LoginPage() {
           password,
         });
         if (signInError) throw signInError;
+        toast.success("Signed in", "Welcome back.", aboveNav);
         router.replace("/");
       }
     } catch (err) {

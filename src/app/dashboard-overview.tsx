@@ -117,6 +117,7 @@ export function DashboardOverview() {
     dayKey: "push-a" as const,
     label: "Push workout",
     weekday: 1,
+    weekdays: [1],
     isRestDay: false,
     sortOrder: 1,
     exercises: [],

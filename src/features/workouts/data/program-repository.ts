@@ -18,6 +18,8 @@ export type ProgramDay = {
   dayKey: DayKey;
   label: string;
   weekday: number;
+  /** Every weekday this day runs on (Upper: Monday and Thursday). Always includes `weekday`. */
+  weekdays: number[];
   isRestDay: boolean;
   sortOrder: number;
   exercises: ProgramExercise[];
@@ -49,6 +51,7 @@ type ProgramDayRow = {
   is_rest_day: boolean;
   sort_order: number;
   workout_program_exercises: ProgramExerciseRow[] | null;
+  workout_program_schedule?: { weekday: number }[] | null;
 };
 
 type ProgramVersionRow = {
@@ -80,6 +83,7 @@ function localWorkoutPrograms(): WorkoutProgram[] {
       dayKey: dayKey as DayKey,
       label: template.label,
       weekday: schedules[version][dayKey as LegacyDayKey],
+      weekdays: [schedules[version][dayKey as LegacyDayKey]],
       isRestDay: false,
       sortOrder: schedules[version][dayKey as LegacyDayKey] || 7,
       exercises: template.exercises.map((exercise) => ({ ...exercise })),
@@ -98,6 +102,7 @@ function mapRows(rows: ProgramVersionRow[]): WorkoutProgram[] {
         dayKey: day.day_key,
         label: day.label,
         weekday: day.weekday,
+        weekdays: day.workout_program_schedule?.length ? day.workout_program_schedule.map((entry) => entry.weekday).sort((a, b) => a - b) : [day.weekday],
         isRestDay: day.is_rest_day,
         sortOrder: day.sort_order,
         exercises: (day.workout_program_exercises ?? [])
@@ -132,12 +137,19 @@ export async function loadWorkoutPrograms(): Promise<WorkoutProgram[]> {
   if (!isSupabaseConfigured()) return localWorkoutPrograms();
   if (plansPromise) return plansPromise;
   plansPromise = (async () => {
-    const { data, error } = await getSupabaseClient()
+    const exercises = "workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, sort_order, exercises(id, name, description, body_part, category, difficulty, mechanic, force, equipment, met, primary_muscles, secondary_muscles))";
+    const select = (extra: string) => getSupabaseClient()
       .from("workout_program_versions")
-      .select("version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, sort_order, exercises(id, name, description, body_part, category, difficulty, mechanic, force, equipment, met, primary_muscles, secondary_muscles)))")
+      .select(`version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, ${extra}${exercises})`)
       .order("version", { ascending: true });
+    let { data, error } = await select("workout_program_schedule(weekday), ");
+    // Database not migrated yet: fall back to one weekday per day.
+    if (error) {
+      console.error("[FORM] workout_program_schedule embed failed; using one weekday per day", error);
+      ({ data, error } = await select(""));
+    }
     if (error) throw error;
-    return mapRows((data ?? []) as ProgramVersionRow[]);
+    return mapRows((data ?? []) as unknown as ProgramVersionRow[]);
   })();
   try {
     return await plansPromise;
@@ -172,7 +184,7 @@ export function programForDate(programs: WorkoutProgram[], date: Date | string):
 
 export function programDayForDate(programs: WorkoutProgram[], date: Date): ProgramDay | undefined {
   const program = programForDate(programs, date);
-  return program ? Object.values(program.days).find((day) => day.weekday === date.getDay() && !day.isRestDay) : undefined;
+  return program ? Object.values(program.days).find((day) => day.weekdays.includes(date.getDay()) && !day.isRestDay) : undefined;
 }
 
 export function programDay(programs: WorkoutProgram[], version: number, dayKey: string): ProgramDay | undefined {

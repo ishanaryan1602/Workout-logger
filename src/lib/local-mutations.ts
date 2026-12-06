@@ -14,6 +14,7 @@ async function transaction<T>(operation: () => Promise<T>): Promise<T | null> {
     return await operation();
   } catch (error) {
     if (isQuotaError(error)) markLocalStorageUnavailable();
+    else console.error("[FORM] local mutation failed; falling back to a direct save", error);
     return null;
   }
 }

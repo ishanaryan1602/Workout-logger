@@ -618,6 +618,7 @@
         "SaveMeasurementInput",
         "mapMeasurementRowToRecord",
         "MeasurementDateTakenError",
+        "MEASUREMENTS_REFRESHED_EVENT",
         "upsertMeasurement"
       ],
       "purpose": "Project module",
@@ -664,6 +665,14 @@
         "WorkoutProgramProvider",
         "useWorkoutProgram"
       ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\features\\workouts\\data\\program-repository.test.ts",
+      "path": "src\\features\\workouts\\data\\program-repository.test.ts",
+      "type": "Test",
+      "symbols": [],
       "purpose": "Project module",
       "feature": "core"
     },
@@ -823,6 +832,14 @@
         "env",
         "isSupabaseConfigured"
       ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\lib\\local-cache.test.ts",
+      "path": "src\\lib\\local-cache.test.ts",
+      "type": "Test",
+      "symbols": [],
       "purpose": "Project module",
       "feature": "core"
     },
@@ -1021,7 +1038,9 @@
       "type": "Service",
       "symbols": [
         "ToastVariant",
+        "ToastPlacement",
         "ToastItem",
+        "aboveNav",
         "getToastsSnapshot",
         "subscribeToasts",
         "dismissToast",
@@ -2101,6 +2120,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\workouts\\data\\program-repository.test.ts",
+      "target": "./program-repository",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\workouts\\data\\program-repository.ts",
       "target": "@/lib/supabase/client",
       "type": "IMPORTS"
@@ -2238,6 +2262,11 @@
     {
       "source": "src\\lib\\click-press.test.ts",
       "target": "./click-press",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\lib\\local-cache.test.ts",
+      "target": "@/types",
       "type": "IMPORTS"
     },
     {

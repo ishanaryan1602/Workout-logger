@@ -13,7 +13,7 @@ import { SessionSequence } from "../../session-sequence";
 import { CancelButton, RecordDateHeading } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
-import { toast } from "@/lib/toast";
+import { aboveNav, toast } from "@/lib/toast";
 import type { LoggedExercise, WorkoutSessionRecord } from "@/types";
 import {
   GlassSetCells,
@@ -264,7 +264,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
         exercises: payloadExercises,
       });
 
-      toast.success("Workout updated", "Changes saved to workout history.");
+      toast.success("Workout updated", "Changes saved to workout history.", aboveNav);
       notifyRouteNavigation();
       router.push("/training?section=workout-history");
     } catch {

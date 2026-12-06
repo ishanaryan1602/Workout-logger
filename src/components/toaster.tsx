@@ -72,6 +72,40 @@ function ToastCard({ item }: { item: ToastItem }) {
 
   const isError = item.variant === "error";
   const isSuccess = item.variant === "success";
+  const compact = item.placement === "above-nav";
+  const dragRef = useRef<HTMLDivElement>(null);
+  const dragStartX = useRef<number | null>(null);
+  const dragDx = useRef(0);
+
+  // Compact toasts have no button: drag sideways to dismiss. The drag lives on a wrapper because the card's own enter/exit animations would override an inline transform.
+  function onDragStart(event: React.PointerEvent<HTMLDivElement>) {
+    dragStartX.current = event.clientX;
+    dragDx.current = 0;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (dragRef.current) dragRef.current.style.transition = "none";
+    pauseDismissTimer();
+  }
+  function onDragMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (dragStartX.current == null || !dragRef.current) return;
+    dragDx.current = event.clientX - dragStartX.current;
+    dragRef.current.style.transform = `translateX(${dragDx.current}px)`;
+    dragRef.current.style.opacity = String(Math.max(0.2, 1 - Math.abs(dragDx.current) / 260));
+  }
+  function onDragEnd() {
+    if (dragStartX.current == null || !dragRef.current) return;
+    dragStartX.current = null;
+    const el = dragRef.current;
+    el.style.transition = "transform 180ms ease, opacity 180ms ease";
+    if (Math.abs(dragDx.current) > 70) {
+      el.style.transform = `translateX(${dragDx.current > 0 ? 360 : -360}px)`;
+      el.style.opacity = "0";
+      exitTimerRef.current = window.setTimeout(() => dismissToast(item.id), 190);
+    } else {
+      el.style.transform = "translateX(0)";
+      el.style.opacity = "1";
+      startDismissTimer();
+    }
+  }
 
   const card = (
     <div
@@ -82,9 +116,9 @@ function ToastCard({ item }: { item: ToastItem }) {
       onMouseLeave={startDismissTimer}
       onFocusCapture={pauseDismissTimer}
       onBlurCapture={startDismissTimer}
-      className={toastVariants({ variant: item.variant })}
+      className={cn(toastVariants({ variant: item.variant }), compact && "!pr-3.5")}
     >
-      <span
+      {!compact && <span
         aria-hidden="true"
         className={cn(
           "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
@@ -98,23 +132,37 @@ function ToastCard({ item }: { item: ToastItem }) {
         ) : (
           <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
         )}
-      </span>
+      </span>}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-5 text-ink">{item.title}</p>
         {item.description && (
           <p className="mt-0.5 text-xs leading-4 text-muted">{item.description}</p>
         )}
       </div>
-      <button
+      {!compact && <button
         type="button"
         aria-label="Dismiss notification"
         onClick={triggerClose}
         className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
+      </button>}
     </div>
   );
+  if (compact) {
+    return (
+      <div
+        ref={dragRef}
+        onPointerDown={onDragStart}
+        onPointerMove={onDragMove}
+        onPointerUp={onDragEnd}
+        onPointerCancel={onDragEnd}
+        className="pointer-events-auto touch-pan-y select-none"
+      >
+        {card}
+      </div>
+    );
+  }
   return card;
 }
 
@@ -128,14 +176,32 @@ export function Toaster() {
 
   if (items.length === 0) return null;
 
+  const standard = items.filter((item) => item.placement !== "above-nav");
+  const aboveNav = items.filter((item) => item.placement === "above-nav");
+
   return (
-    <div
-      aria-label="Notifications"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-[90] flex flex-col gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem]"
-    >
-      {items.map((item) => (
-        <ToastCard key={item.id} item={item} />
-      ))}
-    </div>
+    <>
+      {standard.length > 0 && (
+        <div
+          aria-label="Notifications"
+          className="pointer-events-none fixed inset-x-4 bottom-4 z-[90] flex flex-col gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem]"
+        >
+          {standard.map((item) => (
+            <ToastCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
+      {aboveNav.length > 0 && (
+        // Inset 8px more than .mobile-bottom-nav (16px) on each side so it stays narrower than the navbar; 72px = nav height (63px) + 8px gap.
+        <div
+          aria-label="Notifications"
+          className="pointer-events-none fixed left-[max(24px,env(safe-area-inset-left))] right-[max(24px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] z-[90] flex flex-col gap-2 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[23rem]"
+        >
+          {aboveNav.map((item) => (
+            <ToastCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }

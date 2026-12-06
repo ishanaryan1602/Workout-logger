@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { HistoryTimeline } from "@/components/history-timeline";
-import { deleteMeasurement, listMeasurements } from "@/features/measurements/repository";
+import { deleteMeasurement, listMeasurements, MEASUREMENTS_REFRESHED_EVENT } from "@/features/measurements/repository";
 import type { MeasurementRecord } from "@/types";
 
 function paired(left: number | undefined, right: number | undefined, unit: string) {
@@ -28,6 +28,12 @@ function summarizeMeasurement(item: MeasurementRecord) {
 }
 
 export function MeasurementHistory({ refreshKey = 0, onViewCalendar }: { refreshKey?: number; onViewCalendar: () => void }) {
+  const [serverRefreshes, setServerRefreshes] = useState(0);
+  useEffect(() => {
+    const bump = () => setServerRefreshes((count) => count + 1);
+    window.addEventListener(MEASUREMENTS_REFRESHED_EVENT, bump);
+    return () => window.removeEventListener(MEASUREMENTS_REFRESHED_EVENT, bump);
+  }, []);
   const getDate = useCallback((item: MeasurementRecord) => item.measuredAt, []);
   const getSummary = useCallback((item: MeasurementRecord) => summarizeMeasurement(item), []);
   const getMobileTitle = useCallback(
@@ -69,7 +75,7 @@ export function MeasurementHistory({ refreshKey = 0, onViewCalendar }: { refresh
       deleteConfirmMessage="Delete this measurement?"
       monthNavAriaLabel="History months"
       itemIcon="measurement"
-      refreshKey={refreshKey}
+      refreshKey={refreshKey + serverRefreshes}
       getDate={getDate}
       getSummary={getSummary}
       getMobileTitle={getMobileTitle}

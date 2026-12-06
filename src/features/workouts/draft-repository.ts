@@ -21,6 +21,8 @@ function notifyDraftChange() {
 
 export async function startWorkoutDraft(userId: string, dayKey: DayKey): Promise<WorkoutDraft> {
   const db = storage();
+  // Awaited before the transaction: a network fetch inside a Dexie transaction can let it auto-commit.
+  const exercises = programForDate(await loadWorkoutPrograms(), new Date())?.days[dayKey]?.exercises ?? [];
   const created = await db.transaction("rw", db.workoutDrafts, async () => {
     const existing = await db.workoutDrafts.get(userId);
     if (existing) return existing;
@@ -30,7 +32,7 @@ export async function startWorkoutDraft(userId: string, dayKey: DayKey): Promise
       dayKey,
       startedAt: new Date().toISOString(),
       revision: 0,
-      exercises: (programForDate(await loadWorkoutPrograms(), new Date())?.days[dayKey]?.exercises ?? []).map((exercise) => ({
+      exercises: exercises.map((exercise) => ({
         exerciseId: exercise.id,
         exerciseName: exercise.name,
         prescribedSets: exercise.sets,

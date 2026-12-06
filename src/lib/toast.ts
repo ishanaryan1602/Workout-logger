@@ -1,4 +1,6 @@
 export type ToastVariant = "default" | "success" | "error";
+// "above-nav": text-only card that floats above the mobile navbar and is swiped away.
+export type ToastPlacement = "above-nav";
 
 export type ToastItem = {
   id: string;
@@ -6,6 +8,7 @@ export type ToastItem = {
   description?: string;
   variant: ToastVariant;
   durationMs: number;
+  placement?: ToastPlacement;
 };
 
 type ToastInput = {
@@ -13,7 +16,10 @@ type ToastInput = {
   description?: string;
   variant?: ToastVariant;
   durationMs?: number;
+  placement?: ToastPlacement;
 };
+
+export const aboveNav = { placement: "above-nav", durationMs: 5000 } as const;
 
 type Listener = () => void;
 
@@ -46,10 +52,10 @@ export function dismissToast(id: string) {
   emit();
 }
 
-function enqueueToast({ title, description, variant = "default", durationMs = DEFAULT_DURATION_MS }: ToastInput): string {
+function enqueueToast({ title, description, variant = "default", durationMs = DEFAULT_DURATION_MS, placement }: ToastInput): string {
   sequence += 1;
   const id = `toast-${sequence}`;
-  toasts = [...toasts.slice(-(MAX_TOASTS - 1)), { id, title, description, variant, durationMs }];
+  toasts = [...toasts.slice(-(MAX_TOASTS - 1)), { id, title, description, variant, durationMs, placement }];
   emit();
   return id;
 }
@@ -57,8 +63,8 @@ function enqueueToast({ title, description, variant = "default", durationMs = DE
 export const toast = Object.assign(
   (input: ToastInput) => enqueueToast(input),
   {
-    success(title: string, description?: string) {
-      return enqueueToast({ title, description, variant: "success" });
+    success(title: string, description?: string, options?: Pick<ToastInput, "placement" | "durationMs">) {
+      return enqueueToast({ title, description, variant: "success", ...options });
     },
     error(title: string, description?: string) {
       return enqueueToast({ title, description, variant: "error" });

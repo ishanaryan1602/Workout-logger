@@ -25,6 +25,7 @@ import {
   ClipboardPlus,
   Ruler,
   Palette,
+  UserRound,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
@@ -40,7 +41,7 @@ type DropdownEntry = {
   description: string;
   points: readonly string[];
   href: string;
-  icon: "calendar" | "workouts" | "templates" | "history" | "measurements" | "program" | "appearance" | "backup";
+  icon: "calendar" | "workouts" | "templates" | "history" | "measurements" | "program" | "account" | "appearance" | "backup";
 };
 
 type NavSection = {
@@ -171,6 +172,13 @@ const baseNavSections: readonly NavSection[] = [
         icon: "program",
       },
       {
+        label: "Account",
+        description: "Signed-in email and session details",
+        points: [],
+        href: "/settings#account",
+        icon: "account",
+      },
+      {
         label: "Appearance",
         description: "Light or dark theme mode and typography",
         points: ["Mode · Dark", "Font · Poppins"],
@@ -195,6 +203,7 @@ const dropdownIcons = {
   history: RotateCcwClock,
   measurements: RotateCcwClock,
   program: Layers,
+  account: UserRound,
   appearance: Palette,
   backup: DatabaseBackup,
 } as const;
@@ -202,10 +211,15 @@ const dropdownIcons = {
 export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
+  const userEmail = user?.email;
   const { current, next } = useWorkoutProgram();
   const activeProgram = current(new Date());
   const navSections = useMemo<readonly NavSection[]>(() => baseNavSections.map((section) => {
+    if (section.key === "settings" && userEmail) section = {
+      ...section,
+      items: section.items?.map((item) => item.label === "Account" ? { ...item, points: [userEmail] } : item),
+    };
     if (!activeProgram) return section;
     if (section.key === "workouts") return {
       ...section,
@@ -231,7 +245,7 @@ export function TopNav() {
         : item),
     };
     return section;
-  }), [activeProgram]);
+  }), [activeProgram, userEmail]);
   const megaSections = useMemo(() => navSections.filter((section) => Boolean(section.items?.length)), [navSections]);
   const [signingOut, setSigningOut] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);

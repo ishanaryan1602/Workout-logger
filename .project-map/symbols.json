@@ -503,6 +503,7 @@
         "SaveMeasurementInput",
         "mapMeasurementRowToRecord",
         "MeasurementDateTakenError",
+        "MEASUREMENTS_REFRESHED_EVENT",
         "upsertMeasurement"
       ]
     },
@@ -541,6 +542,12 @@
         "WorkoutProgramProvider",
         "useWorkoutProgram"
       ]
+    },
+    {
+      "id": "src\\features\\workouts\\data\\program-repository.test.ts",
+      "path": "src\\features\\workouts\\data\\program-repository.test.ts",
+      "type": "Test",
+      "symbols": []
     },
     {
       "id": "src\\features\\workouts\\data\\program-repository.ts",
@@ -674,6 +681,12 @@
         "env",
         "isSupabaseConfigured"
       ]
+    },
+    {
+      "id": "src\\lib\\local-cache.test.ts",
+      "path": "src\\lib\\local-cache.test.ts",
+      "type": "Test",
+      "symbols": []
     },
     {
       "id": "src\\lib\\local-cache.ts",
@@ -834,7 +847,9 @@
       "type": "Service",
       "symbols": [
         "ToastVariant",
+        "ToastPlacement",
         "ToastItem",
+        "aboveNav",
         "getToastsSnapshot",
         "subscribeToasts",
         "dismissToast",

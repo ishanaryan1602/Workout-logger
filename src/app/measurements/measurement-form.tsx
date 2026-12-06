@@ -7,7 +7,7 @@ import { CalendarDays } from "lucide-react";
 import { CancelButton, RecordDateHeading } from "@/components/ui";
 import { MeasurementDateTakenError, updateMeasurement, upsertMeasurement } from "@/features/measurements/repository";
 import { scrollPageToTop } from "@/lib/route-loader";
-import { toast } from "@/lib/toast";
+import { aboveNav, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { MeasurementRecord } from "@/types";
 import {
@@ -104,7 +104,8 @@ export function MeasurementForm({ date, existing, prefill, readOnly = false, onS
       }
       toast.success(
         existing ? "Measurements updated" : "Measurements saved",
-        existing ? "Check-in updated in measurement history." : "Added to measurement history."
+        existing ? "Check-in updated in measurement history." : "Added to measurement history.",
+        aboveNav
       );
       scrollPageToTop(scrollRef.current);
       onSaved();

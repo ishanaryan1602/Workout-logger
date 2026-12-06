@@ -27,3 +27,7 @@ workout switch slides the floating footer to **Resume workout** and **Discard dr
 Finished history is available independently of the draft.
 
 Workout sessions store their template version and exercise snapshots, so changing the active plan never rewrites previous workout history.
+
+## Program versions and weekdays
+
+Programs are database-owned (`workout_program_versions`, `workout_program_days`, `workout_program_exercises`). `workout_program_schedule` maps each weekday to a day, so one day can run on several weekdays. Version 3 (UL Hybrid) uses a single `upper-a` day on Monday and Thursday; its sessions, history and charts therefore share one day key. Version 3 starts on 2026-12-06. Versions 1 and 2 are untouched.

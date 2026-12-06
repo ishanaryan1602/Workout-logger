@@ -12,6 +12,7 @@ async function safely<T>(operation: () => Promise<T>, fallback: T): Promise<T> {
     return await operation();
   } catch (error) {
     if (isQuotaError(error)) markLocalStorageUnavailable();
+    else console.error("[FORM] local cache operation failed", error); // was silent, which hid the measurements sync bug
     return fallback;
   }
 }
@@ -70,7 +71,7 @@ export async function writeLocalMeasurements(userId: string, measurements: Measu
   const db = getLocalDatabase();
   if (!db) return;
   await safely(async () => {
-    await db.transaction("rw", db.measurements, async () => {
+    await db.transaction("rw", db.measurements, db.pendingMutations, async () => {
       const pending = new Set(
         (await db.pendingMutations.where("userId").equals(userId).toArray()).map((mutation) => mutation.entityId),
       );

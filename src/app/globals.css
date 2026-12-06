@@ -1901,3 +1901,6 @@ html body .mobile-section-menu:not(.mobile-signout-menu) > button { align-items:
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item,
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:51.3px;}
 }
+
+/* Settings > Program: active block card, light mode only (flat tint, no shadow). */
+html.light .frost-card.program-block-card, html.light .frost-card.program-block-card:hover { background-color: #c8c8c838 !important; box-shadow: none !important; }

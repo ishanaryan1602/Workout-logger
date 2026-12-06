@@ -252,6 +252,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                 <GlassTableCard
                   id={exercise.id}
                   style={revealStyle}
+                  className="flat-card"
                   columns={4}
                   active={isActiveExercise}
                   onSelect={() => selectExercise(exercise.id)}

@@ -80,6 +80,8 @@ export class MeasurementDateTakenError extends Error {
   }
 }
 
+export const MEASUREMENTS_REFRESHED_EVENT = "form:measurements-refreshed";
+
 let listCache: { userId: string; expires: number; promise: Promise<MeasurementRecord[]> } | undefined;
 function invalidateList() { listCache = undefined; }
 
@@ -103,7 +105,10 @@ export async function listMeasurements(): Promise<MeasurementRecord[]> {
   const local = await readLocalMeasurements(userId);
   if (local.length > 0) {
     queryClient.setQueryData(queryKeys.measurements(userId), local);
-    void refreshMeasurements(userId);
+    // The phone copy is shown first; tell open screens when the server copy added or changed rows.
+    void refreshMeasurements(userId).then((fresh) => {
+      if (fresh.length !== local.length && typeof window !== "undefined") window.dispatchEvent(new Event(MEASUREMENTS_REFRESHED_EVENT));
+    }).catch(() => undefined);
     return local;
   }
   return refreshMeasurements(userId);

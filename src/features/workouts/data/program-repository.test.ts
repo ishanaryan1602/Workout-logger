@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { programDayForDate, type ProgramDay, type WorkoutProgram } from "./program-repository";
+
+function day(dayKey: ProgramDay["dayKey"], weekdays: number[]): ProgramDay {
+  return { dayKey, label: dayKey, weekday: weekdays[0], weekdays, isRestDay: false, sortOrder: weekdays[0], exercises: [] };
+}
+
+const v3: WorkoutProgram = {
+  version: 3,
+  name: "UL Hybrid",
+  effectiveFrom: "2026-12-06",
+  durationWeeks: 16,
+  days: { "upper-a": day("upper-a", [1, 4]), "lower-a": day("lower-a", [2]), accessory: day("accessory", [6]) },
+};
+
+describe("programDayForDate", () => {
+  it("runs one day on every weekday it is scheduled for", () => {
+    expect(programDayForDate([v3], new Date(2026, 11, 7, 12))?.dayKey).toBe("upper-a"); // Monday
+    expect(programDayForDate([v3], new Date(2026, 11, 10, 12))?.dayKey).toBe("upper-a"); // Thursday
+    expect(programDayForDate([v3], new Date(2026, 11, 8, 12))?.dayKey).toBe("lower-a"); // Tuesday
+  });
+
+  it("returns nothing on rest days", () => {
+    expect(programDayForDate([v3], new Date(2026, 11, 9, 12))).toBeUndefined(); // Wednesday
+    expect(programDayForDate([v3], new Date(2026, 11, 13, 12))).toBeUndefined(); // Sunday
+  });
+});
