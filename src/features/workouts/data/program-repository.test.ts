@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { programDayForDate, type ProgramDay, type WorkoutProgram } from "./program-repository";
+import { exerciseUnit, programDayForDate, type ProgramDay, type WorkoutProgram } from "./program-repository";
 
 function day(dayKey: ProgramDay["dayKey"], weekdays: number[]): ProgramDay {
   return { dayKey, label: dayKey, weekday: weekdays[0], weekdays, isRestDay: false, sortOrder: weekdays[0], exercises: [] };
@@ -23,5 +23,15 @@ describe("programDayForDate", () => {
   it("returns nothing on rest days", () => {
     expect(programDayForDate([v3], new Date(2026, 11, 9, 12))).toBeUndefined(); // Wednesday
     expect(programDayForDate([v3], new Date(2026, 11, 13, 12))).toBeUndefined(); // Sunday
+  });
+});
+
+describe("exerciseUnit", () => {
+  it("uses the newest program's unit, even for a session logged under an older version", () => {
+    const row = (unit?: "kg" | "plates") => ({ id: "chest-supported-row", name: "Row", sets: 2, unit });
+    const v2: WorkoutProgram = { ...v3, version: 2, days: { "pull-a": { ...day("pull-a", [2]), exercises: [row("kg")] } } };
+    const v3Plates: WorkoutProgram = { ...v3, days: { "upper-a": { ...day("upper-a", [1]), exercises: [row("plates")] } } };
+    expect(exerciseUnit([v2, v3Plates], "chest-supported-row")).toBe("plates");
+    expect(exerciseUnit([v2, v3Plates], "unknown")).toBeUndefined();
   });
 });

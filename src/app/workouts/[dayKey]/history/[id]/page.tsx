@@ -8,6 +8,7 @@ import { DetailLayout } from "@/components/detail-layout";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
+import { exerciseUnit } from "@/features/workouts/data/program-repository";
 import { getWorkoutById, updateWorkout, deleteWorkout } from "@/features/workouts/repository";
 import { SessionSequence } from "../../session-sequence";
 import { CancelButton, RecordDateHeading } from "@/components/ui";
@@ -342,6 +343,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
           const exerciseName = historyExerciseName(exercise, templateExercises);
           const isActiveExercise = exercise.exerciseId === selectedExerciseId;
           const templateItem = templateExercises.find((item) => item.id === exercise.exerciseId);
+          const unit = exerciseUnit(programs, exercise.exerciseId);
           const draftSets = drafts[exercise.exerciseId] ?? [];
           const rowCount = isEditing
             ? draftSets.length
@@ -350,6 +352,31 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
 
           return (
             <div key={exercise.exerciseId} className="sm:contents">
+              {/* Mobile view mode: iOS-style grouped list, same card and rows as Settings. Edit mode and wider screens keep the set table. */}
+              {!isEditing && (
+                <section className="measure-reveal sm:hidden" style={{ "--measure-delay": `${(exerciseIndex + 2) * 60}ms` } as CSSProperties}>
+                  <h3 className={cn("mb-3 px-5 text-xs font-medium text-ink", exerciseIndex > 0 && "mt-8")}>{exerciseName}</h3>
+                  <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+                    {Array.from({ length: rowCount }, (_, index) => {
+                      const savedSet = exercise.sets.find((set) => set.setNumber === index + 1 && set.completed);
+                      return (
+                        <li key={index + 1} className="flex items-center justify-between gap-4 px-5 py-3.5 text-xs">
+                          <span className="shrink-0 text-muted">Set {index + 1}</span>
+                          {savedSet ? (
+                            <span className="min-w-0 truncate tabular-nums text-ink">
+                              {savedSet.weight} {unit ?? "kg"} × {savedSet.repetitions} reps
+                              {savedSet.actualRIR != null && <span className="text-muted"> · RIR {savedSet.actualRIR}</span>}
+                            </span>
+                          ) : (
+                            <span className="text-muted">Not logged</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+              <div className={cn("sm:contents", !isEditing && "max-sm:hidden")}>
               <GlassExerciseLabel name={exerciseName} first={exerciseIndex === 0} style={revealStyle} />
               {exerciseIndex > 0 && (
                 <div className="hidden sm:block"><GlassTableConnector /></div>
@@ -358,13 +385,14 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                 id={exercise.exerciseId}
                 style={revealStyle}
                 className="history-detail-bordered flat-card"
+                divided={false}
                 columns={4}
                 active={isActiveExercise}
                 onSelect={() => selectExercise(exercise.exerciseId)}
                 tableClassName="workout-set-table min-w-full min-[1281px]:min-w-[46rem]"
                 footer={
                   isEditing && templateItem?.finisher ? (
-                    <p className="border-t border-line/55 px-4 py-2.5 text-xs leading-5 text-caution">
+                    <p className="px-4 py-2.5 text-center text-xs leading-5 text-caution">
                       {templateItem.finisher}
                     </p>
                   ) : undefined
@@ -388,10 +416,10 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                         ) : null}
                       </td>
                       {isEditing ? (
-                          <GlassSetCells label={`${exerciseName} set ${index + 1}`} values={{ weight: draftSet.weight, reps: draftSet.reps, rir: draftSet.rir }} weightUnit={templateItem?.unit} onChange={(change) => updateDraftSet(exercise.exerciseId, index, change)} />
+                          <GlassSetCells label={`${exerciseName} set ${index + 1}`} values={{ weight: draftSet.weight, reps: draftSet.reps, rir: draftSet.rir }} weightUnit={unit} onChange={(change) => updateDraftSet(exercise.exerciseId, index, change)} />
                       ) : savedSet ? (
                         <>
-                          <GlassSetValue field="weight" value={savedSet.weight} weightUnit={templateItem?.unit} />
+                          <GlassSetValue field="weight" value={savedSet.weight} weightUnit={unit} />
                           <GlassSetValue field="reps" value={savedSet.repetitions} />
                           <GlassSetValue field="rir" value={savedSet.actualRIR} />
                         </>
@@ -404,6 +432,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                   );
                 })}
               </GlassTableCard>
+              </div>
             </div>
           );
         })}

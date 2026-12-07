@@ -253,13 +253,14 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                   id={exercise.id}
                   style={revealStyle}
                   className="flat-card"
+                  divided={false}
                   columns={4}
                   active={isActiveExercise}
                   onSelect={() => selectExercise(exercise.id)}
                   tableClassName="workout-set-table min-w-full min-[1281px]:min-w-[46rem]"
                   footer={
                     exercise.finisher ? (
-                      <p className="border-t border-line/55 px-4 py-2.5 text-xs leading-5 text-caution">
+                      <p className="px-4 py-2.5 text-center text-xs leading-5 text-caution">
                         {exercise.finisher}
                       </p>
                     ) : undefined

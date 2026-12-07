@@ -342,8 +342,11 @@ export function GlassTableCard({
   tableClassName,
   style,
   footer,
+  divided = true,
   children,
 }: {
+  /** Hairlines between rows; the workout log and edit tables turn them off. */
+  divided?: boolean;
   id?: string;
   columns: number;
   active?: boolean;
@@ -382,7 +385,7 @@ export function GlassTableCard({
               <col key={index} className={columnWidthFor(index)} />
             ))}
           </colgroup>
-          <tbody className="divide-y divide-line/55">{children}</tbody>
+          <tbody className={divided ? "divide-y divide-line/55" : undefined}>{children}</tbody>
         </table>
       </div>
       {footer}

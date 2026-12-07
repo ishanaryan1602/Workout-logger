@@ -334,10 +334,11 @@ export function DashboardWorkout({
                 <GlassExerciseLabel name={exerciseName} first={index === 0} style={revealStyle} />
                 <GlassTableCard
                   columns={2}
+                  divided={false}
                   style={revealStyle}
                   className="flat-card"
                   footer={finisher && (
-                    <p className="border-t border-line/55 px-4 py-2.5 text-xs leading-5 text-caution">{finisher}</p>
+                    <p className="px-4 py-2.5 text-center text-xs leading-5 text-caution">{finisher}</p>
                   )}
                 >
                   {Array.from({ length: exercise.prescribedSets }, (_, index) => {

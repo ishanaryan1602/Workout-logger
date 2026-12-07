@@ -191,6 +191,17 @@ export function programDayForDate(programs: WorkoutProgram[], date: Date): Progr
   return program ? Object.values(program.days).find((day) => day.weekdays.includes(date.getDay()) && !day.isRestDay) : undefined;
 }
 
+/** An exercise's weight unit from the newest program that lists it, so past sessions show today's unit. */
+export function exerciseUnit(programs: WorkoutProgram[], exerciseId: string): ProgramExercise["unit"] {
+  for (const program of [...programs].sort((a, b) => b.version - a.version)) {
+    for (const day of Object.values(program.days)) {
+      const exercise = day.exercises.find((item) => item.id === exerciseId);
+      if (exercise) return exercise.unit;
+    }
+  }
+  return undefined;
+}
+
 export function programDay(programs: WorkoutProgram[], version: number, dayKey: string): ProgramDay | undefined {
   return programs.find((program) => program.version === version)?.days[dayKey];
 }
