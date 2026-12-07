@@ -1909,3 +1909,13 @@ html.light .frost-card.program-block-card, html.light .frost-card.program-block-
 
 /* Dark mode: every delete button is solid red with white text. */
 html:not(.light) .history-delete-btn { background: hsl(var(--negative)) !important; border-color: transparent !important; color: #fff !important; }
+
+/* Settings has no quick action: the + slot collapses and the tabs widen into its space (and back). */
+@media (width < 640px) {
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {transition:flex-grow var(--nav-motion),margin-left var(--nav-motion),opacity 200ms ease,transform var(--nav-motion);}
+ .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-hidden {flex-grow:0;margin-left:-2px;opacity:0;transform:scale(.6);pointer-events:none;overflow:hidden;}
+ .mobile-bottom-nav .mobile-nav-pill {transition:margin var(--nav-motion);}
+ /* Shrink by exactly the + slot (one unit + its gap) so tabs keep their size; split both sides to stay centred. */
+ .mobile-bottom-nav .mobile-nav-pill:has(> .mobile-nav-plus.is-hidden) {--nav-unit:calc((100% - 18px)/5.7);margin-inline:calc(((100% - 20px)/6.7 + 2px)/2);}
+}
+@media (prefers-reduced-motion:reduce) {.mobile-bottom-nav .mobile-nav-pill,.mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {transition:none;}}

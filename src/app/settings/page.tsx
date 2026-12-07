@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DoorClosed, Download, Trash2 } from "lucide-react";
+import { DoorClosed, Plus, Trash2 } from "lucide-react";
+import { Accordion } from "@/components/accordion";
+import { motion, useReducedMotion } from "framer-motion";
+import { addDays, format, isSameDay, startOfWeek } from "date-fns";
 import { deleteOwnAccount } from "@/features/account/repository";
 import { SectionPageLayout } from "@/components/section-page-layout";
 import { ThemeSettings } from "@/components/theme-settings";
@@ -17,8 +20,6 @@ const settingsSections = [
   ["backup", "Backup & restore"],
 ] as const;
 
-const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 export default function Settings() {
@@ -36,10 +37,13 @@ export default function Settings() {
   const shortDate = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const blockEnd = new Date(startYear, startMonth - 1, startDay + totalWeeks * 7 - 1);
   const blockRange = activeProgram ? `${shortDate(new Date(startYear, startMonth - 1, startDay))} – ${shortDate(blockEnd)}` : "";
-  const todayWeekday = new Date().getDay();
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const weekDates = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "delete" | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const [exportOpen, setExportOpen] = useState<"json" | "csv" | "delete" | null>(null);
 
   useEffect(() => {
     const syncSection = () => {
@@ -141,6 +145,35 @@ export default function Settings() {
     }
   }
 
+  const backupRow = (key: "json" | "csv" | "delete", label: string, meta: string, body: React.ReactNode, danger = false) => {
+    const isOpen = exportOpen === key;
+    return (
+      // Inset 6px so the open row's fill has rounded edges; 6px + 14px keeps text on the 20px line.
+      <li key={key} className={`backup-accordion-item mx-1.5 rounded-2xl transition-[background-color] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isOpen ? "is-expanded bg-line/25" : ""}`}>
+        <Accordion
+          open={isOpen}
+          onToggle={() => setExportOpen(isOpen ? null : key)}
+          // Closed: name | subtext | +. Open: subtext drops under the name.
+          triggerClassName={`grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-2 px-3.5 py-3.5 text-left`}
+          header={<>
+            <span className={`col-start-1 row-start-1 text-xs ${danger ? "text-negative" : "text-ink"}`}>{label}</span>
+            {/* Fit-content box (justify-self) so the layout animation moves the text, not an empty track. */}
+            <motion.span
+              layout="position"
+              // Same keyframes under both labels: each toggle replays the blur-to-clear while it moves.
+              variants={{ open: { filter: ["blur(4px)", "blur(0px)"], opacity: [0.5, 1] }, closed: { filter: ["blur(4px)", "blur(0px)"], opacity: [0.5, 1] } }}
+              initial={false}
+              animate={isOpen ? "open" : "closed"}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.65, ease: [0.16, 1, 0.3, 1] }} className={`min-w-0 max-w-full truncate text-xs text-muted ${isOpen ? "col-span-2 col-start-1 row-start-2 mt-0.5 justify-self-start" : "col-start-2 row-start-1 justify-self-end"}`}>{meta}</motion.span>
+            <Plus className={`col-start-3 row-start-1 h-4 w-4 shrink-0 text-ink transition-transform duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isOpen ? "rotate-45" : ""}`} strokeWidth={1.8} aria-hidden="true" />
+          </>}
+        >
+          <div className="px-3.5 pb-3.5">{body}</div>
+        </Accordion>
+      </li>
+    );
+  };
+
   return (
     <SectionPageLayout
       eyebrow="Settings"
@@ -163,12 +196,12 @@ export default function Settings() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-sm text-ink">{activeProgram?.name ?? "—"}</p>
-                <p className="mt-1 text-xs text-muted">
+                <p className="mb-6 mt-1 text-xs text-muted">
                   {planLoading || activeVersion == null ? "Loading…" : `Version ${activeVersion} · ${blockRange}`}
                 </p>
               </div>
             </div>
-            <span className="mt-4 block h-1.5 overflow-hidden rounded-full bg-purple/15">
+            <span className="block h-1.5 overflow-hidden rounded-full bg-purple/15">
               <span className="bar-grow block h-full rounded-full bg-purple" style={{ width: `${blockProgress * 100}%` }} />
             </span>
             <div className="mt-2 flex justify-between text-xs tabular-nums text-muted">
@@ -178,20 +211,27 @@ export default function Settings() {
           </div>
           {activeProgram && (
             <div className="max-w-xl">
-              <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Weekly schedule</h3>
-              {/* Same card and row styling as Account details. */}
-              <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
-                {WEEK_ORDER.map((weekday) => {
-                  const day = Object.values(activeProgram.days).find((entry) => entry.weekdays.includes(weekday) && !entry.isRestDay);
+              <h3 className="mb-5 mt-8 pl-[10px] text-xs font-medium text-ink">Weekly schedule</h3>
+              <ul className="space-y-2">
+                {weekDates.map((date) => {
+                  // Each date follows the plan active on it, so browsing across a plan change stays correct.
+                  const day = Object.values(current(date)?.days ?? {}).find((entry) => entry.weekdays.includes(date.getDay()) && !entry.isRestDay);
                   const sets = day?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
+                  const isToday = isSameDay(date, new Date());
                   return (
-                    <li key={weekday} className="px-5 py-3.5">
-                      <div className="flex items-center justify-between gap-4">
-                        <span className={`min-w-0 truncate text-xs ${day ? "text-ink" : "text-muted"}`}>
-                          {day ? <>{day.label} <span className="text-muted">· {day.exercises.length} exercises · {sets} sets</span></> : "Rest"}
-                        </span>
-                        <span className={`shrink-0 text-xs ${weekday === todayWeekday ? "text-positive" : "text-muted"}`}>{WEEKDAY_NAMES[weekday]}</span>
-                      </div>
+                    <li key={date.toISOString()} className="flex items-center gap-3">
+                      <span className={`flex w-12 shrink-0 flex-col items-center ${isToday ? "text-positive" : "text-muted"}`}>
+                        <span className="text-xs uppercase">{format(date, "EEE")}</span>
+                        <span className={`text-xs tabular-nums ${isToday ? "" : "text-ink"}`}>{format(date, "d")}</span>
+                      </span>
+                      {day ? (
+                        <div className={`min-w-0 flex-1 rounded-2xl px-4 py-3 ${isToday ? "bg-positive/15" : "flat-card frost-card"}`}>
+                          <p className={`truncate text-xs ${isToday ? "text-positive" : "text-ink"}`}>{day.label}</p>
+                          <p className="mt-0.5 text-xs text-muted">{day.exercises.length} exercises · {sets} sets</p>
+                        </div>
+                      ) : (
+                        <p className="min-w-0 flex-1 px-4 py-3 text-xs text-muted">Rest</p>
+                      )}
                     </li>
                   );
                 })}
@@ -300,21 +340,18 @@ export default function Settings() {
             Export JSON or CSV directly from your Supabase records.
           </p>
           <div className="max-w-xl">
-            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Export</h3>
-            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
-              {([["json", "Export JSON", "Full backup"], ["csv", "Export CSV", "Spreadsheet"]] as const).map(([key, label, meta]) => (
-                <li key={key}>
-                  <button type="button" disabled={busy !== null} onClick={() => void handleExport(key)} className="flex w-full items-center gap-2 px-5 py-3.5 text-left disabled:opacity-60">
-                    <Download className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.8} aria-hidden="true" />
-                    <span className="shrink-0 text-xs text-ink">{busy === key ? "Exporting…" : label}</span>
-                    <span className="ml-auto min-w-0 truncate text-xs text-muted">{meta}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Data</h3>
-            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
-              <li className="px-5 py-3.5">
+            <ul className="mt-3 py-1.5">
+              {([
+                ["json", "Export JSON", "Full backup", "Download all workouts, measurements, and active program data in a JSON file."],
+                ["csv", "Export CSV", "Spreadsheet", "Download workout sets and body measurement records in CSV format for spreadsheets."],
+              ] as const).map(([key, label, meta, description]) => backupRow(key, label, meta, <>
+                <p className="text-xs leading-5 text-muted">{description}</p>
+                <button type="button" disabled={busy !== null} onClick={() => void handleExport(key)} className="history-action-btn mt-3 inline-flex min-h-9 items-center justify-center rounded-full px-4 text-xs font-medium disabled:opacity-60">
+                  {busy === key ? "Exporting…" : label}
+                </button>
+              </>))}
+              {backupRow("delete", "Delete data", "Workouts & measurements", <>
+                <p className="text-xs leading-5 text-muted">Permanently deletes every logged workout and measurement. This cannot be undone.</p>
                 {!confirmDeleteAll ? (
                   <button
                     type="button"
@@ -327,25 +364,19 @@ export default function Settings() {
                       }
                       setConfirmDeleteAll(true);
                     }}
-                    className="flex w-full items-center gap-2 text-left disabled:opacity-60"
+                    className="history-action-btn history-delete-btn mt-3 inline-flex min-h-9 items-center justify-center rounded-full px-4 text-xs font-medium text-negative disabled:opacity-60"
                   >
-                    <Trash2 className="h-4 w-4 shrink-0 text-negative" strokeWidth={1.8} aria-hidden="true" />
-                    <span className="shrink-0 text-xs text-negative">Delete data</span>
-                    <span className="ml-auto min-w-0 truncate text-xs text-muted">Workouts &amp; measurements</span>
+                    Delete data
                   </button>
                 ) : (
-                  <div>
-                    <p className="text-xs text-ink">Delete all data?</p>
-                    <p className="mt-1 text-xs leading-5 text-muted">Permanently deletes every logged workout and measurement. This cannot be undone.</p>
-                    <div className="mt-3 flex gap-2">
-                      <button type="button" disabled={busy !== null} onClick={() => setConfirmDeleteAll(false)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
-                      <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll()} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
-                        {busy === "delete" ? "Deleting…" : "Delete data"}
-                      </button>
-                    </div>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" disabled={busy !== null} onClick={() => setConfirmDeleteAll(false)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
+                    <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll()} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
+                      {busy === "delete" ? "Deleting…" : "Delete data"}
+                    </button>
                   </div>
                 )}
-              </li>
+              </>, true)}
             </ul>
           </div>
         </section>
