@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DoorClosed, Plus, Trash2 } from "lucide-react";
-import { Accordion } from "@/components/accordion";
-import { motion, useReducedMotion } from "framer-motion";
+import { DoorClosed, Download, Trash2 } from "lucide-react";
 import { addDays, format, isSameDay, startOfWeek } from "date-fns";
 import { deleteOwnAccount } from "@/features/account/repository";
 import { SectionPageLayout } from "@/components/section-page-layout";
@@ -11,7 +9,7 @@ import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
-import { toast } from "@/lib/toast";
+import { aboveNav, toast } from "@/lib/toast";
 
 const settingsSections = [
   ["program", "Program"],
@@ -42,8 +40,6 @@ export default function Settings() {
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "delete" | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const [exportOpen, setExportOpen] = useState<"json" | "csv" | "delete" | null>(null);
 
   useEffect(() => {
     const syncSection = () => {
@@ -68,7 +64,8 @@ export default function Settings() {
       setConfirmDeleteAll(false);
       toast.success(
         "All data deleted",
-        `${deleted.workouts} workouts and ${deleted.measurements} measurements removed.`
+        `${deleted.workouts} workouts and ${deleted.measurements} measurements removed.`,
+        aboveNav
       );
       window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success: true } }));
     } catch {
@@ -137,42 +134,13 @@ export default function Settings() {
     setBusy(format);
     try {
       await downloadBackup(format);
-      toast.success("Backup exported", `Downloaded form-export.${format}.`);
+      toast.success("Backup exported", `Downloaded form-export.${format}.`, aboveNav);
     } catch {
       toast.error("Export failed", "Could not export records from Supabase.");
     } finally {
       setBusy(null);
     }
   }
-
-  const backupRow = (key: "json" | "csv" | "delete", label: string, meta: string, body: React.ReactNode, danger = false) => {
-    const isOpen = exportOpen === key;
-    return (
-      // Inset 6px so the open row's fill has rounded edges; 6px + 14px keeps text on the 20px line.
-      <li key={key} className={`backup-accordion-item mx-1.5 rounded-2xl transition-[background-color] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isOpen ? "is-expanded bg-line/25" : ""}`}>
-        <Accordion
-          open={isOpen}
-          onToggle={() => setExportOpen(isOpen ? null : key)}
-          // Closed: name | subtext | +. Open: subtext drops under the name.
-          triggerClassName={`grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-2 px-3.5 py-3.5 text-left`}
-          header={<>
-            <span className={`col-start-1 row-start-1 text-xs ${danger ? "text-negative" : "text-ink"}`}>{label}</span>
-            {/* Fit-content box (justify-self) so the layout animation moves the text, not an empty track. */}
-            <motion.span
-              layout="position"
-              // Same keyframes under both labels: each toggle replays the blur-to-clear while it moves.
-              variants={{ open: { filter: ["blur(4px)", "blur(0px)"], opacity: [0.5, 1] }, closed: { filter: ["blur(4px)", "blur(0px)"], opacity: [0.5, 1] } }}
-              initial={false}
-              animate={isOpen ? "open" : "closed"}
-              transition={reduceMotion ? { duration: 0 } : { duration: 0.65, ease: [0.16, 1, 0.3, 1] }} className={`min-w-0 max-w-full truncate text-xs text-muted ${isOpen ? "col-span-2 col-start-1 row-start-2 mt-0.5 justify-self-start" : "col-start-2 row-start-1 justify-self-end"}`}>{meta}</motion.span>
-            <Plus className={`col-start-3 row-start-1 h-4 w-4 shrink-0 text-ink transition-transform duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isOpen ? "rotate-45" : ""}`} strokeWidth={1.8} aria-hidden="true" />
-          </>}
-        >
-          <div className="px-3.5 pb-3.5">{body}</div>
-        </Accordion>
-      </li>
-    );
-  };
 
   return (
     <SectionPageLayout
@@ -336,22 +304,25 @@ export default function Settings() {
       {active === "backup" && (
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Backup &amp; restore</h2>
-          <p className="max-w-xl px-5 text-xs leading-5 text-muted max-sm:pt-3 sm:mt-3">
-            Export JSON or CSV directly from your Supabase records.
+          <p className="max-w-xl text-xs leading-5 text-muted max-sm:pt-3 sm:mt-3">
+            Export your workouts and measurements as JSON or CSV, or clear all logged data.
           </p>
           <div className="max-w-xl">
-            <ul className="mt-3 py-1.5">
-              {([
-                ["json", "Export JSON", "Full backup", "Download all workouts, measurements, and active program data in a JSON file."],
-                ["csv", "Export CSV", "Spreadsheet", "Download workout sets and body measurement records in CSV format for spreadsheets."],
-              ] as const).map(([key, label, meta, description]) => backupRow(key, label, meta, <>
-                <p className="text-xs leading-5 text-muted">{description}</p>
-                <button type="button" disabled={busy !== null} onClick={() => void handleExport(key)} className="history-action-btn mt-3 inline-flex min-h-9 items-center justify-center rounded-full px-4 text-xs font-medium disabled:opacity-60">
-                  {busy === key ? "Exporting…" : label}
-                </button>
-              </>))}
-              {backupRow("delete", "Delete data", "Workouts & measurements", <>
-                <p className="text-xs leading-5 text-muted">Permanently deletes every logged workout and measurement. This cannot be undone.</p>
+            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Export</h3>
+            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+              {([["json", "Export JSON", "Full backup"], ["csv", "Export CSV", "Spreadsheet"]] as const).map(([key, label, meta]) => (
+                <li key={key}>
+                  <button type="button" disabled={busy !== null} onClick={() => void handleExport(key)} className="flex w-full items-center gap-2 px-5 py-3.5 text-left disabled:opacity-60">
+                    <Download className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="shrink-0 text-xs text-ink">{busy === key ? "Exporting…" : label}</span>
+                    <span className="ml-auto min-w-0 truncate text-xs text-muted">{meta}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Data</h3>
+            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+              <li className="px-5 py-3.5">
                 {!confirmDeleteAll ? (
                   <button
                     type="button"
@@ -364,19 +335,25 @@ export default function Settings() {
                       }
                       setConfirmDeleteAll(true);
                     }}
-                    className="history-action-btn history-delete-btn mt-3 inline-flex min-h-9 items-center justify-center rounded-full px-4 text-xs font-medium text-negative disabled:opacity-60"
+                    className="flex w-full items-center gap-2 text-left disabled:opacity-60"
                   >
-                    Delete data
+                    <Trash2 className="h-4 w-4 shrink-0 text-negative" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="shrink-0 text-xs text-negative">Delete data</span>
+                    <span className="ml-auto min-w-0 truncate text-xs text-muted">Workouts &amp; measurements</span>
                   </button>
                 ) : (
-                  <div className="mt-3 flex gap-2">
-                    <button type="button" disabled={busy !== null} onClick={() => setConfirmDeleteAll(false)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
-                    <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll()} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
-                      {busy === "delete" ? "Deleting…" : "Delete data"}
-                    </button>
+                  <div>
+                    <p className="text-xs text-ink">Delete all data?</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">Permanently deletes every logged workout and measurement. This cannot be undone.</p>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" disabled={busy !== null} onClick={() => setConfirmDeleteAll(false)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
+                      <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll()} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
+                        {busy === "delete" ? "Deleting…" : "Delete data"}
+                      </button>
+                    </div>
                   </div>
                 )}
-              </>, true)}
+              </li>
             </ul>
           </div>
         </section>
