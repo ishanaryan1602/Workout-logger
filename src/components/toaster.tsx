@@ -179,24 +179,22 @@ export function Toaster() {
   const standard = items.filter((item) => item.placement !== "above-nav");
   const aboveNav = items.filter((item) => item.placement === "above-nav");
 
+  // Both stacks sit above the mobile navbar; only the card style differs by placement.
+  // Inset 8px more than .mobile-bottom-nav (16px) on each side so it stays narrower than the navbar; 72px = nav height (63px) + 8px gap.
+  const viewport =
+    "pointer-events-none fixed left-[max(24px,env(safe-area-inset-left))] right-[max(24px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] z-[90] flex flex-col gap-2 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[23rem]";
+
   return (
     <>
       {standard.length > 0 && (
-        <div
-          aria-label="Notifications"
-          className="pointer-events-none fixed inset-x-4 bottom-4 z-[90] flex flex-col gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem]"
-        >
+        <div aria-label="Notifications" className={viewport}>
           {standard.map((item) => (
             <ToastCard key={item.id} item={item} />
           ))}
         </div>
       )}
       {aboveNav.length > 0 && (
-        // Inset 8px more than .mobile-bottom-nav (16px) on each side so it stays narrower than the navbar; 72px = nav height (63px) + 8px gap.
-        <div
-          aria-label="Notifications"
-          className="pointer-events-none fixed left-[max(24px,env(safe-area-inset-left))] right-[max(24px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] z-[90] flex flex-col gap-2 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[23rem]"
-        >
+        <div aria-label="Notifications" className={viewport}>
           {aboveNav.map((item) => (
             <ToastCard key={item.id} item={item} />
           ))}

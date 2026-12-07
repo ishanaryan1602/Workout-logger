@@ -38,10 +38,11 @@ function slideFooter(actions: HTMLDivElement | null, showFinish: boolean, instan
 }
 
 function DashboardSet({
-  number, exerciseName, saved, previous, busy, onType,
+  number, exerciseName, weightUnit, saved, previous, busy, onType,
 }: {
   number: number;
   exerciseName: string;
+  weightUnit?: string;
   saved?: LoggedSet;
   previous?: LoggedSet;
   busy: boolean;
@@ -59,6 +60,7 @@ function DashboardSet({
       <GlassSetCells
         label={`${exerciseName} set ${number}`}
         values={values}
+        weightUnit={weightUnit}
         placeholders={{ weight: previous?.weight.toString(), reps: previous?.repetitions.toString() }}
         disabled={busy}
         onChange={(change) => {
@@ -333,6 +335,7 @@ export function DashboardWorkout({
                 <GlassTableCard
                   columns={2}
                   style={revealStyle}
+                  className="flat-card"
                   footer={finisher && (
                     <p className="border-t border-line/55 px-4 py-2.5 text-xs leading-5 text-caution">{finisher}</p>
                   )}
@@ -344,6 +347,7 @@ export function DashboardWorkout({
                       key={`${draft.id}-${exercise.exerciseId}-${number}`}
                       number={number}
                       exerciseName={exerciseName}
+                      weightUnit={programExercise?.unit}
                       saved={saved}
                       previous={previous.get(exercise.exerciseId)?.get(number)}
                       busy={busy || paused}

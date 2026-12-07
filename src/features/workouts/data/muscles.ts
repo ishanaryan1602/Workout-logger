@@ -48,6 +48,7 @@ const exerciseMuscles: Record<string, MuscleGroup[]> = {
   "cuffed-cable-lateral-raise": ["shoulders"],
   "overhead-cable-triceps-extension": ["triceps"],
   "machine-seated-crunch": ["abs"],
+  "hip-thrust": ["glutes", "hamstrings"],
 };
 
 const exerciseTargets: Record<string, MuscleTarget[]> = {
@@ -85,6 +86,7 @@ const exerciseTargets: Record<string, MuscleTarget[]> = {
   "cuffed-cable-lateral-raise": [{ id: "deltoids" }],
   "overhead-cable-triceps-extension": [{ group: "triceps" }],
   "machine-seated-crunch": [{ group: "abs" }],
+  "hip-thrust": [{ group: "glutes" }, { group: "hamstrings" }],
 };
 
 export function muscleGroupsForExercises(exercises: Pick<ExerciseTemplate, "id">[]) {

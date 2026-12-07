@@ -281,7 +281,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                             </div>
                           ) : null}
                         </td>
-                        <GlassSetCells label={`${exercise.name} set ${index + 1}`} values={{ weight: row.weight, reps: row.reps, rir: row.rir }} onChange={(change) => updateSet(exercise.id, index, change)} />
+                        <GlassSetCells label={`${exercise.name} set ${index + 1}`} values={{ weight: row.weight, reps: row.reps, rir: row.rir }} weightUnit={exercise.unit} onChange={(change) => updateSet(exercise.id, index, change)} />
                       </GlassTableRow>
                     );
                   })}

@@ -1,7 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root { --ink: 210 40% 98%; --paper: 0 0% 0%; --panel: 0 0% 10%; --muted: 215 14% 66%; --line: 0 0% 18%; --positive: 151 55% 50%; --caution: 37 92% 58%; --negative: 0 100% 65.56%; --amber: 37 92% 58%; --cyan: 194 92% 62%; --purple: 199 89% 58%; --font-geist: "Poppins", ui-sans-serif, sans-serif; }
+:root { --ink: 210 40% 98%; --paper: 0 0% 0%; --panel: 0 0% 10%; --muted: 215 14% 66%; --line: 0 0% 18%; --positive: 151 55% 50%; --caution: 37 92% 58%; --negative: 3 100% 61%; --amber: 37 92% 58%; --cyan: 194 92% 62%; --purple: 199 89% 58%; --font-geist: "Poppins", ui-sans-serif, sans-serif; }
 html.light { --ink: 0 0% 11%; --paper: 0 0% 100%; --panel: 0 0% 95%; --muted: 0 0% 43%; --line: 0 0% 84%; --positive: 151 55% 38%; --caution: 37 84% 44%; --negative: 0 68% 48%; --amber: 37 92% 52%; --cyan: 192 84% 44%; --purple: 199 89% 45%; }
 html[data-accent="purple"] { --purple: 292 84% 64%; } html[data-accent="orchid"] { --purple: 292 84% 64%; } html[data-accent="blue"] { --purple: 199 89% 58%; } html.light[data-accent="blue"] { --purple: 199 89% 45%; } html[data-accent="red"] { --purple: 199 89% 58%; } html.light[data-accent="red"] { --purple: 199 89% 45%; } html[data-accent="orange"] { --purple: 38 92% 50%; } html[data-accent="yellow"] { --purple: 48 96% 53%; } html[data-accent="green"] { --purple: 142 71% 45%; } html[data-accent="emerald"] { --purple: 160 84% 39%; }
 html[data-font="poppins"] { --font-geist: "Poppins", ui-sans-serif, sans-serif; } html[data-font="inter"] { --font-geist: "Inter", ui-sans-serif, sans-serif; } html[data-font="roboto"] { --font-geist: "Roboto", ui-sans-serif, sans-serif; }
@@ -1633,6 +1633,8 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
  html:not(.light) .mobile-nav-confirm-content button,
  html:not(.light) .mobile-nav-date-cancel {background:hsl(var(--line)/.55);color:hsl(var(--ink));}
  html:not(.light) .mobile-nav-confirm-content button:last-child {background:hsl(var(--negative)/.24);}
+ html:not(.light) .mobile-nav-confirm-content:not(.mobile-nav-remind-content) button:last-child {background:hsl(var(--negative));}
+ html:not(.light) .mobile-nav-confirm-content:not(.mobile-nav-remind-content) button:last-child .text-negative {color:#fff;}
 }
 @media (prefers-reduced-motion:reduce) {
  .mobile-nav-pill {transition:none;}
@@ -1904,3 +1906,6 @@ html body .mobile-section-menu:not(.mobile-signout-menu) > button { align-items:
 
 /* Settings > Program: active block card, light mode only (flat tint, no shadow). */
 html.light .frost-card.program-block-card, html.light .frost-card.program-block-card:hover { background-color: #c8c8c838 !important; box-shadow: none !important; }
+
+/* Dark mode: every delete button is solid red with white text. */
+html:not(.light) .history-delete-btn { background: hsl(var(--negative)) !important; border-color: transparent !important; color: #fff !important; }

@@ -39,6 +39,7 @@ const purposes: Record<string, string> = {
   "leg-curl": "Targets the hamstrings by bending the knee. Keep your hips steady and control the return.",
   "cuffed-cable-lateral-raise": "Targets the side delts. The cuff keeps cable tension on the arm without requiring a grip.",
   "reverse-pec-deck": "Targets the rear delts and upper back. Keep your chest supported as you open your arms.",
+  "hip-thrust": "Targets the glutes. Drive through your heels, lock out your hips without arching your lower back, and lower under control.",
   "romanian-deadlift": "Targets the hamstrings and glutes. Hinge at your hips with soft knees and lower under control.",
 };
 
@@ -73,6 +74,7 @@ const targets: Record<string, string[]> = {
   "leg-curl": ["Hamstrings"],
   "cuffed-cable-lateral-raise": ["Lateral delts"],
   "reverse-pec-deck": ["Rear delts", "Upper back"],
+  "hip-thrust": ["Glutes", "Hamstrings"],
   "romanian-deadlift": ["Hamstrings", "Glutes", "Lower back"],
 };
 

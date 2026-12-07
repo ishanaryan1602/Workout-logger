@@ -22,13 +22,13 @@ const SET_ROW_CLASS = "flex min-h-11 items-center justify-center gap-1 min-[1281
 const SET_UNIT_CLASS = "-ml-px mt-1 text-[10px] text-muted";
 
 /** One logged value of a set, read-only. */
-export function GlassSetValue({ field, value }: { field: SetField; value?: number }) {
+export function GlassSetValue({ field, value, weightUnit }: { field: SetField; value?: number; weightUnit?: string }) {
   return (
     <td className="px-1 py-2.5 sm:px-2">
       {value != null && (
         <div className={SET_ROW_CLASS}>
           <span className="font-sans text-lg tabular-nums text-ink">{value}</span>
-          <span className={SET_UNIT_CLASS}>{SET_FIELDS[field].unit}</span>
+          <span className={SET_UNIT_CLASS}>{field === "weight" && weightUnit ? weightUnit : SET_FIELDS[field].unit}</span>
         </div>
       )}
     </td>
@@ -36,7 +36,7 @@ export function GlassSetValue({ field, value }: { field: SetField; value?: numbe
 }
 
 /** The input cells of one set row, shared by the log session, edit session and dashboard logger. */
-export function GlassSetCells({ label, values, onChange, disabled, placeholders }: {
+export function GlassSetCells({ label, values, onChange, disabled, placeholders, weightUnit }: {
   label: string;
   /** Only the fields given get a cell. */
   values: Partial<Record<SetField, string>>;
@@ -44,9 +44,13 @@ export function GlassSetCells({ label, values, onChange, disabled, placeholders 
   disabled?: boolean;
   /** Replaces the default kg / reps hint. */
   placeholders?: Partial<Record<SetField, string>>;
+  /** Replaces "kg" on the weight cell, e.g. "plates" for plate-stacked machines. */
+  weightUnit?: string;
 }) {
   return (Object.keys(SET_FIELDS) as SetField[]).filter((field) => values[field] !== undefined).map((field) => {
-    const { label: fieldLabel, unit, ...input } = SET_FIELDS[field];
+    const { label: defaultLabel, unit: defaultUnit, ...input } = SET_FIELDS[field];
+    const unit = field === "weight" && weightUnit ? weightUnit : defaultUnit;
+    const fieldLabel = field === "weight" && weightUnit ? `weight in ${weightUnit}` : defaultLabel;
     const hint = placeholders?.[field] ?? "0";
     return (
       <td key={field} className="px-1 py-2.5 sm:px-2">

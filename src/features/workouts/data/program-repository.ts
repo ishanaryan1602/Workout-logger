@@ -11,6 +11,8 @@ export type ProgramExercise = {
   repRange?: string;
   notes?: string;
   finisher?: string;
+  /** Weight label for this exercise; kg when absent. */
+  unit?: "kg" | "plates";
   catalog?: ExerciseCatalogRow;
 };
 
@@ -40,6 +42,7 @@ type ProgramExerciseRow = {
   rep_range: string | null;
   notes: string | null;
   finisher: string | null;
+  unit?: "kg" | "plates" | null;
   sort_order: number;
   exercises: ExerciseCatalogRow | ExerciseCatalogRow[] | null;
 };
@@ -118,6 +121,7 @@ function mapRows(rows: ProgramVersionRow[]): WorkoutProgram[] {
               repRange: exercise.rep_range ?? undefined,
               notes: exercise.notes ?? undefined,
               finisher: exercise.finisher ?? undefined,
+              unit: exercise.unit ?? undefined,
               catalog: catalog ?? undefined,
             };
           }),
@@ -137,7 +141,7 @@ export async function loadWorkoutPrograms(): Promise<WorkoutProgram[]> {
   if (!isSupabaseConfigured()) return localWorkoutPrograms();
   if (plansPromise) return plansPromise;
   plansPromise = (async () => {
-    const exercises = "workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, sort_order, exercises(id, name, description, body_part, category, difficulty, mechanic, force, equipment, met, primary_muscles, secondary_muscles))";
+    const exercises = "workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, unit, sort_order, exercises(id, name, description, body_part, category, difficulty, mechanic, force, equipment, met, primary_muscles, secondary_muscles))";
     const select = (extra: string) => getSupabaseClient()
       .from("workout_program_versions")
       .select(`version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, ${extra}${exercises})`)

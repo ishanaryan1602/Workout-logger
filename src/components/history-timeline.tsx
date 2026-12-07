@@ -415,7 +415,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                   Cancel
                 </button>
               </Dialog.Close>
-              <button type="button" disabled={deleting} onClick={() => void confirmDelete()} className="min-h-10 rounded-xl border border-negative/40 bg-negative/15 px-4 text-sm font-medium text-negative hover:bg-negative/25 disabled:opacity-60">
+              <button type="button" disabled={deleting} onClick={() => void confirmDelete()} className="history-delete-btn min-h-10 rounded-xl border border-negative/40 bg-negative/15 px-4 text-sm font-medium text-negative hover:bg-negative/25 disabled:opacity-60">
                 {deleting ? <span data-mobile-route-loading="true" className="hidden sm:inline">Deleting…</span> : "Confirm"}
               </button>
             </div>
@@ -699,14 +699,14 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                               {inlineError && <p role="alert" className="mt-2 text-xs text-negative">{inlineError}</p>}
                               <div className="mt-4 flex justify-end gap-2">
                                 <button type="button" disabled={inlineDeleting} className="card-btn-secondary rounded-xl px-4 py-2 text-xs" onClick={() => { setInlineConfirm(null); setInlineError(""); }}>Cancel</button>
-                                <button type="button" disabled={inlineDeleting} className="rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={async () => { if (inlineDeleting) return; setInlineDeleting(true); setInlineError(""); try { await deleteItem(item.id); setItems(current => current.filter(record => record.id !== item.id)); setExpandedId(null); setInlineConfirm(null); } catch { setInlineError("Could not delete this entry. Please try again."); } finally { setInlineDeleting(false); } }}>{inlineDeleting ? "Deleting…" : "Confirm"}</button>
+                                <button type="button" disabled={inlineDeleting} className="history-delete-btn rounded-xl border border-negative/40 bg-negative/15 px-4 py-2 text-xs text-negative" onClick={async () => { if (inlineDeleting) return; setInlineDeleting(true); setInlineError(""); try { await deleteItem(item.id); setItems(current => current.filter(record => record.id !== item.id)); setExpandedId(null); setInlineConfirm(null); } catch { setInlineError("Could not delete this entry. Please try again."); } finally { setInlineDeleting(false); } }}>{inlineDeleting ? "Deleting…" : "Confirm"}</button>
                               </div>
                             </div></div></div>
                             <div className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${inlineConfirm === item.id ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`} inert={inlineConfirm === item.id}>
                               <div className="min-h-0 overflow-hidden -mx-2 px-2"><div className="history-inline-content grid grid-cols-3 gap-2">
                               <Link href={(mobileEditHref ?? action.href) as Route} className="card-btn-secondary !shadow-none flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">Edit</Link>
                               <Link href={(viewHref ?? action.href) as Route} className="card-btn-secondary !shadow-none flex min-h-11 items-center justify-center rounded-xl px-2 py-3 text-xs">View</Link>
-                              <button type="button" className="min-h-11 !shadow-none rounded-xl border border-negative/40 bg-negative/15 px-2 py-3 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete</button>
+                              <button type="button" className="history-delete-btn min-h-11 !shadow-none rounded-xl border border-negative/40 bg-negative/15 px-2 py-3 text-xs text-negative" onClick={() => { setInlineError(""); setInlineConfirm(item.id); }}>Delete</button>
                             </div></div></div>
                           </div>
                         </div>

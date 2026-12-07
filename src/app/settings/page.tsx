@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DoorClosed, Plus } from "lucide-react";
-import { Accordion } from "@/components/accordion";
+import { DoorClosed, Download, Trash2 } from "lucide-react";
+import { deleteOwnAccount } from "@/features/account/repository";
 import { SectionPageLayout } from "@/components/section-page-layout";
-import Link from "next/link";
 import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
@@ -25,6 +24,7 @@ const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { mo
 export default function Settings() {
   const { user, configured, signOut } = useAuth();
   const [signOutStep, setSignOutStep] = useState<"idle" | "confirm" | "busy">("idle");
+  const [deleteStep, setDeleteStep] = useState<"idle" | "confirm" | "busy">("idle");
   const { current, loading: planLoading } = useWorkoutProgram();
   const activeProgram = current(new Date());
   const activeVersion = activeProgram?.version;
@@ -39,7 +39,6 @@ export default function Settings() {
   const todayWeekday = new Date().getDay();
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "delete" | null>(null);
-  const [backupExpanded, setBackupExpanded] = useState<"json" | "csv" | "delete" | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
 
   useEffect(() => {
@@ -76,10 +75,50 @@ export default function Settings() {
     }
   }
 
+  const navResult = (success: boolean) =>
+    window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success } }));
+
+  async function handleSignOut() {
+    try {
+      await signOut();
+      navResult(true);
+    } catch {
+      toast.error("Sign out failed", "Please try again.");
+      setSignOutStep("idle");
+      navResult(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    try {
+      await deleteOwnAccount();
+    } catch {
+      toast.error("Delete failed", "Your account was not deleted. Try again.");
+      setDeleteStep("idle");
+      navResult(false);
+      return;
+    }
+    navResult(true);
+    // The account is gone server-side; clearing the local session may still report an error.
+    try { await signOut(); } catch { /* already signed out */ }
+  }
+
+  // On mobile the nav morphs into the confirm prompt, like other deletes.
+  function confirmAction(id: "__sign_out__" | "__delete_account__", fallback: () => void) {
+    if (!window.matchMedia("(width < 640px)").matches) return fallback();
+    window.dispatchEvent(new CustomEvent("form:open-history-delete", {
+      detail: id === "__sign_out__"
+        ? { id, message: "Sign out of this device?", note: "You can sign back in anytime.", confirmLabel: "Sign out", busyLabel: "Signing out…" }
+        : { id, message: "Delete your account?", note: "All workouts and measurements are deleted. This cannot be undone.", confirmLabel: "Delete account", busyLabel: "Deleting…" },
+    }));
+  }
+
   useEffect(() => {
     const onConfirm = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== "__delete_all_data__") return;
-      void handleDeleteAll();
+      const id = (event as CustomEvent<string>).detail;
+      if (id === "__delete_all_data__") void handleDeleteAll();
+      if (id === "__sign_out__") void handleSignOut();
+      if (id === "__delete_account__") void handleDeleteAccount();
     };
     window.addEventListener("form:confirm-history-delete", onConfirm);
     return () => window.removeEventListener("form:confirm-history-delete", onConfirm);
@@ -120,16 +159,16 @@ export default function Settings() {
             Your active training plan and its current block. Workout templates remain versioned so
             past sessions keep their original structure.
           </p>
-          <div className="program-block-card flat-card frost-card mt-4 max-w-xl rounded-[1.5rem] p-5 sm:mt-6">
+          <div className="program-block-card flat-card frost-card mt-4 max-w-xl rounded-[1.75rem] px-5 py-4 sm:mt-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-xl font-medium tracking-tight text-ink">{activeProgram?.name ?? "—"}</p>
+                <p className="truncate text-sm text-ink">{activeProgram?.name ?? "—"}</p>
                 <p className="mt-1 text-xs text-muted">
                   {planLoading || activeVersion == null ? "Loading…" : `Version ${activeVersion} · ${blockRange}`}
                 </p>
               </div>
             </div>
-            <span className="mt-5 block h-1.5 overflow-hidden rounded-full bg-purple/15">
+            <span className="mt-4 block h-1.5 overflow-hidden rounded-full bg-purple/15">
               <span className="bar-grow block h-full rounded-full bg-purple" style={{ width: `${blockProgress * 100}%` }} />
             </span>
             <div className="mt-2 flex justify-between text-xs tabular-nums text-muted">
@@ -138,24 +177,21 @@ export default function Settings() {
             </div>
           </div>
           {activeProgram && (
-            <div className="mt-7 max-w-xl">
-              <p className="mb-2 px-1 text-xs font-medium text-muted">Weekly schedule</p>
-              <ul className="space-y-1.5">
+            <div className="max-w-xl">
+              <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Weekly schedule</h3>
+              {/* Same card and row styling as Account details. */}
+              <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
                 {WEEK_ORDER.map((weekday) => {
                   const day = Object.values(activeProgram.days).find((entry) => entry.weekdays.includes(weekday) && !entry.isRestDay);
-                  const isToday = weekday === todayWeekday;
-                  const rowClass = "flat-card frost-card flex items-center gap-3 rounded-2xl px-4 py-3";
                   const sets = day?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
-                  const content = (
-                    <>
-                      <span className={`w-9 text-xs font-medium ${isToday ? "text-positive" : "text-muted"}`}>{WEEKDAY_NAMES[weekday]}</span>
-                      <span className={`min-w-0 flex-1 truncate text-sm ${day ? "font-medium text-ink" : "text-muted"}`}>{day?.label ?? "Rest"}</span>
-                      {day && <span className="shrink-0 text-xs tabular-nums text-muted">{day.exercises.length} exercises · {sets} sets</span>}
-                    </>
-                  );
                   return (
-                    <li key={weekday}>
-                      {day ? <Link href={`/workouts/${day.dayKey}/details`} className={rowClass}>{content}</Link> : <div className={rowClass}>{content}</div>}
+                    <li key={weekday} className="px-5 py-3.5">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className={`min-w-0 truncate text-xs ${day ? "text-ink" : "text-muted"}`}>
+                          {day ? <>{day.label} <span className="text-muted">· {day.exercises.length} exercises · {sets} sets</span></> : "Rest"}
+                        </span>
+                        <span className={`shrink-0 text-xs ${weekday === todayWeekday ? "text-positive" : "text-muted"}`}>{WEEKDAY_NAMES[weekday]}</span>
+                      </div>
                     </li>
                   );
                 })}
@@ -168,58 +204,81 @@ export default function Settings() {
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Account</h2>
           {configured && user ? (
-            <div className="mt-4 max-w-xl space-y-3 sm:mt-6">
-              <div className="flat-card frost-card flex items-center gap-4 rounded-[1.5rem] p-5">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-purple/15 text-xl uppercase text-purple" aria-hidden="true">{(user.email ?? "?").charAt(0)}</span>
+            <div className="mt-4 max-w-xl sm:mt-6">
+              <div className="flat-card frost-card flex items-center gap-4 rounded-[1.75rem] px-5 py-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-purple/15 text-[20px] lowercase text-purple" aria-hidden="true">{(user.email ?? "?").charAt(0)}</span>
                 <div className="min-w-0">
-                  <p className="truncate text-base text-ink">{user.email}</p>
+                  <p className="truncate text-sm text-ink">{user.email}</p>
                   <p className="mt-0.5 text-xs text-muted">Signed in on this device</p>
                 </div>
               </div>
-              <ul className="flat-card frost-card divide-y divide-muted/15 overflow-hidden rounded-2xl">
+              <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Account details</h3>
+              <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
                 {([
                   ["Member since", user.created_at ? longDate(user.created_at) : "—"],
                   ["Last sign-in", user.last_sign_in_at ? longDate(user.last_sign_in_at) : "—"],
                   ["Sign-in method", "Email & password"],
                 ] as const).map(([label, value]) => (
-                  <li key={label} className="flex items-center justify-between gap-4 px-4 py-3.5">
+                  <li key={label} className="flex items-center justify-between gap-4 px-5 py-3.5">
                     <span className="shrink-0 text-xs text-muted">{label}</span>
-                    <span className="min-w-0 truncate text-sm text-ink">{value}</span>
+                    <span className="min-w-0 truncate text-xs text-ink">{value}</span>
                   </li>
                 ))}
               </ul>
-              <div className="flat-card frost-card rounded-2xl p-4">
+              <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Actions</h3>
+              <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+                <li className="px-5 py-3.5">
                 {signOutStep === "idle" ? (
-                  <button type="button" onClick={() => setSignOutStep("confirm")} className="flex w-full items-center gap-3 text-left">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-negative/10 text-negative"><DoorClosed className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" /></span>
-                    <span className="min-w-0">
-                      <span className="block text-sm text-negative">Sign out</span>
-                      <span className="block text-xs text-muted">End your session on this device</span>
-                    </span>
+                  <button type="button" onClick={() => confirmAction("__sign_out__", () => setSignOutStep("confirm"))} className="flex w-full items-center gap-2 text-left">
+                    <DoorClosed className="h-4 w-4 shrink-0 text-negative" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="shrink-0 text-xs text-negative">Sign out</span>
+                    <span className="ml-auto min-w-0 truncate text-xs text-muted">On this device</span>
                   </button>
                 ) : (
                   <div>
-                    <p className="text-sm text-ink">Sign out of this device?</p>
+                    <p className="text-xs text-ink">Sign out of this device?</p>
                     <div className="mt-3 flex gap-2">
-                      <button type="button" disabled={signOutStep === "busy"} onClick={() => setSignOutStep("idle")} className="h-10 flex-1 rounded-xl bg-muted/10 text-sm font-medium text-ink disabled:opacity-60">Cancel</button>
+                      <button type="button" disabled={signOutStep === "busy"} onClick={() => setSignOutStep("idle")} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
                       <button
                         type="button"
                         disabled={signOutStep === "busy"}
-                        onClick={async () => {
-                          setSignOutStep("busy");
-                          try { await signOut(); } catch { toast.error("Sign out failed", "Please try again."); setSignOutStep("idle"); }
-                        }}
-                        className="h-10 flex-1 rounded-xl bg-negative text-sm font-medium text-white disabled:opacity-60"
+                        onClick={() => { setSignOutStep("busy"); void handleSignOut(); }}
+                        className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60"
                       >
                         {signOutStep === "busy" ? "Signing out…" : "Sign out"}
                       </button>
                     </div>
                   </div>
                 )}
-              </div>
+                </li>
+                <li className="px-5 py-3.5">
+                {deleteStep === "idle" ? (
+                  <button type="button" onClick={() => confirmAction("__delete_account__", () => setDeleteStep("confirm"))} className="flex w-full items-center gap-2 text-left">
+                    <Trash2 className="h-4 w-4 shrink-0 text-negative" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="shrink-0 text-xs text-negative">Delete account</span>
+                  </button>
+                ) : (
+                  <div>
+                    <p className="text-xs text-ink">Delete your account?</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">All workouts and measurements are deleted for good. This cannot be undone — export a backup first if you want to keep them.</p>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" disabled={deleteStep === "busy"} onClick={() => setDeleteStep("idle")} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
+                      <button
+                        type="button"
+                        disabled={deleteStep === "busy"}
+                        onClick={() => { setDeleteStep("busy"); void handleDeleteAccount(); }}
+                        className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60"
+                      >
+                        {deleteStep === "busy" ? "Deleting…" : "Delete account"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                </li>
+              </ul>
             </div>
           ) : (
-            <p className="mt-6 text-sm text-muted">Not signed in.</p>
+            <p className="mt-6 text-xs text-muted">Not signed in.</p>
           )}
         </section>
       )}
@@ -237,138 +296,57 @@ export default function Settings() {
       {active === "backup" && (
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Backup &amp; restore</h2>
-          <p className="sm:mt-3 max-w-lg text-sm leading-6 text-muted">
+          <p className="max-w-xl px-5 text-xs leading-5 text-muted max-sm:pt-3 sm:mt-3">
             Export JSON or CSV directly from your Supabase records.
           </p>
-          <div className="mt-6 max-w-xl space-y-1.5">
-            {(
-              [
-                {
-                  key: "json",
-                  title: "Export JSON",
-                  meta: "Full backup",
-                  description: "Download all workouts, measurements, and active program data in a JSON file.",
-                  actionLabel: busy === "json" ? "Exporting…" : "Export JSON",
-                  destructive: false,
-                  onAction: () => void handleExport("json"),
-                },
-                {
-                  key: "csv",
-                  title: "Export CSV",
-                  meta: "Spreadsheet",
-                  description: "Download workout sets and body measurement records in CSV format for spreadsheets.",
-                  actionLabel: busy === "csv" ? "Exporting…" : "Export CSV",
-                  destructive: false,
-                  onAction: () => void handleExport("csv"),
-                },
-                {
-                  key: "delete",
-                  title: "Delete data",
-                  meta: "Clear records",
-                  description: "Permanently delete all logged workout sessions and body measurement records.",
-                  actionLabel: busy === "delete" ? "Deleting…" : "Delete data",
-                  destructive: true,
-                  onAction: () => {
-                    if (window.matchMedia("(width < 640px)").matches) {
-                      window.dispatchEvent(
-                        new CustomEvent("form:open-history-delete", {
-                          detail: { id: "__delete_all_data__", message: "Delete all data?" },
-                        })
-                      );
-                      return;
-                    }
-                    setConfirmDeleteAll(true);
-                  },
-                },
-              ] as const
-            ).map((item) => {
-              const isExpanded = backupExpanded === item.key;
-              return (
-                <div
-                  key={item.key}
-                  className={`backup-accordion-item rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                    isExpanded
-                      ? "is-expanded bg-line/25"
-                      : "bg-transparent"
-                  }`}
-                >
-                  <Accordion
-                    open={isExpanded}
-                    onToggle={() => {
-                      setBackupExpanded(isExpanded ? null : item.key);
-                      if (item.key !== "delete") setConfirmDeleteAll(false);
+          <div className="max-w-xl">
+            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Export</h3>
+            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+              {([["json", "Export JSON", "Full backup"], ["csv", "Export CSV", "Spreadsheet"]] as const).map(([key, label, meta]) => (
+                <li key={key}>
+                  <button type="button" disabled={busy !== null} onClick={() => void handleExport(key)} className="flex w-full items-center gap-2 px-5 py-3.5 text-left disabled:opacity-60">
+                    <Download className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="shrink-0 text-xs text-ink">{busy === key ? "Exporting…" : label}</span>
+                    <span className="ml-auto min-w-0 truncate text-xs text-muted">{meta}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Data</h3>
+            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+              <li className="px-5 py-3.5">
+                {!confirmDeleteAll ? (
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => {
+                      // On mobile the nav morphs into the confirm prompt, like other deletes.
+                      if (window.matchMedia("(width < 640px)").matches) {
+                        window.dispatchEvent(new CustomEvent("form:open-history-delete", { detail: { id: "__delete_all_data__", message: "Delete all data?" } }));
+                        return;
+                      }
+                      setConfirmDeleteAll(true);
                     }}
-                    triggerClassName="flex min-h-[48px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-ink"
-                    header={
-                      <>
-                        <span className="flex min-w-0 flex-1 items-baseline gap-x-2">
-                          <span className="shrink-0 text-[14px] font-medium text-ink">{item.title}</span>
-                        </span>
-                        <Plus
-                          size={18}
-                          strokeWidth={1.8}
-                          aria-hidden="true"
-                          className={`shrink-0 text-ink transition-transform duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                            isExpanded ? "rotate-45" : ""
-                          }`}
-                        />
-                      </>
-                    }
+                    className="flex w-full items-center gap-2 text-left disabled:opacity-60"
                   >
-                    <div className="px-3.5">
-                      <div className="pb-3.5">
-                        <p
-                          className={`text-xs leading-5 text-muted transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                            isExpanded ? "translate-y-0 opacity-100 delay-[70ms]" : "-translate-y-1.5 opacity-0"
-                          }`}
-                        >
-                          {item.description}
-                        </p>
-                        <div
-                          className={`mt-3 flex gap-2 transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                            isExpanded ? "translate-y-0 opacity-100 delay-[120ms]" : "-translate-y-1 opacity-0"
-                          }`}
-                        >
-                          {item.key === "delete" && confirmDeleteAll ? (
-                            <>
-                              <button
-                                type="button"
-                                disabled={busy !== null}
-                                onClick={() => setConfirmDeleteAll(false)}
-                                className="history-action-btn inline-flex min-h-9 items-center justify-center rounded-full bg-muted/18 px-4 text-xs font-medium text-ink disabled:opacity-60"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="button"
-                                disabled={busy !== null}
-                                onClick={() => void handleDeleteAll()}
-                                className="history-delete-btn inline-flex min-h-9 items-center justify-center rounded-full bg-purple/24 px-4 text-xs font-medium text-negative disabled:opacity-60"
-                              >
-                                {busy === "delete" ? "Deleting…" : "Confirm delete"}
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={busy !== null}
-                              onClick={item.onAction}
-                              className={`${
-                                item.destructive
-                                  ? "history-delete-btn bg-purple/24 text-negative"
-                                  : "history-action-btn bg-muted/18 text-ink"
-                              } inline-flex min-h-9 items-center justify-center rounded-full px-4 text-xs font-medium disabled:opacity-60`}
-                            >
-                              {item.actionLabel}
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                    <Trash2 className="h-4 w-4 shrink-0 text-negative" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="shrink-0 text-xs text-negative">Delete data</span>
+                    <span className="ml-auto min-w-0 truncate text-xs text-muted">Workouts &amp; measurements</span>
+                  </button>
+                ) : (
+                  <div>
+                    <p className="text-xs text-ink">Delete all data?</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">Permanently deletes every logged workout and measurement. This cannot be undone.</p>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" disabled={busy !== null} onClick={() => setConfirmDeleteAll(false)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
+                      <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll()} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
+                        {busy === "delete" ? "Deleting…" : "Delete data"}
+                      </button>
                     </div>
-                  </Accordion>
-                </div>
-              );
-            })}
+                  </div>
+                )}
+              </li>
+            </ul>
           </div>
         </section>
       )}

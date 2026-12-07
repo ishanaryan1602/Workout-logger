@@ -36,6 +36,9 @@ import { notifyRouteNavigation } from "@/lib/route-loader";
 import { useAuth } from "@/components/auth-provider";
 import { Calendar } from "@/components/calendar";
 
+/** A page asks the mobile nav to morph into a confirm prompt; it answers via form:confirm-history-delete. */
+type NavConfirmTarget = { id: string; message: string; note?: string; confirmLabel?: string; busyLabel?: string };
+
 type DropdownEntry = {
   label: string;
   description: string;
@@ -269,7 +272,7 @@ export function TopNav() {
     const timer = window.setTimeout(() => setSettlingFromDelete(false), 250);
     return () => window.clearTimeout(timer);
   }, [settlingFromDelete]);
-  const [historyDeleteTarget, setHistoryDeleteTarget] = useState<{ id: string; message: string } | null>(null);
+  const [historyDeleteTarget, setHistoryDeleteTarget] = useState<NavConfirmTarget | null>(null);
   useEffect(() => {
     const openDate = (event: Event) => {
       const raw = (event as CustomEvent<{ date?: string }> | undefined)?.detail?.date;
@@ -285,7 +288,7 @@ export function TopNav() {
   }, []);
   useEffect(() => {
     const openHistoryDelete = (event: Event) => {
-      const detail = (event as CustomEvent<{ id: string; message: string }>).detail;
+      const detail = (event as CustomEvent<NavConfirmTarget>).detail;
       if (!detail?.id) return;
       setHistoryDeleteTarget(detail);
       setRecordDeleteError(false);
@@ -998,7 +1001,7 @@ export function TopNav() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    This action cannot be undone.
+                    {historyDeleteTarget?.note ?? "This action cannot be undone."}
                   </motion.p>
                   <AnimatePresence initial={false}>
                     {recordDeleteError && (
@@ -1033,7 +1036,7 @@ export function TopNav() {
                       transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                       onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent(measurementRecord ? "form:measurement-record-action" : "form:workout-record-action",{detail:"Delete"}));}}
                     >
-                      <span className="text-negative">{recordDeleteBusy ? "Deleting…" : "Confirm delete"}</span>
+                      <span className="text-negative">{recordDeleteBusy ? historyDeleteTarget?.busyLabel ?? "Deleting…" : historyDeleteTarget?.confirmLabel ?? "Confirm delete"}</span>
                     </motion.button>
                   </div>
                 </div>

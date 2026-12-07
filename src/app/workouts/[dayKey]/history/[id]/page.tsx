@@ -388,10 +388,10 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
                         ) : null}
                       </td>
                       {isEditing ? (
-                          <GlassSetCells label={`${exerciseName} set ${index + 1}`} values={{ weight: draftSet.weight, reps: draftSet.reps, rir: draftSet.rir }} onChange={(change) => updateDraftSet(exercise.exerciseId, index, change)} />
+                          <GlassSetCells label={`${exerciseName} set ${index + 1}`} values={{ weight: draftSet.weight, reps: draftSet.reps, rir: draftSet.rir }} weightUnit={templateItem?.unit} onChange={(change) => updateDraftSet(exercise.exerciseId, index, change)} />
                       ) : savedSet ? (
                         <>
-                          <GlassSetValue field="weight" value={savedSet.weight} />
+                          <GlassSetValue field="weight" value={savedSet.weight} weightUnit={templateItem?.unit} />
                           <GlassSetValue field="reps" value={savedSet.repetitions} />
                           <GlassSetValue field="rir" value={savedSet.actualRIR} />
                         </>
