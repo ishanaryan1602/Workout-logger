@@ -199,25 +199,22 @@ export default function Settings() {
             </div>
           {activeProgram && (
             <>
-              <h3 className="mb-[13px] mt-6 pl-[10px] text-xs font-medium text-ink">Weekly schedule</h3>
-              <ol className="space-y-3">
+              <ol className="mt-6 space-y-3">
                 {weekDates.map((date) => {
                   // Each date follows the plan active on it, so browsing across a plan change stays correct.
                   const day = Object.values(current(date)?.days ?? {}).find((entry) => entry.weekdays.includes(date.getDay()) && !entry.isRestDay);
-                  if (!day) return null;
                   const sets = day?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
                   const parts = [...new Set(day?.exercises.map((exercise) => exercise.catalog?.body_part).filter(Boolean) as string[])];
-                  // Up to three body parts read as a summary; more than that is just noise, so fall back to a count.
-                  const focus = parts.length && parts.length <= 3 ? parts.map(formatCatalogLabel).join(" · ") : `${day?.exercises.length ?? 0} exercises`;
+                  const focus = parts.slice(0, 3).map(formatCatalogLabel).join(" · ") + (parts.length > 3 ? ` +${parts.length - 3} more` : "");
                   const isToday = isSameDay(date, new Date());
                   const done = loggedDays.has(format(date, "yyyy-MM-dd"));
-                  const status = done ? "Done" : isToday ? "Today" : null;
+                  const status = isToday && !done ? "Today" : null;
                   return (
                     <li key={date.toISOString()} aria-current={isToday ? "date" : undefined} className="flex items-center">
                         <div className={`min-w-0 flex-1 rounded-2xl border px-4 py-3 ${isToday && !done ? "border-positive/15 bg-positive/10" : "flat-card frost-card border-transparent"}`}>
                           <p className={`text-xs ${isToday && !done ? "text-positive" : "text-muted"}`}>{format(date, "EEE d")}{status && ` · ${status}`}</p>
-                          <p className="mt-0.5 truncate text-sm font-medium text-ink">{day.label}</p>
-                          <p className="mt-0.5 truncate text-xs text-muted">{focus} · {sets} sets</p>
+                          <p className="mt-0.5 truncate text-sm font-medium text-ink">{day?.label ?? "Rest"}</p>
+                          {day && <><p className="mt-2.5 truncate text-xs text-muted">{focus}</p><p className="mt-[5px] text-xs text-muted">{day.exercises.length} exercises · {sets} sets</p></>}
                         </div>
                     </li>
                   );
