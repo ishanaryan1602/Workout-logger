@@ -462,6 +462,12 @@
       ]
     },
     {
+      "id": "src\\features\\account\\repository.ts",
+      "path": "src\\features\\account\\repository.ts",
+      "type": "Service",
+      "symbols": []
+    },
+    {
       "id": "src\\features\\backup\\export-restore.test.ts",
       "path": "src\\features\\backup\\export-restore.test.ts",
       "type": "Test",
@@ -508,11 +514,12 @@
       ]
     },
     {
-      "id": "src\\features\\workouts\\body-map.tsx",
-      "path": "src\\features\\workouts\\body-map.tsx",
+      "id": "src\\features\\personal-records\\repository.ts",
+      "path": "src\\features\\personal-records\\repository.ts",
       "type": "Service",
       "symbols": [
-        "WorkoutBodyMap"
+        "PersonalRecord",
+        "listPersonalRecords"
       ]
     },
     {
@@ -526,11 +533,8 @@
       "path": "src\\features\\workouts\\data\\muscles.ts",
       "type": "Service",
       "symbols": [
-        "MuscleGroup",
-        "MuscleTarget",
-        "muscleGroupsForExercises",
-        "muscleHighlightsForExercises",
         "MuscleSetBreakdownItem",
+        "formatCatalogLabel",
         "muscleSetBreakdown"
       ]
     },
@@ -561,36 +565,9 @@
         "distinctProgramDays",
         "programForDate",
         "programDayForDate",
+        "exerciseUnit",
         "programDay",
         "nextProgramDay"
-      ]
-    },
-    {
-      "id": "src\\features\\workouts\\data\\template.test.ts",
-      "path": "src\\features\\workouts\\data\\template.test.ts",
-      "type": "Test",
-      "symbols": []
-    },
-    {
-      "id": "src\\features\\workouts\\data\\template.ts",
-      "path": "src\\features\\workouts\\data\\template.ts",
-      "type": "Service",
-      "symbols": [
-        "ExerciseTemplate",
-        "WorkoutProgramVersion",
-        "VERSION_2_START_DATE",
-        "KELSO_SHRUGS_FINISHER",
-        "WORKOUT_TEMPLATES",
-        "WORKOUT_TEMPLATE",
-        "getWorkoutTemplate",
-        "getProgramVersionForDate",
-        "getWorkoutTemplateForDate",
-        "prescribedSetTotal",
-        "WORKOUT_BY_WEEKDAY",
-        "VERSION_2_WORKOUT_BY_WEEKDAY",
-        "workoutKeyForDate",
-        "upcomingScheduledWorkout",
-        "nextWorkoutKey"
       ]
     },
     {
@@ -600,7 +577,9 @@
       "symbols": [
         "readWorkoutDraft",
         "discardWorkoutDraft",
-        "previousWorkoutSets"
+        "previousWorkoutSets",
+        "SetHint",
+        "setHint"
       ]
     },
     {
@@ -644,6 +623,14 @@
         "loggedSetSchema",
         "workoutSessionSchema",
         "measurementSchema"
+      ]
+    },
+    {
+      "id": "src\\features\\workouts\\use-set-hints.ts",
+      "path": "src\\features\\workouts\\use-set-hints.ts",
+      "type": "Service",
+      "symbols": [
+        "useSetHints"
       ]
     },
     {

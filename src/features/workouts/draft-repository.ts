@@ -102,3 +102,15 @@ export function previousWorkoutSets(history: WorkoutSessionRecord[]) {
   }
   return previous;
 }
+
+export type SetHint = { weight: number; repetitions: number };
+
+/** Hint for one set: the same set from the last completed workout, else the exercise's saved PR. */
+export function setHint(
+  previous: Map<string, Map<number, LoggedSet>>,
+  records: ReadonlyMap<string, SetHint>,
+  exerciseId: string,
+  setNumber: number,
+): SetHint | undefined {
+  return previous.get(exerciseId)?.get(setNumber) ?? records.get(exerciseId);
+}

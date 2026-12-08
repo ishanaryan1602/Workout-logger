@@ -11,20 +11,20 @@ type FontId=typeof fonts[number]["id"];
 const modes=["light","dark","system"] as const;
 type Mode=typeof modes[number];
 
-function applyMode(mode:Mode){const light=mode==="light"||(mode==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark"}
+// Automatic: light from 7:00 to 19:00 local time; layout.tsx re-checks every minute.
+export function isDaytime(){const hour=new Date().getHours();return hour>=7&&hour<19}
+function applyMode(mode:Mode){const light=mode==="light"||(mode==="system"&&isDaytime());document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark"}
 
 export function ThemeSettings(){
   const [mode,setMode]=useState<Mode>("light");
   const [font,setFont]=useState<FontId>("poppins");
   const [hydrated,setHydrated]=useState(false);
-  useEffect(()=>{const savedMode=localStorage.getItem("form-mode");const nextMode=modes.includes(savedMode as Mode)?savedMode as Mode:"light";const savedFont=localStorage.getItem("form-font");const nextFont=fonts.some((option)=>option.id===savedFont)?savedFont as FontId:"poppins";setMode(nextMode);setFont(nextFont);applyMode(nextMode);localStorage.setItem("form-accent","emerald");document.documentElement.dataset.accent="emerald";document.documentElement.dataset.font=nextFont;setHydrated(true);if(nextMode==="system"){const media=window.matchMedia("(prefers-color-scheme: light)");const sync=()=>applyMode("system");media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync)}},[]);
+  useEffect(()=>{const savedMode=localStorage.getItem("form-mode");const nextMode=modes.includes(savedMode as Mode)?savedMode as Mode:"light";const savedFont=localStorage.getItem("form-font");const nextFont=fonts.some((option)=>option.id===savedFont)?savedFont as FontId:"poppins";setMode(nextMode);setFont(nextFont);applyMode(nextMode);localStorage.setItem("form-accent","emerald");document.documentElement.dataset.accent="emerald";document.documentElement.dataset.font=nextFont;setHydrated(true)},[]);
   function chooseMode(next:Mode){setMode(next);localStorage.setItem("form-mode",next);applyMode(next)}
   function chooseFont(id:FontId){setFont(id);document.documentElement.dataset.font=id;localStorage.setItem("form-font",id)}
-  // With Automatic on, the selected preview follows what the system resolved to.
+  // With Automatic on, the selected preview follows the time-of-day theme.
   const shown:Exclude<Mode,"system">=mode!=="system"?mode:hydrated&&document.documentElement.classList.contains("light")?"light":"dark";
-  const heading="mb-3 mt-8 px-5 text-xs font-medium text-ink first:mt-0";
   return <div className={`max-w-xl transition-opacity ${hydrated?"opacity-100":"pointer-events-none opacity-0"}`}>
-    <h3 className={heading}>Appearance</h3>
     <div className="flat-card frost-card rounded-[1.5rem] px-5 pb-1.5 pt-5">
       <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-2">
         {(["light","dark"] as const).map((option)=>{const on=shown===option;const light=option==="light";return <button type="button" role="radio" aria-checked={on} key={option} onClick={()=>chooseMode(option)} className="flex flex-col items-center gap-2">
@@ -65,8 +65,7 @@ export function ThemeSettings(){
         </span>
       </label>
     </div>
-    <h3 className={heading}>Font</h3>
-    <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+    <ul className="flat-card frost-card mt-4 overflow-hidden rounded-[1.5rem] py-1.5">
       {fonts.map((option)=><li key={option.id}><button type="button" aria-pressed={font===option.id} onClick={()=>chooseFont(option.id)} className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left">
         <span className="text-xs text-ink" style={{fontFamily:option.family}}>{option.label}</span>
         <Check aria-hidden="true" strokeWidth={2} className={`h-4 w-4 shrink-0 text-purple ${font===option.id?"opacity-100":"opacity-0"}`}/>

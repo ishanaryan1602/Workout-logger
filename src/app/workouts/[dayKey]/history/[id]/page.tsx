@@ -196,7 +196,7 @@ export default function WorkoutHistoryDetail({ params }: { params: Promise<{ day
   const breakdown = muscleSetBreakdown(
         exercises.map((exercise) => {
           return {
-            id: exercise.exerciseId,
+            catalog: templateExercises.find((item) => item.id === exercise.exerciseId)?.catalog,
             sets: exercise.prescribedSets || exercise.sets.length,
             completedSets: isEditing ? countCompletedDraftSets(drafts[exercise.exerciseId]) : exercise.sets.filter((set) => set.completed).length,
           };

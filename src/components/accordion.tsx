@@ -29,7 +29,7 @@ export function Accordion({
       </button>
       <div
         className={cn(
-          "grid overflow-hidden transition-[grid-template-rows,opacity] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none",
+          "grid overflow-hidden transition-[grid-template-rows,opacity] duration-[350ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none",
           open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           panelClassName,
         )}

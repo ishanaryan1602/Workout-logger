@@ -22,7 +22,7 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Workout Logger", statusBarStyle: "default" as const },
   icons: { apple: "/apple-touch-icon.png" },
-  title: "FORM — Fitness tracker",
+  title: "Workout Logger",
   description: "PPL hypertrophy workout and physique measurement tracker",
 };
 
@@ -38,7 +38,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(()=>{try{const m=localStorage.getItem("form-mode");const f=localStorage.getItem("form-font");const light=m==="system"?matchMedia("(prefers-color-scheme: light)").matches:m!=="dark";document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark";document.documentElement.dataset.accent="emerald";document.documentElement.dataset.font=f==="poppins"||f==="inter"||f==="roboto"?f:"poppins"}catch{}})()`,
+            __html: `(()=>{try{const m=localStorage.getItem("form-mode");const f=localStorage.getItem("form-font");const apply=()=>{const mode=localStorage.getItem("form-mode");const h=new Date().getHours();const light=mode==="system"?h>=7&&h<19:mode!=="dark";document.documentElement.classList.toggle("light",light);document.documentElement.style.colorScheme=light?"light":"dark"};apply();setInterval(apply,60000);document.addEventListener("visibilitychange",apply);document.documentElement.dataset.accent="emerald";document.documentElement.dataset.font=f==="poppins"||f==="inter"||f==="roboto"?f:"poppins"}catch{}})()`,
           }}
         />
       </head>

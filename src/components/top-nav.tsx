@@ -254,7 +254,7 @@ export function TopNav() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [monthsOpen, setMonthsOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const [recordMorph, setRecordMorph] = useState<null | "delete" | "date" | "remind" | "signout">(null);
+  const [recordMorph, setRecordMorph] = useState<null | "delete" | "date" | "remind" | "signout" | "export">(null);
   const [reminderText, setReminderText] = useState("");
   const confirmRecordDelete = recordMorph === "delete";
   const recordDateOpen = recordMorph === "date";
@@ -298,6 +298,17 @@ export function TopNav() {
     window.addEventListener("form:open-history-delete", openHistoryDelete);
     return () => window.removeEventListener("form:open-history-delete", openHistoryDelete);
   }, []);
+  // Settings asks for the export choice; the picked format goes back via form:export.
+  useEffect(() => {
+    const openExport = () => { setRecordMorph("export"); setQuickOpen(true); };
+    window.addEventListener("form:open-export", openExport);
+    return () => window.removeEventListener("form:open-export", openExport);
+  }, []);
+  function chooseExport(format: "json" | "csv") {
+    setRecordMorph(null);
+    setQuickOpen(false);
+    window.dispatchEvent(new CustomEvent("form:export", { detail: format }));
+  }
   useEffect(() => {
     const result = (event: Event) => {const success = (event as CustomEvent<{success:boolean}>).detail.success;setRecordDeleteBusy(false);setRecordDeleteError(!success);if(success){setHistoryDeleteTarget(null);setRecordMorph(null);setQuickOpen(false);}};
     window.addEventListener("form:workout-delete-result",result);
@@ -411,7 +422,7 @@ export function TopNav() {
   const quickIconKey = settingsAction ? "ellipsis" : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
   const QuickIcon = settingsAction ? Ellipsis : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
 
-  // Mobile liquid morph: a single surface whose real box (not a scale transform) springs between
+  // Mobile liquid morph: a single surface whose real box (not a scale transform) moves between
   // the + button, the action menu, the full-width cards and the pill, so nothing ever gets swapped.
   const mobileNavRef = useRef<HTMLDivElement>(null);
   const morphSurfaceRef = useRef<HTMLDivElement>(null);
@@ -420,7 +431,7 @@ export function TopNav() {
   // Action menus opened from the right-hand nav button open like the mega menus (CSS popover);
   // only the date picker and delete confirmation use the morph surface.
   const signOutMenu = settingsAction && !workoutRecord;
-  const morphMode: "idle" | "menu" | "date" | "delete" | "remind" | "signout" = recordMorph ?? "idle";
+  const morphMode: "idle" | "menu" | "date" | "delete" | "remind" | "signout" | "export" = recordMorph ?? "idle";
   const previousMorphMode = useRef<typeof morphMode>("idle");
   useLayoutEffect(() => {
     const nav = mobileNavRef.current;
@@ -437,7 +448,7 @@ export function TopNav() {
     if (!surface || !nav) return;
     const previous = previousMorphMode.current;
     previousMorphMode.current = morphMode;
-    const isCard = (mode: typeof morphMode) => mode === "date" || mode === "delete" || mode === "remind" || mode === "signout";
+    const isCard = (mode: typeof morphMode) => mode === "date" || mode === "delete" || mode === "remind" || mode === "signout" || mode === "export";
     type MorphBox = { right: number; bottom: number; width: number; height: number; borderRadius: number };
     const anchorBox = (anchor: "plus" | "pill"): MorphBox | null => {
       const navRect = nav.getBoundingClientRect();
@@ -446,11 +457,12 @@ export function TopNav() {
       if (!plusRect || !plusRect.width) return null;
       return { right: navRect.right - plusRect.right, bottom: navRect.bottom - plusRect.bottom, width: plusRect.width, height: plusRect.height, borderRadius: Math.min(plusRect.width, plusRect.height) / 2 };
     };
-    const spring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, visualDuration: 0.3, bounce: 0.06, restDelta: 0.5, restSpeed: 4 };
+    // One smooth ease-in-out motion, no spring, so the surface never overshoots its target box.
+    const smooth = prefersReducedMotion ? { duration: 0 } : { duration: 0.35, ease: [0.65, 0, 0.35, 1] as const };
     if (morphMode === "idle") {
       if (previous === "idle") return;
       const to = anchorBox(isCard(previous) ? "pill" : "plus");
-      if (to) animate(surface, { ...to }, spring);
+      if (to) animate(surface, { ...to }, smooth);
       animate(surface, { opacity: 0 }, prefersReducedMotion ? { duration: 0 } : { duration: 0.12, delay: 0.16, ease: "easeOut" });
       return;
     }
@@ -470,9 +482,9 @@ export function TopNav() {
       animate(surface, {
         right: [from.right, to.right], bottom: [from.bottom, to.bottom], width: [from.width, to.width],
         height: [from.height, to.height], borderRadius: [from.borderRadius, to.borderRadius],
-      }, spring);
+      }, smooth);
     } else {
-      animate(surface, { ...to }, spring);
+      animate(surface, { ...to }, smooth);
     }
     let last = to;
     const element = content();
@@ -481,7 +493,7 @@ export function TopNav() {
       const next = targetBox();
       if (!next || (Math.abs(next.width - last.width) < 1 && Math.abs(next.height - last.height) < 1 && Math.abs(next.bottom - last.bottom) < 1)) return;
       last = next;
-      animate(surface, { ...next }, spring);
+      animate(surface, { ...next }, smooth);
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -955,12 +967,12 @@ export function TopNav() {
             <motion.div
               key={morphMode}
               data-morph-key={morphMode}
-              className={`nav-morph-content ${morphMode === "date" ? "mobile-nav-date-content" : "mobile-nav-confirm-content"} ${morphMode === "remind" ? "mobile-nav-remind-content" : ""} p-1.5`}
+              className={`nav-morph-content ${morphMode === "date" ? "mobile-nav-date-content" : "mobile-nav-confirm-content"} ${morphMode === "remind" || morphMode === "export" ? "mobile-nav-remind-content" : ""} p-1.5`}
               style={{
                 width: mobileNavWidth || "100%",
                 transformOrigin: "50% 100%",
               }}
-              {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : "Workout reminder" })}
+              {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : "Workout reminder" })}
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, filter: "blur(4px)" }}
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.04, ease: [0.22, 1, 0.36, 1] } }}
               exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.98, filter: "blur(3px)", transition: { duration: 0.1, ease: [0.4, 0, 1, 1] } }}
@@ -974,6 +986,15 @@ export function TopNav() {
                   <div className="mt-4 flex justify-between gap-2">
                     <button type="button" onClick={()=>{setRecordMorph(null);setQuickOpen(false);}}>Later</button>
                     <button type="button" onClick={()=>{setRecordMorph(null);setQuickOpen(false);startDashboardWorkout();}}>Log now</button>
+                  </div>
+                </div>
+              ) : morphMode === "export" ? (
+                <div className="px-4 py-3 text-left">
+                  <p className="text-sm font-semibold text-ink">Export data</p>
+                  <p className="mt-1 text-xs text-muted">Workouts and measurements, as a spreadsheet or a full backup.</p>
+                  <div className="mt-4 flex justify-between gap-2">
+                    <button type="button" onClick={()=>chooseExport("csv")}>CSV</button>
+                    <button type="button" onClick={()=>chooseExport("json")}>JSON</button>
                   </div>
                 </div>
               ) : morphMode === "signout" ? (
@@ -1055,7 +1076,7 @@ export function TopNav() {
                         initial={prefersReducedMotion || recordDateDirection === "stack" ? false : { opacity: 0, x: recordDateDirection === "next" ? 22 : -22, filter: "blur(3px)" }}
                         animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                         exit={prefersReducedMotion || recordDateDirection === "stack" ? { opacity: 0 } : { opacity: 0, x: recordDateDirection === "next" ? -22 : 22, filter: "blur(3px)" }}
-                        transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.26, bounce: 0, opacity: { duration: 0.16 }, filter: { duration: 0.16 } }}
+                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.16 }, filter: { duration: 0.16 } }}
                       >
                         {format(recordDateMonth, "MMMM yyyy")}
                       </motion.p>

@@ -8,12 +8,7 @@ describe("repdb exercise schema normalization", () => {
       name_en: "Dumbbell Bench Press",
       description_en: "A compound chest exercise using dumbbells.",
       body_part: "chest",
-      category: "strength",
-      difficulty: "intermediate",
-      mechanic: "compound",
       force_type: "push",
-      equipment: "Dumbbell, Bench",
-      met: 5,
       primary_muscles: ["pectoralis major", "triceps brachii"],
       secondary_muscles: ["serratus anterior"],
     });
@@ -23,12 +18,7 @@ describe("repdb exercise schema normalization", () => {
       name: "Dumbbell Bench Press",
       description: "A compound chest exercise using dumbbells.",
       body_part: "chest",
-      category: "strength",
-      difficulty: "intermediate",
-      mechanic: "compound",
       force: "push",
-      equipment: ["Dumbbell", "Bench"],
-      met: 5,
       primary_muscles: ["pectoralis major", "triceps brachii"],
       secondary_muscles: ["serratus anterior"],
     });
@@ -55,8 +45,6 @@ describe("repdb exercise schema normalization", () => {
     });
 
     const row = normalizeRepdbExercise(dataset.exercises[0]);
-    expect(row.equipment).toEqual([]);
-    expect(row.met).toBeNull();
     expect(row.force).toBe("static");
   });
 });

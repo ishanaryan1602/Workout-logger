@@ -481,7 +481,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                       key={item.id}
                       data-history-item={item.id}
                       style={{ animationDelay: `${30 + Math.min(index, 6) * 18}ms` }}
-                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-line/25" : "bg-transparent"}`}
+                      className={`history-entry-stagger rounded-2xl transition-[background-color] duration-[350ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none ${isExpanded ? "is-expanded bg-line/25" : "bg-transparent"}`}
                     >
                       <Accordion
                         open={isExpanded}
@@ -504,9 +504,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           <span className="shrink-0 text-[14px] font-medium text-ink">{rowTitle}</span>
                           {rowCollapsedMeta && (
                             <span
-                              className={`truncate text-xs text-muted transition-all duration-[420ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                                isExpanded ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
-                              }`}
+                              className={`truncate text-xs text-muted transition-opacity duration-[350ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none ${isExpanded ? "opacity-0" : "opacity-100"}`}
                             >
                               · {rowCollapsedMeta}
                             </span>
@@ -519,7 +517,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           size={18}
                           strokeWidth={1.8}
                           aria-hidden="true"
-                          className={`shrink-0 text-ink transition-transform duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isExpanded ? "rotate-45" : ""}`}
+                          className={`shrink-0 text-ink transition-transform duration-[350ms] ease-[cubic-bezier(.65,0,.35,1)] motion-reduce:transition-none ${isExpanded ? "rotate-45" : ""}`}
                         />
                           </>
                         }
@@ -528,24 +526,18 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                           <div className="space-y-1 pb-3.5">
                             {rowMeta && (
                               <p
-                                className={`text-xs font-medium text-muted transition-all duration-[550ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                                  isExpanded ? "translate-y-0 opacity-100 delay-[60ms]" : "-translate-y-2 opacity-0"
-                                }`}
+                                className="text-xs font-medium text-muted"
                               >
                                 {rowMeta}
                               </p>
                             )}
                             <p
-                              className={`text-xs leading-5 text-muted/85 transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                                isExpanded ? "translate-y-0 opacity-100 delay-[110ms]" : "-translate-y-1.5 opacity-0"
-                              }`}
+                              className="text-xs leading-5 text-muted/85"
                             >
                               {rowDescription}
                             </p>
                             <div
-                              className={`!mt-[15px] flex items-center gap-2 transition-all duration-[600ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${
-                                isExpanded ? "translate-y-0 opacity-100 delay-[150ms]" : "-translate-y-1 opacity-0"
-                              }`}
+                              className="!mt-[15px] flex items-center gap-2"
                             >
                               <Link
                                 href={(viewHref ?? action.href) as Route}

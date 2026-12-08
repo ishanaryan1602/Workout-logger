@@ -8,6 +8,7 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
+import { useSetHints } from "@/features/workouts/use-set-hints";
 import { createWorkout, getWorkoutById, updateWorkout } from "@/features/workouts/repository";
 import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
@@ -62,6 +63,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
   const [saving, setSaving] = useState(false);
   const [activeExerciseId, setActiveExerciseId] = useState(exercises[0]?.id ?? "");
   const [entries, setEntries] = useState<Record<string, SetEntryState[]>>(() => buildInitialEntries(exercises));
+  const hint = useSetHints();
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", exercises.length);
   useCardScrollSnap(scrollRef, ".workout-table-card", exercises.length);
 
@@ -201,7 +203,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
   );
   const breakdown = muscleSetBreakdown(
     exercises.map((exercise) => ({
-      id: exercise.id,
+      catalog: exercise.catalog,
       sets: exercise.sets,
       completedSets: countCompletedSets(entries[exercise.id]),
     }))
@@ -282,7 +284,7 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
                             </div>
                           ) : null}
                         </td>
-                        <GlassSetCells label={`${exercise.name} set ${index + 1}`} values={{ weight: row.weight, reps: row.reps, rir: row.rir }} weightUnit={exercise.unit} onChange={(change) => updateSet(exercise.id, index, change)} />
+                        <GlassSetCells label={`${exercise.name} set ${index + 1}`} values={{ weight: row.weight, reps: row.reps, rir: row.rir }} placeholders={{ weight: hint(exercise.id, index + 1)?.weight.toString(), reps: hint(exercise.id, index + 1)?.repetitions.toString() }} weightUnit={exercise.unit} onChange={(change) => updateSet(exercise.id, index, change)} />
                       </GlassTableRow>
                     );
                   })}

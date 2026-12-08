@@ -7,6 +7,15 @@ import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 (globalThis as { window?: unknown }).window = globalThis;
 (globalThis as { dispatchEvent?: unknown }).dispatchEvent = () => true; // draft code announces changes to the page
 
+// Programs come only from the database; give the draft code one in-memory program.
+vi.mock("@/features/workouts/data/program-repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/workouts/data/program-repository")>()),
+  loadWorkoutPrograms: async () => [{
+    version: 1, name: "Test", effectiveFrom: "2020-01-01", durationWeeks: 16,
+    days: { "push-a": { dayKey: "push-a", label: "Push", weekday: 1, weekdays: [1], isRestDay: false, sortOrder: 1, exercises: [{ id: "incline-db-press", name: "Incline Dumbbell Press", sets: 2 }] } },
+  }],
+}));
+
 const user = "user-1";
 const other = "user-2";
 

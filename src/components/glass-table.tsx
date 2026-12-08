@@ -154,7 +154,7 @@ export function useCardScrollSnap(
       let velocity = 0;
       let lastTime = performance.now();
       const stiffness = 1400;
-      const damping = 28;
+      const damping = 2 * Math.sqrt(stiffness); // critically damped: settles without bouncing past the row
 
       const step = (now: number) => {
         if (!isAutoSnapping) return;

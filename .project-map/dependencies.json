@@ -182,6 +182,11 @@
     },
     {
       "source": "src\\app\\dashboard-workout.tsx",
+      "target": "@/features/workouts/use-set-hints",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-workout.tsx",
       "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
@@ -402,7 +407,7 @@
     },
     {
       "source": "src\\app\\settings\\page.tsx",
-      "target": "@/components/accordion",
+      "target": "@/features/account/repository",
       "type": "IMPORTS"
     },
     {
@@ -428,6 +433,16 @@
     {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
     {
@@ -552,6 +567,11 @@
     },
     {
       "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
+      "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\history\\[id]\\page.tsx",
       "target": "@/features/workouts/repository",
       "type": "IMPORTS"
     },
@@ -628,6 +648,11 @@
     {
       "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
       "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\session-form.tsx",
+      "target": "@/features/workouts/use-set-hints",
       "type": "IMPORTS"
     },
     {
@@ -926,6 +951,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\account\\repository.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\backup\\export-restore.test.ts",
       "target": "./export-restore",
       "type": "IMPORTS"
@@ -1006,13 +1036,13 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\features\\workouts\\body-map.tsx",
-      "target": "./data/template",
+      "source": "src\\features\\personal-records\\repository.ts",
+      "target": "@/lib/supabase/client",
       "type": "IMPORTS"
     },
     {
-      "source": "src\\features\\workouts\\body-map.tsx",
-      "target": "./data/muscles",
+      "source": "src\\features\\personal-records\\repository.ts",
+      "target": "@/lib/config",
       "type": "IMPORTS"
     },
     {
@@ -1021,13 +1051,8 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\features\\workouts\\data\\muscles.test.ts",
-      "target": "./template",
-      "type": "IMPORTS"
-    },
-    {
       "source": "src\\features\\workouts\\data\\muscles.ts",
-      "target": "./program-repository",
+      "target": "@/features/exercises/schemas",
       "type": "IMPORTS"
     },
     {
@@ -1062,21 +1087,6 @@
     },
     {
       "source": "src\\features\\workouts\\data\\program-repository.ts",
-      "target": "./template",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\data\\program-repository.ts",
-      "target": "@/types",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\data\\template.test.ts",
-      "target": "./template",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\data\\template.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },
@@ -1177,6 +1187,26 @@
     },
     {
       "source": "src\\features\\workouts\\repository.ts",
+      "target": "@/types",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\use-set-hints.ts",
+      "target": "@/features/personal-records/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\use-set-hints.ts",
+      "target": "@/features/workouts/draft-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\use-set-hints.ts",
+      "target": "@/features/workouts/repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\features\\workouts\\use-set-hints.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },

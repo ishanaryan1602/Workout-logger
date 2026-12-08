@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { isDaytime } from "./theme-settings";
 
 function SunIcon() {
   return <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="3.5"/><path strokeLinecap="round" d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2.5 12h2M19.5 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>;
@@ -14,7 +15,7 @@ export function ThemeToggle(){
 
   useEffect(()=>{
     const saved=localStorage.getItem("form-mode");
-    const next=saved==="system"?window.matchMedia("(prefers-color-scheme: light)").matches:saved!=="dark";
+    const next=saved==="system"?isDaytime():saved!=="dark";
     setLight(next);
     document.documentElement.classList.toggle("light",next);
   },[]);

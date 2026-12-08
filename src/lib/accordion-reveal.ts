@@ -7,8 +7,8 @@
  * full content (the grid-rows 0fr → 1fr pattern). Nothing moves if the item will already fit.
  */
 
-/** Matches the panels' expand transition (duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)]). */
-export const ACCORDION_OPEN_MS = 650;
+/** Matches the panels' expand transition (duration-[350ms] ease-[cubic-bezier(.65,0,.35,1)]). */
+export const ACCORDION_OPEN_MS = 350;
 /** Space kept clear above the floating bottom nav. */
 const NAV_CLEARANCE = 112;
 
@@ -53,7 +53,7 @@ export function revealOpeningItem(getItem: () => HTMLElement | null, panelSelect
     const startedAt = performance.now();
     const step = (now: number) => {
       const progress = Math.min(1, (now - startedAt) / ACCORDION_OPEN_MS);
-      const eased = 1 - Math.pow(1 - progress, 4); // close to the panels' cubic-bezier(.16,1,.3,1)
+      const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2; // ease-in-out cubic = the panels' cubic-bezier(.65,0,.35,1)
       scroller.scrollTop = start + distance * eased;
       if (progress < 1) requestAnimationFrame(step);
     };

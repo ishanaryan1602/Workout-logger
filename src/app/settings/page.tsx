@@ -9,6 +9,7 @@ import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
+import { formatCatalogLabel } from "@/features/workouts/data/muscles";
 import { listWorkouts } from "@/features/workouts/repository";
 import { aboveNav, toast } from "@/lib/toast";
 
@@ -48,6 +49,7 @@ export default function Settings() {
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "delete" | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [exportChoiceOpen, setExportChoiceOpen] = useState(false);
 
   useEffect(() => {
     const syncSection = () => {
@@ -133,6 +135,15 @@ export default function Settings() {
     return () => window.removeEventListener("form:confirm-history-delete", onConfirm);
   }, []);
 
+  useEffect(() => {
+    const onExport = (event: Event) => {
+      const format = (event as CustomEvent<string>).detail;
+      if (format === "json" || format === "csv") void handleExport(format);
+    };
+    window.addEventListener("form:export", onExport);
+    return () => window.removeEventListener("form:export", onExport);
+  }, []);
+
   function selectSection(id: string) {
     setActive(id);
     window.history.replaceState(null, "", `#${id}`);
@@ -168,9 +179,8 @@ export default function Settings() {
             Your active training plan and its current block. Workout templates remain versioned so
             past sessions keep their original structure.
           </p>
-          <h3 className="mb-[13px] pl-[10px] text-xs font-medium text-ink sm:mt-6">Current program</h3>
-          <div className="max-w-xl">
-            <div className="program-block-card flat-card frost-card rounded-[1.75rem] px-5 py-4">
+          <div className="max-w-xl sm:mt-8">
+            <div className="px-3 py-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm text-ink">{activeProgram?.name ?? "—"}</p>
@@ -189,29 +199,26 @@ export default function Settings() {
             </div>
           {activeProgram && (
             <>
-              <h3 className="mb-[13px] mt-10 pl-[10px] text-xs font-medium text-ink">Weekly schedule</h3>
+              <h3 className="mb-[13px] mt-6 pl-[10px] text-xs font-medium text-ink">Weekly schedule</h3>
               <ol className="space-y-3">
                 {weekDates.map((date) => {
                   // Each date follows the plan active on it, so browsing across a plan change stays correct.
                   const day = Object.values(current(date)?.days ?? {}).find((entry) => entry.weekdays.includes(date.getDay()) && !entry.isRestDay);
+                  if (!day) return null;
                   const sets = day?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
                   const parts = [...new Set(day?.exercises.map((exercise) => exercise.catalog?.body_part).filter(Boolean) as string[])];
                   // Up to three body parts read as a summary; more than that is just noise, so fall back to a count.
-                  const focus = parts.length && parts.length <= 3 ? parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" · ") : `${day?.exercises.length ?? 0} exercises`;
+                  const focus = parts.length && parts.length <= 3 ? parts.map(formatCatalogLabel).join(" · ") : `${day?.exercises.length ?? 0} exercises`;
                   const isToday = isSameDay(date, new Date());
                   const done = loggedDays.has(format(date, "yyyy-MM-dd"));
                   const status = done ? "Done" : isToday ? "Today" : null;
                   return (
                     <li key={date.toISOString()} aria-current={isToday ? "date" : undefined} className="flex items-center">
-                      {day ? (
-                        <div className={`min-w-0 flex-1 rounded-2xl border px-4 py-3 ${isToday && !done ? "border-positive/30 bg-positive/10" : done ? "flat-card frost-card border-transparent" : "border-line"}`}>
+                        <div className={`min-w-0 flex-1 rounded-2xl border px-4 py-3 ${isToday && !done ? "border-positive/15 bg-positive/10" : "flat-card frost-card border-transparent"}`}>
                           <p className={`text-xs ${isToday && !done ? "text-positive" : "text-muted"}`}>{format(date, "EEE d")}{status && ` · ${status}`}</p>
                           <p className="mt-0.5 truncate text-sm font-medium text-ink">{day.label}</p>
                           <p className="mt-0.5 truncate text-xs text-muted">{focus} · {sets} sets</p>
                         </div>
-                      ) : (
-                        <p className={`min-w-0 flex-1 px-4 text-xs ${isToday ? "text-positive" : "text-muted"}`}>{format(date, "EEE d")} · Rest</p>
-                      )}
                     </li>
                   );
                 })}
@@ -321,24 +328,42 @@ export default function Settings() {
             Export your workouts and measurements as JSON or CSV, or clear all logged data.
           </p>
           <div className="max-w-xl">
-            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Export</h3>
-            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
-              {([["json", "Export JSON", "Full backup"], ["csv", "Export CSV", "Spreadsheet"]] as const).map(([key, label, meta]) => (
-                <li key={key}>
-                  <button type="button" disabled={busy !== null} onClick={() => void handleExport(key)} className="flex w-full items-center gap-2 px-5 py-3.5 text-left disabled:opacity-60">
-                    <Download className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.8} aria-hidden="true" />
-                    <span className="shrink-0 text-xs text-ink">{busy === key ? "Exporting…" : label}</span>
-                    <span className="ml-auto min-w-0 truncate text-xs text-muted">{meta}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <h3 className="mb-3 mt-8 px-5 text-xs font-medium text-ink">Data</h3>
-            <ul className="flat-card frost-card overflow-hidden rounded-[1.5rem] py-1.5">
+            <ul className="flat-card frost-card mt-8 overflow-hidden rounded-[1.5rem] py-1.5">
+              <li>
+                <button
+                  type="button"
+                  data-no-press
+                  disabled={busy !== null}
+                  aria-expanded={exportChoiceOpen}
+                  onClick={() => {
+                    // On mobile the nav morphs into the JSON/CSV choice; on larger screens the choice opens here.
+                    if (window.matchMedia("(width < 640px)").matches) {
+                      window.dispatchEvent(new CustomEvent("form:open-export"));
+                      return;
+                    }
+                    setExportChoiceOpen((open) => !open);
+                  }}
+                  className="flex w-full items-center gap-2 px-5 py-3.5 text-left disabled:opacity-60"
+                >
+                  <Download className="h-4 w-4 shrink-0 text-ink" strokeWidth={1.8} aria-hidden="true" />
+                  <span className="shrink-0 text-xs text-ink">{busy === "json" || busy === "csv" ? "Exporting…" : "Export data"}</span>
+                  <span className="ml-auto min-w-0 truncate text-xs text-muted">JSON or CSV</span>
+                </button>
+                {exportChoiceOpen && (
+                  <div className="flex gap-2 px-5 pb-3.5">
+                    {([["csv", "CSV"], ["json", "JSON"]] as const).map(([key, label]) => (
+                      <button key={key} type="button" disabled={busy !== null} onClick={() => { setExportChoiceOpen(false); void handleExport(key); }} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </li>
               <li className="px-5 py-3.5">
                 {!confirmDeleteAll ? (
                   <button
                     type="button"
+                    data-no-press
                     disabled={busy !== null}
                     onClick={() => {
                       // On mobile the nav morphs into the confirm prompt, like other deletes.

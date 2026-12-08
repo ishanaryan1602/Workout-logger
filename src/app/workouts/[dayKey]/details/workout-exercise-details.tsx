@@ -17,18 +17,13 @@ function formatMuscleLabel(muscle: string): string {
 
 function ExerciseStructuredDetails({
   entry,
-  description,
-  fallbackTargets,
   centered = false,
 }: {
   entry?: ExerciseCatalogRow;
-  description: string;
-  fallbackTargets: string[];
   centered?: boolean;
 }) {
-  const primary = entry && entry.primary_muscles.length > 0 ? entry.primary_muscles : fallbackTargets;
-  const secondary = entry?.secondary_muscles ?? [];
-  const muscles = Array.from(new Set([...primary, ...secondary]));
+  const description = entry?.description ?? "";
+  const muscles = Array.from(new Set([...(entry?.primary_muscles ?? []), ...(entry?.secondary_muscles ?? [])]));
 
   return (
     <div className={centered ? "space-y-2.5 text-center" : "space-y-3.5 text-left"}>
@@ -91,12 +86,8 @@ function MuscleSetsCard({ exercises }: { exercises: ExerciseTemplate[] }) {
 
 export function WorkoutExerciseDetails({
   exercises,
-  purposes,
-  targets,
 }: {
   exercises: ExerciseTemplate[];
-  purposes: Record<string, string>;
-  targets: Record<string, string[]>;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(exercises[0]?.id ?? null);
   // Mobile accordion: everything starts closed; tapping an open item closes it.
@@ -104,11 +95,6 @@ export function WorkoutExerciseDetails({
 
   const selectedExercise = exercises.find((exercise) => exercise.id === selectedId) ?? exercises[0];
   const selectedCatalog = selectedExercise?.catalog;
-  const selectedDescription =
-    selectedCatalog?.description ??
-    (selectedExercise
-      ? purposes[selectedExercise.id] ?? "Included to provide balanced, progressive training for this session."
-      : "");
 
   useEffect(() => {
     const syncSelection = (event: Event) => {
@@ -130,10 +116,6 @@ export function WorkoutExerciseDetails({
           const isActive = exercise.id === openId;
           const entry = exercise.catalog;
           const displayName = entry?.name ?? exercise.name;
-          const description =
-            entry?.description ??
-            purposes[exercise.id] ??
-            "Included to provide balanced, progressive training for this session.";
 
           return (
             <div key={exercise.id} data-exercise-card={exercise.id} style={{ animationDelay: `${index * 70}ms` }} className={`mobile-workout-exercise-card ${isActive ? "is-expanded" : ""}`}>
@@ -165,12 +147,8 @@ export function WorkoutExerciseDetails({
                 }
               >
                 <div className="px-[14px]">
-                  <div className={`pb-[14px] transition-transform duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isActive ? "translate-y-0" : "-translate-y-1.5"}`}>
-                    <ExerciseStructuredDetails
-                      entry={entry}
-                      description={description}
-                      fallbackTargets={targets[exercise.id] ?? ["Full body"]}
-                    />
+                  <div className="pb-[14px]">
+                    <ExerciseStructuredDetails entry={entry} />
                   </div>
                 </div>
               </Accordion>
@@ -184,12 +162,7 @@ export function WorkoutExerciseDetails({
         <div className="flex flex-col items-center gap-2 py-3 text-center">
           <div className="hidden w-full min-w-0 max-w-3xl space-y-2.5 sm:block">
             <h2 className="text-base font-medium tracking-tight text-ink">{selectedCatalog?.name ?? selectedExercise.name}</h2>
-            <ExerciseStructuredDetails
-              entry={selectedCatalog}
-              description={selectedDescription}
-              fallbackTargets={targets[selectedExercise.id] ?? ["Full body"]}
-              centered
-            />
+            <ExerciseStructuredDetails entry={selectedCatalog} centered />
           </div>
           {selectedExercise.finisher && <span className="shrink-0 rounded-md bg-caution/10 px-2 py-1 text-[10px] text-caution">Finisher</span>}
         </div>

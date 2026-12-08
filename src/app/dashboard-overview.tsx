@@ -1,7 +1,7 @@
 "use client";
 
 import { DashboardWorkout } from "./dashboard-workout";
-import { TrendCard, TrendSlider } from "./dashboard-trends";
+import { TrendCard, TrendSlider, WeekPlanCard } from "./dashboard-trends";
 import { useAuth } from "@/components/auth-provider";
 import { SyncStatus } from "@/components/sync-status";
 import { usePageTrail } from "@/lib/page-trail";
@@ -27,7 +27,7 @@ import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { listMeasurements } from "@/features/measurements/repository";
 import { queryClient, queryKeys } from "@/lib/query-client";
-import { distinctProgramDays } from "@/features/workouts/data/program-repository";
+import { distinctProgramDays, programDayForDate } from "@/features/workouts/data/program-repository";
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
@@ -200,6 +200,7 @@ export function DashboardOverview() {
       const splitNames = dayWorkouts
         .map((session) => programs.find((program) => program.version === session.templateVersion)?.days[session.dayKey]?.label ?? session.dayKey)
         .join(", ");
+      const planned = programDayForDate(programs, dayDate);
 
       return {
         id: format(dayDate, "yyyy-MM-dd"),
@@ -212,6 +213,8 @@ export function DashboardOverview() {
         cumulativeSessions,
         cumulativeSets,
         splitNames,
+        plannedLabel: planned?.label,
+        plannedSets: planned?.exercises.reduce((sum, exercise) => sum + exercise.sets, 0) ?? 0,
       };
     });
   }, [workouts, programs]);
@@ -472,12 +475,9 @@ export function DashboardOverview() {
         >
           <div className="enter h-full min-w-0 max-sm:order-3">
             <TrendSlider>
-              <TrendCard
-                kind="sessions"
+              <WeekPlanCard
                 title={<Link href="/training?section=workout-history" onClick={notifyRouteNavigation}>Weekly progress</Link>}
-                subtitle={`This week: ${currentWeekSeries.find((day) => day.isToday)?.cumulativeSessions ?? 0} of your ${weeklyTarget}-session goal`}
                 points={currentWeekSeries.map((day) => ({ ...day, value: day.cumulativeSessions }))}
-                weeklyTarget={weeklyTarget}
                 progress={graphProgress}
               />
               <TrendCard

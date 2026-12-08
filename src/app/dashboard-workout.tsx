@@ -3,7 +3,7 @@
 import { liveQuery } from "dexie";
 import { CheckCircle, CalendarDays, Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import { GlassExerciseLabel, GlassSetCells, GlassTableCard, GlassTableRow } from "@/components/glass-table";
 import { Button, Card } from "@/components/ui";
 import { isSameDay, addDays } from "date-fns";
@@ -12,10 +12,11 @@ import {
   discardWorkoutDraft,
   logDraftSet,
   removeDraftSet,
-  previousWorkoutSets,
   readWorkoutDraft,
   startWorkoutDraft,
+  type SetHint,
 } from "@/features/workouts/draft-repository";
+import { useSetHints } from "@/features/workouts/use-set-hints";
 import { finishWorkoutDraft } from "@/features/workouts/repository";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { type WorkoutDraft } from "@/lib/local-db";
@@ -44,7 +45,7 @@ function DashboardSet({
   exerciseName: string;
   weightUnit?: string;
   saved?: LoggedSet;
-  previous?: LoggedSet;
+  previous?: SetHint;
   busy: boolean;
   onType: (values: { weight: string; reps: string }) => void;
 }) {
@@ -100,7 +101,7 @@ export function DashboardWorkout({
   const [finishedId, setFinishedId] = useState<string>();
   const { current, dayForDate, next, loading: planLoading } = useWorkoutProgram();
   const program = current(new Date());
-  const previous = useMemo(() => previousWorkoutSets(history), [history]);
+  const hint = useSetHints(history);
   const hasDraft = Boolean(draft);
   const isWorkingOut = hasDraft && open && !paused;
   const count = draft?.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0) ?? 0;
@@ -350,7 +351,7 @@ export function DashboardWorkout({
                       exerciseName={exerciseName}
                       weightUnit={programExercise?.unit}
                       saved={saved}
-                      previous={previous.get(exercise.exerciseId)?.get(number)}
+                      previous={hint(exercise.exerciseId, number)}
                       busy={busy || paused}
                       onType={(values) => saveRow(exercise.exerciseId, number, values)}
                     />;

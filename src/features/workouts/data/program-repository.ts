@@ -1,8 +1,7 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/config";
 import type { ExerciseCatalogRow } from "@/features/exercises/schemas";
-import { VERSION_2_START_DATE, WORKOUT_TEMPLATES } from "./template";
-import type { DayKey, LegacyDayKey } from "@/types";
+import type { DayKey } from "@/types";
 
 export type ProgramExercise = {
   id: string;
@@ -67,33 +66,6 @@ type ProgramVersionRow = {
 
 let plansPromise: Promise<WorkoutProgram[]> | undefined;
 
-function localWorkoutPrograms(): WorkoutProgram[] {
-  const schedules: Record<number, Record<LegacyDayKey, number>> = {
-    1: {
-      "push-a": 1, "pull-a": 2, "legs-a": 3, "push-b": 4, "pull-b": 5, "legs-b": 6,
-    },
-    2: {
-      "push-a": 1, "pull-a": 2, "legs-a": 3, "push-b": 5, "pull-b": 6, "legs-b": 0,
-    },
-  };
-
-  return ([1, 2] as const).map((version) => ({
-    version,
-    name: "PPL Hypertrophy",
-    effectiveFrom: version === 2 ? VERSION_2_START_DATE : "2020-01-01",
-    durationWeeks: 16,
-    days: Object.fromEntries(Object.entries(WORKOUT_TEMPLATES[version]).map(([dayKey, template]) => [dayKey, {
-      dayKey: dayKey as DayKey,
-      label: template.label,
-      weekday: schedules[version][dayKey as LegacyDayKey],
-      weekdays: [schedules[version][dayKey as LegacyDayKey]],
-      isRestDay: false,
-      sortOrder: schedules[version][dayKey as LegacyDayKey] || 7,
-      exercises: template.exercises.map((exercise) => ({ ...exercise })),
-    }])),
-  }));
-}
-
 function mapRows(rows: ProgramVersionRow[]): WorkoutProgram[] {
   return rows.map((row) => ({
     version: row.version,
@@ -135,13 +107,11 @@ export function clearWorkoutProgramCache() {
 }
 
 export async function loadWorkoutPrograms(): Promise<WorkoutProgram[]> {
-  // Keep the planner usable in local/demo mode. Authenticated deployments use
-  // the database catalog below, while the static templates remain the source
-  // of truth when no Supabase client is configured yet.
-  if (!isSupabaseConfigured()) return localWorkoutPrograms();
+  // The database is the only source of programs and exercise names.
+  if (!isSupabaseConfigured()) return [];
   if (plansPromise) return plansPromise;
   plansPromise = (async () => {
-    const exercises = "workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, unit, sort_order, exercises(id, name, description, body_part, category, difficulty, mechanic, force, equipment, met, primary_muscles, secondary_muscles))";
+    const exercises = "workout_program_exercises(exercise_id, exercise_name, prescribed_sets, rep_range, notes, finisher, unit, sort_order, exercises(id, name, description, body_part, force, primary_muscles, secondary_muscles))";
     const select = (extra: string) => getSupabaseClient()
       .from("workout_program_versions")
       .select(`version, name, effective_from, duration_weeks, workout_program_days(day_key, label, weekday, is_rest_day, sort_order, ${extra}${exercises})`)

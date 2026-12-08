@@ -73,7 +73,7 @@ export default function LoginPage() {
         <div className="flex flex-col items-center gap-4 text-center">
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight text-ink">
-              Welcome to <span className="text-purple">Lift Log.</span>
+              Welcome to <span className="text-purple">Workout Logger.</span>
             </h1>
           </div>
         </div>

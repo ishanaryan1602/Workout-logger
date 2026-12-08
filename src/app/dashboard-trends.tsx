@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, useRef, useState, type ReactNode } from "react";
+import { Check } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 
 export type TrendPoint = {
@@ -15,7 +16,77 @@ export type TrendPoint = {
   cumulativeSets: number;
   splitNames: string;
   value: number;
+  /** The program's workout for this date (undefined on rest days). */
+  plannedLabel?: string;
+  plannedSets?: number;
 };
+
+type DayStatus = "logged" | "incomplete" | "missed" | "today" | "upcoming" | "rest";
+
+function dayStatus(day: TrendPoint): DayStatus {
+  if (day.daySessions > 0) return day.daySets >= (day.plannedSets ?? 0) ? "logged" : "incomplete";
+  if (!day.plannedLabel) return "rest";
+  if (day.isToday) return "today";
+  return day.isFuture ? "upcoming" : "missed";
+}
+
+const STATUS_TEXT: Record<DayStatus, string> = {
+  logged: "Logged", incomplete: "Incomplete", missed: "Missed", today: "Today", upcoming: "Upcoming", rest: "Rest",
+};
+
+/** One line of feedback for the week, most useful first. */
+function weekFeedback(days: TrendPoint[]) {
+  const planned = days.filter((day) => day.plannedLabel);
+  const today = days.find((day) => day.isToday);
+  const next = days.find((day) => day.isFuture && day.plannedLabel);
+
+  if (planned.length && planned.every((day) => day.daySessions > 0)) return "Week complete. Every planned session is logged.";
+  if (today?.plannedLabel && today.daySessions === 0) return `Today: ${today.plannedLabel} · ${today.plannedSets} sets`;
+  if (today?.daySessions) return `Done today: ${today.splitNames} · ${today.daySets}/${today.plannedSets || today.daySets} sets`;
+  return `Rest day${next ? ` · Next: ${next.plannedLabel} on ${next.label}` : ""}`;
+}
+
+/** This week against the program: a bar per day filled by sets logged vs sets planned, plus feedback. */
+export function WeekPlanCard({ title, points, progress }: { title: ReactNode; points: TrendPoint[]; progress: number }) {
+  return (
+    <Card className="flex h-full flex-col justify-between p-5">
+      <div>
+        <h2 className="text-base font-medium tracking-tight text-ink">{title}</h2>
+        <p className="mt-1.5 text-xs text-ink/70">{weekFeedback(points)}</p>
+      </div>
+
+      <div className="mt-4">
+        <ul className="trend-draw grid grid-cols-7 gap-2" aria-label="This week by day">
+          {points.map((day) => {
+            const status = dayStatus(day);
+            const fill = day.plannedSets ? Math.min(1, day.daySets / day.plannedSets) : 1;
+            return (
+              <li
+                key={day.id}
+                className="flex min-w-0 flex-col items-center gap-1.5"
+                aria-label={`${day.fullLabel}: ${day.plannedLabel ?? "Rest"}, ${STATUS_TEXT[status]}${day.daySessions ? `, ${day.daySets} of ${day.plannedSets || day.daySets} sets` : ""}`}
+              >
+                <div
+                  className={`relative flex h-32 w-full max-w-9 items-end justify-center overflow-hidden rounded-xl ${
+                    status === "missed" || status === "today" || status === "upcoming" ? "bg-muted/10" : ""
+                  }`}
+                >
+                  {/* Logged and incomplete days are just a bar whose height is sets done vs planned; rest days have none. */}
+                  {(status === "logged" || status === "incomplete") && (
+                    <span className="relative flex w-full justify-center rounded-xl bg-purple" style={{ height: `${Math.max(8, fill * 100 * progress)}%` }}>
+                      {status === "logged" && <Check className="mt-2 h-3.5 w-3.5 text-paper" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                  )}
+                </div>
+                <span className={`text-[11px] ${day.isToday ? "font-medium text-ink" : day.isFuture ? "text-muted opacity-45" : "text-muted"}`}>{day.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Card>
+  );
+}
 
 
 function smoothCurve(pts: Array<{ x: number; y: number }>) {
