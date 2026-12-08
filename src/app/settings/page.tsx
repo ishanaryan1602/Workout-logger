@@ -9,6 +9,7 @@ import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
+import { listWorkouts } from "@/features/workouts/repository";
 import { aboveNav, toast } from "@/lib/toast";
 
 const settingsSections = [
@@ -37,6 +38,13 @@ export default function Settings() {
   const blockRange = activeProgram ? `${shortDate(new Date(startYear, startMonth - 1, startDay))} – ${shortDate(blockEnd)}` : "";
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekDates = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+  // Local dates with a finished session, so this week's past days can show Done.
+  const [loggedDays, setLoggedDays] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    listWorkouts()
+      .then((workouts) => setLoggedDays(new Set(workouts.filter((workout) => workout.status === "completed").map((workout) => format(new Date(workout.startedAt), "yyyy-MM-dd")))))
+      .catch(() => setLoggedDays(new Set()));
+  }, []);
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "delete" | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
@@ -160,59 +168,64 @@ export default function Settings() {
             Your active training plan and its current block. Workout templates remain versioned so
             past sessions keep their original structure.
           </p>
-          <div className="program-block-card flat-card frost-card mt-4 max-w-xl rounded-[1.75rem] px-5 py-4 sm:mt-6">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm text-ink">{activeProgram?.name ?? "—"}</p>
-                <p className="mb-6 mt-1 text-xs text-muted">
-                  {planLoading || activeVersion == null ? "Loading…" : `Version ${activeVersion} · ${blockRange}`}
-                </p>
+          <h3 className="mb-[13px] pl-[10px] text-xs font-medium text-ink sm:mt-6">Current program</h3>
+          <div className="max-w-xl">
+            <div className="program-block-card flat-card frost-card rounded-[1.75rem] px-5 py-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-ink">{activeProgram?.name ?? "—"}</p>
+                  <p className="mb-6 mt-1 text-xs text-muted">
+                    {planLoading || activeVersion == null ? "Loading…" : `Version ${activeVersion} · ${blockRange}`}
+                  </p>
+                </div>
+              </div>
+              <span className="block h-1.5 overflow-hidden rounded-full bg-purple/15">
+                <span className="bar-grow block h-full rounded-full bg-purple" style={{ width: `${blockProgress * 100}%` }} />
+              </span>
+              <div className="mt-2 flex justify-between text-xs tabular-nums text-muted">
+                <span>Week {String(week).padStart(2, "0")} of {totalWeeks}</span>
+                <span>{totalWeeks - week} {totalWeeks - week === 1 ? "week" : "weeks"} left</span>
               </div>
             </div>
-            <span className="block h-1.5 overflow-hidden rounded-full bg-purple/15">
-              <span className="bar-grow block h-full rounded-full bg-purple" style={{ width: `${blockProgress * 100}%` }} />
-            </span>
-            <div className="mt-2 flex justify-between text-xs tabular-nums text-muted">
-              <span>Week {String(week).padStart(2, "0")} of {totalWeeks}</span>
-              <span>{totalWeeks - week} {totalWeeks - week === 1 ? "week" : "weeks"} left</span>
-            </div>
-          </div>
           {activeProgram && (
-            <div className="max-w-xl">
-              <h3 className="mb-5 mt-8 pl-[10px] text-xs font-medium text-ink">Weekly schedule</h3>
-              <ul className="space-y-2">
+            <>
+              <h3 className="mb-[13px] mt-10 pl-[10px] text-xs font-medium text-ink">Weekly schedule</h3>
+              <ol className="space-y-3">
                 {weekDates.map((date) => {
                   // Each date follows the plan active on it, so browsing across a plan change stays correct.
                   const day = Object.values(current(date)?.days ?? {}).find((entry) => entry.weekdays.includes(date.getDay()) && !entry.isRestDay);
                   const sets = day?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
+                  const parts = [...new Set(day?.exercises.map((exercise) => exercise.catalog?.body_part).filter(Boolean) as string[])];
+                  // Up to three body parts read as a summary; more than that is just noise, so fall back to a count.
+                  const focus = parts.length && parts.length <= 3 ? parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" · ") : `${day?.exercises.length ?? 0} exercises`;
                   const isToday = isSameDay(date, new Date());
+                  const done = loggedDays.has(format(date, "yyyy-MM-dd"));
+                  const status = done ? "Done" : isToday ? "Today" : null;
                   return (
-                    <li key={date.toISOString()} className="flex items-center gap-3">
-                      <span className={`flex w-12 shrink-0 flex-col items-center ${isToday ? "text-positive" : "text-muted"}`}>
-                        <span className="text-xs uppercase">{format(date, "EEE")}</span>
-                        <span className={`text-xs tabular-nums ${isToday ? "" : "text-ink"}`}>{format(date, "d")}</span>
-                      </span>
+                    <li key={date.toISOString()} aria-current={isToday ? "date" : undefined} className="flex items-center">
                       {day ? (
-                        <div className={`min-w-0 flex-1 rounded-2xl px-4 py-3 ${isToday ? "bg-positive/15" : "flat-card frost-card"}`}>
-                          <p className={`truncate text-xs ${isToday ? "text-positive" : "text-ink"}`}>{day.label}</p>
-                          <p className="mt-0.5 text-xs text-muted">{day.exercises.length} exercises · {sets} sets</p>
+                        <div className={`min-w-0 flex-1 rounded-2xl border px-4 py-3 ${isToday && !done ? "border-positive/30 bg-positive/10" : done ? "flat-card frost-card border-transparent" : "border-line"}`}>
+                          <p className={`text-xs ${isToday && !done ? "text-positive" : "text-muted"}`}>{format(date, "EEE d")}{status && ` · ${status}`}</p>
+                          <p className="mt-0.5 truncate text-sm font-medium text-ink">{day.label}</p>
+                          <p className="mt-0.5 truncate text-xs text-muted">{focus} · {sets} sets</p>
                         </div>
                       ) : (
-                        <p className="min-w-0 flex-1 px-4 py-3 text-xs text-muted">Rest</p>
+                        <p className={`min-w-0 flex-1 px-4 text-xs ${isToday ? "text-positive" : "text-muted"}`}>{format(date, "EEE d")} · Rest</p>
                       )}
                     </li>
                   );
                 })}
-              </ul>
-            </div>
+              </ol>
+            </>
           )}
+          </div>
         </section>
       )}
       {active === "account" && (
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Account</h2>
           {configured && user ? (
-            <div className="mt-4 max-w-xl sm:mt-6">
+            <div className="max-w-xl sm:mt-6">
               <div className="flat-card frost-card flex items-center gap-4 rounded-[1.75rem] px-5 py-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-purple/15 text-[20px] lowercase text-purple" aria-hidden="true">{(user.email ?? "?").charAt(0)}</span>
                 <div className="min-w-0">
@@ -286,14 +299,14 @@ export default function Settings() {
               </ul>
             </div>
           ) : (
-            <p className="mt-6 text-xs text-muted">Not signed in.</p>
+            <p className="text-xs text-muted sm:mt-6">Not signed in.</p>
           )}
         </section>
       )}
       {active === "appearance" && (
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Appearance</h2>
-          <p className="max-sm:pt-3 sm:mt-2 text-sm text-muted">
+          <p className="sm:mt-2 text-sm text-muted">
             Mode and font for the whole workspace. Emerald is the fixed highlight accent.
           </p>
           <div className="mt-7">
@@ -304,7 +317,7 @@ export default function Settings() {
       {active === "backup" && (
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Backup &amp; restore</h2>
-          <p className="max-w-xl text-xs leading-5 text-muted max-sm:pt-3 sm:mt-3">
+          <p className="max-w-xl text-xs leading-5 text-muted sm:mt-3">
             Export your workouts and measurements as JSON or CSV, or clear all logged data.
           </p>
           <div className="max-w-xl">

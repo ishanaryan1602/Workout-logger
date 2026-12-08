@@ -1055,6 +1055,8 @@ html body .frost-pill.history-expand-toggle {
 /* Shadow gutters: preserve scroll clipping while leaving room for card elevation. */
 .history-month-nav { padding-block: 8px; margin-block: -8px; }
 .history-scroll { padding-top: 8px; }
+/* Phones: no elevated cards to make room for, so history starts flush like the workout cards. */
+@media (width < 640px) { .history-scroll { padding-top: 0; } }
 .glass-date-calendar-panel { padding: 24px; margin: -24px; }
 @media (width < 640px) {
   .mobile-calendar-card { overflow: visible; }
@@ -1809,7 +1811,6 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
  .mobile-page-header-slot {animation:none!important;transform:none!important;filter:none!important;contain:none!important;will-change:auto!important;}
  body:has(.settings-content) .mobile-page-header {left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 22px 12px;}
  body:has(.settings-content) .mobile-page-header[data-scroll-mode="top"] {box-shadow:none!important;border-bottom-color:transparent!important;}
- body:has(.settings-content) .settings-content > section > p:first-of-type {padding-top:12px;}
 }
 
 @media (width < 640px) {
