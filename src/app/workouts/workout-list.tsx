@@ -30,10 +30,10 @@ export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
               <ArrowUpRight className="h-4 w-4 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-purple" aria-hidden="true" />
             )}
           </div>
-          <h2 className="mt-7 text-xl font-medium tracking-tight text-ink">{day.label}</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">{day.exercises.length} exercises for a focused {day.label.toLowerCase()} session.</p>
+          <h2 className="mt-4 text-xl font-medium tracking-tight text-ink">{day.label}</h2>
+          <p className="mt-0.5 text-sm leading-6 text-muted">{day.exercises.length} exercises for a focused {day.label.toLowerCase()} session.</p>
         </div>
-        <div className="relative mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><div className="min-w-0"><div className="flex min-w-0 flex-wrap items-center gap-1.5">{day.exercises.slice(0, 3).map((exercise) => <span key={exercise.id} title={exercise.name} className="frost-pill muscle-target-pill w-fit max-w-[6.75rem] shrink truncate rounded-full px-2 py-1 text-[11px] text-muted min-[420px]:max-w-[8rem] md:max-w-[7.25rem] min-[1281px]:max-w-[9rem]">{exercise.name}</span>)}{day.exercises.length > 3 && <span className="frost-pill muscle-target-pill w-fit shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[11px] text-muted">+{day.exercises.length - 3} more</span>}</div></div><span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted">{day.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets</span></div>
+        <div className="relative mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><div className="min-w-0"><div className="flex min-w-0 flex-wrap items-center gap-1.5">{day.exercises.slice(0, 3).map((exercise) => <span key={exercise.id} title={exercise.name} className="frost-pill muscle-target-pill w-fit max-w-[6.75rem] shrink truncate rounded-full px-2 py-1 text-[11px] text-muted min-[420px]:max-w-[8rem] md:max-w-[7.25rem] min-[1281px]:max-w-[9rem]">{exercise.name}</span>)}{day.exercises.length > 3 && <span className="frost-pill muscle-target-pill w-fit shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-[11px] text-muted">+{day.exercises.length - 3} more</span>}</div></div><span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted">{day.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets</span></div>
       </Link>;
     })}
   </div>;
