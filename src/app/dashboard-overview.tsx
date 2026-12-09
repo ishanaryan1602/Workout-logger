@@ -20,7 +20,6 @@ import {
   Flame,
   Scale,
 } from "lucide-react";
-import { Calendar } from "@/components/calendar";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
@@ -132,6 +131,9 @@ export function DashboardOverview() {
   const useManualLog = completedToday || today.getDay() === 0;
   const nextIsToday = format(nextDate, "yyyy-MM-dd") === todayLogDate;
   const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
+  // The training day after the one shown in the Today card.
+  const upcoming = nextSchedule ? next(addDays(nextDate, 1)) : undefined;
+  const upcomingMuscles = upcoming ? muscleSetBreakdown(upcoming.day.exercises).slice(0, 2).map((m) => m.label).join(" · ") : "";
 
   const workoutsThisWeek = useMemo(() => {
     const now = new Date();
@@ -243,15 +245,6 @@ export function DashboardOverview() {
     value: Number(item.bodyWeightKg),
   }));
 
-  const workoutDates = useMemo(
-    () =>
-      workouts.filter((item) => item.status === "completed").map((item) => parseISO(item.startedAt)),
-    [workouts]
-  );
-  const measurementDates = useMemo(
-    () => measurements.map((item) => parseISO(item.measuredAt)),
-    [measurements]
-  );
   const sortedMeasurements = useMemo(
     () =>
       [...measurements].sort(
@@ -309,16 +302,16 @@ export function DashboardOverview() {
       />}
       <div data-dashboard-summary className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
+        <Card className="dashboard-pair-card dashboard-flat-card sm:hidden max-sm:order-2"><div className="grid grid-cols-2 gap-4">
         <Link
           href={`/workouts/${nextKey}/details` as Route}
           onClick={notifyRouteNavigation}
-          className="dashboard-mobile-today block sm:hidden max-sm:order-1"
+          className="dashboard-mobile-today block"
         >
-          <Card className="flex flex-col justify-between border-purple/50 p-4 shadow-[inset_0_1px_0_hsl(var(--purple)/.28),0_12px_32px_-16px_hsl(var(--purple)/.35)]">
+          <div className="flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-positive">{nextIsToday ? "Today" : "Tomorrow"}</span>
-                <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
               </div>
               <h3 className="mt-3 text-base font-medium tracking-tight text-ink">
                 {nextDay.label}
@@ -328,8 +321,23 @@ export function DashboardOverview() {
             <p className="mt-3 text-xs font-medium text-muted">
               {nextDay.exercises.length} exercises · {nextDay.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets
             </p>
-          </Card>
+          </div>
         </Link>
+        {upcoming && (
+          <Link href={`/workouts/${upcoming.day.dayKey}/details` as Route} onClick={notifyRouteNavigation} className="dashboard-mobile-today block">
+            <div className="flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-muted">Upcoming</span></div>
+                <h3 className="mt-3 text-base font-medium tracking-tight text-ink">{upcoming.day.label}</h3>
+                <p className="mt-0.5 text-xs text-muted">{upcomingMuscles}</p>
+              </div>
+              <p className="mt-3 text-xs font-medium text-muted">
+                {upcoming.day.exercises.length} exercises · {upcoming.day.exercises.reduce((total, exercise) => total + exercise.sets, 0)} sets
+              </p>
+            </div>
+          </Link>
+        )}
+        </div></Card>
 
         <section
           aria-label="Training summary metrics"
@@ -471,9 +479,9 @@ export function DashboardOverview() {
 
         <section
           aria-label="Volume progress and next session"
-          className="grid gap-4 max-sm:contents min-[1281px]:grid-cols-[1.35fr_.95fr]"
+          className="grid gap-4 max-sm:contents"
         >
-          <div className="enter h-full min-w-0 max-sm:order-3">
+          <div className="enter h-full min-w-0 max-sm:order-1 max-sm:-mb-9">
             <TrendSlider>
               <WeekPlanCard
                 title={<Link href="/training?section=workout-history" onClick={notifyRouteNavigation}>Weekly progress</Link>}
@@ -490,16 +498,6 @@ export function DashboardOverview() {
               />
             </TrendSlider>
           </div>
-
-          <Link href="/training?section=calendar" onClick={notifyRouteNavigation} className="block h-full max-sm:order-4">
-            <Card className="mobile-calendar-card flex h-full min-h-[22rem] flex-col p-5">
-              <Calendar
-                variant="compact"
-                workoutDates={workoutDates}
-                measurementDates={measurementDates}
-              />
-            </Card>
-          </Link>
         </section>
 
 
@@ -552,7 +550,7 @@ export function DashboardOverview() {
       </div>
 
       <aside className="space-y-4 max-sm:contents">
-        {!weighedToday && <div className={`checkin-card-link ${today.getDay() === 6 ? "block max-sm:order-2" : "hidden sm:block"}`}>
+        {!weighedToday && <div className={`checkin-card-link ${today.getDay() === 6 ? "block max-sm:order-3" : "hidden sm:block"}`}>
           <Card className="flex flex-col justify-between p-5 max-sm:p-4">
             {(() => {
               const entered = measurementCheckInStatus === "Entered today";

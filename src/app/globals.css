@@ -1471,12 +1471,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 @media (width < 640px) {
  html body .mobile-nav-bottom-scrim {
    position:fixed;left:0;right:0;bottom:0;z-index:0;pointer-events:none;
-   height:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 8px);
-   background:none;
+   height:160px;
+   background:linear-gradient(to top,rgb(0 0 0 / .95) 0%,rgb(0 0 0 / .95) 25%,rgb(0 0 0 / .917) 33.3%,rgb(0 0 0 / .83) 41.7%,rgb(0 0 0 / .704) 50%,rgb(0 0 0 / .554) 58.3%,rgb(0 0 0 / .396) 66.7%,rgb(0 0 0 / .246) 75%,rgb(0 0 0 / .12) 83.3%,rgb(0 0 0 / .033) 91.7%,rgb(0 0 0 / 0) 100%);
    opacity:1;transition:opacity 300ms cubic-bezier(.22,1,.36,1);
  }
  html.light body .mobile-nav-bottom-scrim {
-   background:none;
+   background:linear-gradient(to top,hsl(var(--paper) / .95) 0%,hsl(var(--paper) / .95) 25%,hsl(var(--paper) / .917) 33.3%,hsl(var(--paper) / .83) 41.7%,hsl(var(--paper) / .704) 50%,hsl(var(--paper) / .554) 58.3%,hsl(var(--paper) / .396) 66.7%,hsl(var(--paper) / .246) 75%,hsl(var(--paper) / .12) 83.3%,hsl(var(--paper) / .033) 91.7%,hsl(var(--paper) / 0) 100%);
  }
  html body .mobile-nav-bottom-scrim.is-at-end {opacity:0;}
  html:not(.light) body .mobile-nav-pill,
@@ -1935,3 +1935,52 @@ body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open,
 /* Dark mode menu backdrops: same light blur as light mode, no dark overlay. */
 html:not(.light) .mobile-quick-backdrop,
 html:not(.light) .topnav-backdrop {background:transparent;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+
+/* Mobile bottom nav: no fill, just a frosted blur of whatever is behind it. */
+@media (width < 640px) {
+ html body .mobile-bottom-nav .mobile-nav-pill,
+ html:not(.light) body .mobile-bottom-nav .mobile-nav-pill {
+   background:transparent;
+   box-shadow:0 3px 8px rgb(0 0 0 / .07),0 8px 24px rgb(0 0 0 / .13),inset 0 0 22px hsl(0 0% 100% / .7),inset 0 1px 0 hsl(0 0% 100% / .1),inset 0 0 0 1px hsl(0 0% 100% / .01);
+   -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+ }
+ html:not(.light) body .mobile-bottom-nav .mobile-nav-pill {box-shadow:inset 0 0 22px hsl(0 0% 100% / .12),inset 0 1px 0 hsl(0 0% 100% / .06),inset 0 0 0 1px hsl(0 0% 100% / .01);}
+}
+
+/* Light mode: solid nav pill (no glass), with a drop shadow. */
+@media (width < 640px) {
+ html.light body .mobile-bottom-nav .mobile-nav-pill {
+   background:hsl(var(--paper));
+   -webkit-backdrop-filter:none;backdrop-filter:none;
+   box-shadow:0 3px 8px rgb(0 0 0 / .07),0 8px 24px rgb(0 0 0 / .13);
+ }
+}
+
+/* Dark mode: nav pill is solid, the same colour as the dashboard cards. */
+@media (width < 640px) {
+ html:not(.light) body .mobile-bottom-nav .mobile-nav-pill {
+   background:hsl(var(--panel));
+   -webkit-backdrop-filter:none;backdrop-filter:none;
+   box-shadow:0 4px 12px rgb(0 0 0 / .5),0 10px 28px rgb(0 0 0 / .6);
+ }
+}
+
+/* Dashboard Weekly progress, Today and Body check-in cards: no card surface. */
+.dashboard-flat-card, html .dashboard-flat-card:hover {background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+html body .dashboard-page .frost-card.dashboard-flat-card,
+html.light body .dashboard-page .frost-card.dashboard-flat-card,
+html body .dashboard-page .frost-card.dashboard-flat-card:hover {background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+@media (width < 640px) {
+ html body .dashboard-page .frost-card.dashboard-flat-card {padding:10px!important;}
+}
+
+/* Dark mode: mobile menus and date card are solid, the same colour as the nav pill and cards. */
+@media (width < 640px) {
+ html:not(.light) body .mobile-quick-menu,
+ html:not(.light) body .mobile-nav-date-card {
+   background:hsl(var(--panel));
+   -webkit-backdrop-filter:none;backdrop-filter:none;
+   border-color:transparent;
+   box-shadow:0 4px 12px rgb(0 0 0 / .5),0 10px 28px rgb(0 0 0 / .6);
+ }
+}

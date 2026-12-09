@@ -48,13 +48,13 @@ function weekFeedback(days: TrendPoint[]) {
 /** This week against the program: a bar per day filled by sets logged vs sets planned, plus feedback. */
 export function WeekPlanCard({ title, points, progress }: { title: ReactNode; points: TrendPoint[]; progress: number }) {
   return (
-    <Card className="flex h-full flex-col justify-between p-5">
+    <Card className="dashboard-flat-card flex h-full flex-col justify-start p-5">
       <div>
         <h2 className="text-base font-medium tracking-tight text-ink">{title}</h2>
         <p className="mt-1.5 text-xs text-ink/70">{weekFeedback(points)}</p>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-14">
         <ul className="trend-draw grid grid-cols-7 gap-2" aria-label="This week by day">
           {points.map((day) => {
             const status = dayStatus(day);
@@ -72,7 +72,7 @@ export function WeekPlanCard({ title, points, progress }: { title: ReactNode; po
                 >
                   {/* Logged and incomplete days are just a bar whose height is sets done vs planned; rest days have none. */}
                   {(status === "logged" || status === "incomplete") && (
-                    <span className="relative flex w-full justify-center rounded-xl bg-purple" style={{ height: `${Math.max(8, fill * 100 * progress)}%` }} />
+                    <span className="relative flex w-full justify-center rounded-xl bg-gradient-to-b from-purple to-purple/35" style={{ height: `${Math.max(8, fill * 100 * progress)}%` }} />
                   )}
                 </div>
                 <span className={`text-[11px] ${day.isToday ? "font-medium text-ink" : day.isFuture ? "text-muted opacity-45" : "text-muted"}`}>{day.label}</span>
@@ -137,7 +137,7 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
     : svgSeries.coords.find((day) => day.isToday) ?? svgSeries.coords[svgSeries.coords.length - 1];
 
   return (
-    <Card className="flex h-full flex-col justify-between p-5">
+    <Card className="dashboard-flat-card flex h-full flex-col justify-between p-5">
       <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center sm:gap-3">
         <div>
           <h2 className="text-base font-medium tracking-tight text-ink">{title}</h2>
@@ -278,9 +278,9 @@ export function TrendSlider({ children }: { children: ReactNode }) {
             aria-label={`Show card ${index + 1} of ${slides.length}`}
             aria-current={active === index}
             onClick={() => trackRef.current?.scrollTo({ left: offsetOf(index), behavior: "smooth" })}
-            className="flex h-6 w-4 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple"
+            className="flex h-5 w-3.5 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple"
           >
-            <span aria-hidden="true" className={`h-2 w-2 rounded-full transition-colors ${active === index ? "bg-ink" : "bg-muted/40"}`} />
+            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full transition-colors ${active === index ? "bg-ink" : "bg-muted/40"}`} />
           </button>
         ))}
       </div>
