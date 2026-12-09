@@ -3,7 +3,7 @@
 @tailwind utilities;
 :root { --ink: 210 40% 98%; --paper: 0 0% 0%; --panel: 0 0% 10%; --muted: 215 14% 66%; --line: 0 0% 18%; --positive: 151 55% 50%; --caution: 37 92% 58%; --negative: 3 100% 61%; --amber: 37 92% 58%; --cyan: 194 92% 62%; --purple: 199 89% 58%; --font-geist: "Poppins", ui-sans-serif, sans-serif; }
 html.light { --ink: 0 0% 11%; --paper: 0 0% 100%; --panel: 0 0% 95%; --muted: 0 0% 43%; --line: 0 0% 84%; --positive: 151 55% 38%; --caution: 37 84% 44%; --negative: 0 68% 48%; --amber: 37 92% 52%; --cyan: 192 84% 44%; --purple: 199 89% 45%; }
-html[data-accent="purple"] { --purple: 292 84% 64%; } html[data-accent="orchid"] { --purple: 292 84% 64%; } html[data-accent="blue"] { --purple: 199 89% 58%; } html.light[data-accent="blue"] { --purple: 199 89% 45%; } html[data-accent="red"] { --purple: 199 89% 58%; } html.light[data-accent="red"] { --purple: 199 89% 45%; } html[data-accent="orange"] { --purple: 38 92% 50%; } html[data-accent="yellow"] { --purple: 48 96% 53%; } html[data-accent="green"] { --purple: 142 71% 45%; } html[data-accent="emerald"] { --purple: 160 84% 39%; }
+html[data-accent="purple"] { --purple: 292 84% 64%; } html[data-accent="orchid"] { --purple: 292 84% 64%; } html[data-accent="blue"] { --purple: 199 89% 58%; } html.light[data-accent="blue"] { --purple: 199 89% 45%; } html[data-accent="red"] { --purple: 199 89% 58%; } html.light[data-accent="red"] { --purple: 199 89% 45%; } html[data-accent="orange"] { --purple: 38 92% 50%; } html[data-accent="yellow"] { --purple: 48 96% 53%; } html[data-accent="green"] { --purple: 142 71% 45%; } html[data-accent="emerald"] { --purple: 190 90% 50%; } html.light[data-accent="emerald"] { --purple: 190 90% 36%; }
 html[data-font="poppins"] { --font-geist: "Poppins", ui-sans-serif, sans-serif; } html[data-font="inter"] { --font-geist: "Inter", ui-sans-serif, sans-serif; } html[data-font="roboto"] { --font-geist: "Roboto", ui-sans-serif, sans-serif; }
 * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -1984,3 +1984,16 @@ html body .dashboard-page .frost-card.dashboard-flat-card:hover {background:tran
    box-shadow:0 4px 12px rgb(0 0 0 / .5),0 10px 28px rgb(0 0 0 / .6);
  }
 }
+
+/* Page background: a soft accent glow fading from the top into the base colour. The fixed header paints the same viewport-fixed gradient so it never shows a seam. */
+:root { --page-glow: radial-gradient(130% 42% at 50% 0%, hsl(var(--purple) / 0.300) 0%, hsl(var(--purple) / 0.246) 14%, hsl(var(--purple) / 0.180) 27%, hsl(var(--purple) / 0.120) 41%, hsl(var(--purple) / 0.066) 54%, hsl(var(--purple) / 0.030) 68%, hsl(var(--purple) / 0.009) 81%, hsl(var(--purple) / 0.000) 95%); }
+html.light { --page-glow: radial-gradient(130% 42% at 50% 0%, hsl(var(--purple) / 0.180) 0%, hsl(var(--purple) / 0.148) 14%, hsl(var(--purple) / 0.108) 27%, hsl(var(--purple) / 0.072) 41%, hsl(var(--purple) / 0.040) 54%, hsl(var(--purple) / 0.018) 68%, hsl(var(--purple) / 0.005) 81%, hsl(var(--purple) / 0.000) 95%); }
+:root { --page-cover: radial-gradient(ellipse 100% 38% at 50% 100%, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 12%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.5) 46%, rgb(0 0 0 / 0.8) 64%, rgb(0 0 0 / 0.96) 82%, rgb(0 0 0 / 1) 95%); --page-grid: linear-gradient(hsl(var(--purple) / .14) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--purple) / .14) 1px, transparent 1px); }
+html.light { --page-cover: radial-gradient(ellipse 100% 38% at 50% 100%, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0) 12%, rgb(255 255 255 / 0.2) 28%, rgb(255 255 255 / 0.5) 46%, rgb(255 255 255 / 0.8) 64%, rgb(255 255 255 / 0.96) 82%, rgb(255 255 255 / 1) 95%); --page-grid: linear-gradient(hsl(var(--purple) / .12) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--purple) / .12) 1px, transparent 1px); }
+/* The grid sits in the middle of the page; a base-colour cover above it fades it out toward the edges. */
+html:root:root body, html:root:root body .mobile-page-header { background-image: var(--page-glow), var(--page-cover), var(--page-grid); background-repeat: no-repeat, no-repeat, repeat, repeat; background-size: 100% 100vh, 100% 100vh, 32px 32px, 32px 32px; background-attachment: fixed; }
+
+/* Program page: today's card has a soft accent glow from its bottom-right corner, no border. */
+html:root:root body .frost-card.program-today-card { position: relative; isolation: isolate; }
+/* A fine accent grid inside the card, strongest at the top-left and faded out toward the bottom-right. */
+.program-today-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background-image: radial-gradient(ellipse 85% 130% at 100% 100%, hsl(var(--purple) / 0.26) 0%, hsl(var(--purple) / 0.2) 14%, hsl(var(--purple) / 0.13) 28%, hsl(var(--purple) / 0.075) 42%, hsl(var(--purple) / 0.035) 56%, hsl(var(--purple) / 0.012) 70%, hsl(var(--purple) / 0) 85%); }

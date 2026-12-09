@@ -208,11 +208,10 @@ export default function Settings() {
                   const focus = parts.slice(0, 3).map(formatCatalogLabel).join(" · ") + (parts.length > 3 ? ` +${parts.length - 3} more` : "");
                   const isToday = isSameDay(date, new Date());
                   const done = loggedDays.has(format(date, "yyyy-MM-dd"));
-                  const status = isToday && !done ? "Today" : null;
                   return (
                     <li key={date.toISOString()} aria-current={isToday ? "date" : undefined} className="flex items-center">
-                        <div className={`min-w-0 flex-1 rounded-2xl border px-4 py-3 ${isToday && !done ? "border-positive/15 bg-positive/10" : "flat-card frost-card border-transparent"}`}>
-                          <p className={`text-xs ${isToday && !done ? "text-positive" : "text-muted"}`}>{format(date, "EEE d")}{status && ` · ${status}`}</p>
+                        <div className={`flat-card frost-card min-w-0 flex-1 rounded-2xl border border-transparent px-4 py-3 ${isToday && !done ? "program-today-card" : ""}`}>
+                          <p className={`flex items-center gap-1.5 text-xs ${isToday && !done ? "text-purple" : "text-muted"}`}>{format(date, "EEE d")}</p>
                           <p className="mt-0.5 truncate text-sm font-medium text-ink">{day?.label ?? "Rest"}</p>
                           {day && <><p className="mt-2.5 truncate text-xs text-muted">{focus}</p><p className="mt-[5px] text-xs text-muted">{day.exercises.length} exercises · {sets} sets</p></>}
                         </div>
@@ -311,7 +310,7 @@ export default function Settings() {
         <section>
           <h2 className="hidden text-xl font-medium sm:block">Appearance</h2>
           <p className="sm:mt-2 text-sm text-muted">
-            Mode and font for the whole workspace. Emerald is the fixed highlight accent.
+            Mode and font for the whole workspace. Cyan is the fixed highlight accent.
           </p>
           <div className="mt-7">
             <ThemeSettings />
