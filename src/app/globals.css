@@ -1988,10 +1988,7 @@ html body .dashboard-page .frost-card.dashboard-flat-card:hover {background:tran
 /* Page background: a soft accent glow fading from the top into the base colour. The fixed header paints the same viewport-fixed gradient so it never shows a seam. */
 :root { --page-glow: radial-gradient(130% 42% at 50% 0%, hsl(var(--purple) / 0.300) 0%, hsl(var(--purple) / 0.246) 14%, hsl(var(--purple) / 0.180) 27%, hsl(var(--purple) / 0.120) 41%, hsl(var(--purple) / 0.066) 54%, hsl(var(--purple) / 0.030) 68%, hsl(var(--purple) / 0.009) 81%, hsl(var(--purple) / 0.000) 95%); }
 html.light { --page-glow: radial-gradient(130% 42% at 50% 0%, hsl(var(--purple) / 0.180) 0%, hsl(var(--purple) / 0.148) 14%, hsl(var(--purple) / 0.108) 27%, hsl(var(--purple) / 0.072) 41%, hsl(var(--purple) / 0.040) 54%, hsl(var(--purple) / 0.018) 68%, hsl(var(--purple) / 0.005) 81%, hsl(var(--purple) / 0.000) 95%); }
-:root { --page-cover: radial-gradient(ellipse 100% 38% at 50% 100%, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 12%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.5) 46%, rgb(0 0 0 / 0.8) 64%, rgb(0 0 0 / 0.96) 82%, rgb(0 0 0 / 1) 95%); --page-grid: linear-gradient(hsl(var(--purple) / .14) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--purple) / .14) 1px, transparent 1px); }
-html.light { --page-cover: radial-gradient(ellipse 100% 38% at 50% 100%, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0) 12%, rgb(255 255 255 / 0.2) 28%, rgb(255 255 255 / 0.5) 46%, rgb(255 255 255 / 0.8) 64%, rgb(255 255 255 / 0.96) 82%, rgb(255 255 255 / 1) 95%); --page-grid: linear-gradient(hsl(var(--purple) / .12) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--purple) / .12) 1px, transparent 1px); }
-/* The grid sits in the middle of the page; a base-colour cover above it fades it out toward the edges. */
-html:root:root body, html:root:root body .mobile-page-header { background-image: none, var(--page-cover), var(--page-grid); background-repeat: no-repeat, no-repeat, repeat, repeat; background-size: 100% 100vh, 100% 100vh, 32px 32px, 32px 32px; background-attachment: fixed; }
+html:root:root body, html:root:root body .mobile-page-header { background-image: none; }
 
 /* Program page: today's card has a soft accent glow from its bottom-right corner, no border. */
 html:root:root body .frost-card.program-today-card { position: relative; isolation: isolate; }
