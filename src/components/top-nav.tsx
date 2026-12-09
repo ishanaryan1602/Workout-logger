@@ -356,6 +356,22 @@ export function TopNav() {
   const emptyMeasurement = historyKind === "measurement" && currentHistory && !currentHistory.loading && !currentHistory.failed && !currentHistory.months.length;
   const detailMatch = pathname.match(/^\/workouts\/(push-a|pull-a|legs-a|push-b|pull-b|legs-b|upper-a|lower-a|upper-b|lower-b|accessory)\/details\/?$/);
   const settingsAction = pathname.startsWith("/settings");
+  const [pageHash, setPageHash] = useState("");
+  useEffect(() => {
+    const sync = () => setPageHash(window.location.hash.slice(1));
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("form:section-sync", sync);
+    return () => {window.removeEventListener("hashchange", sync); window.removeEventListener("form:section-sync", sync);};
+  }, [pathname]);
+  // Menu entry is "current" by section (training), hash (settings; defaults to the first) or page (workouts).
+  const itemCurrent = (href: string) => {
+    const [path, query] = href.split("?");
+    if (query?.startsWith("section=")) return pathname.startsWith("/training") && trainingSection === query.slice(8).split("&")[0];
+    const [base, hash] = path.split("#");
+    if (hash) return pathname.startsWith(base) && (pageHash || "program") === hash;
+    return pathname.startsWith(base.replace(/\/details$/, ""));
+  };
   const [tappedWorkout,setTappedWorkout] = useState<{id:string;editHref:string;viewHref:string}|null>(null);
   const skipClearHistoryRef = useRef(false);
   useEffect(() => {
@@ -935,7 +951,7 @@ export function TopNav() {
               </>}
       </div>
       {megaSections.map(section => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
-        {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} onClick={e => {if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !section.match(pathname)) setPendingMobileSection(section.key);setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
+        {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} aria-current={itemCurrent(item.href) ? "page" : undefined} onClick={e => {if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !section.match(pathname)) setPendingMobileSection(section.key);setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
         {section.key === "settings" && <button type="button" disabled={signingOut} onClick={requestSignOut}><CircleUserRound size={19}/><span><strong>{signingOut ? "Signing out…" : "Sign out"}</strong><small>End your session on this device</small></span></button>}
       </div>)}
       <motion.nav
@@ -1278,6 +1294,7 @@ export function TopNav() {
                         href={item.href as Route}
                         tabIndex={isActivePanel ? undefined : -1}
                         onClick={(event) => handleNavClick(event, item.href)}
+                        aria-current={itemCurrent(item.href) ? "page" : undefined}
                         className="topnav-dropdown-item"
                       >
                         <div className="topnav-dropdown-main">

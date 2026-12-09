@@ -1,7 +1,6 @@
 "use client";
 
 import { Children, useRef, useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 
 export type TrendPoint = {
@@ -73,9 +72,7 @@ export function WeekPlanCard({ title, points, progress }: { title: ReactNode; po
                 >
                   {/* Logged and incomplete days are just a bar whose height is sets done vs planned; rest days have none. */}
                   {(status === "logged" || status === "incomplete") && (
-                    <span className="relative flex w-full justify-center rounded-xl bg-purple" style={{ height: `${Math.max(8, fill * 100 * progress)}%` }}>
-                      {status === "logged" && <Check className="mt-2 h-3.5 w-3.5 text-paper" strokeWidth={3} aria-hidden="true" />}
-                    </span>
+                    <span className="relative flex w-full justify-center rounded-xl bg-purple" style={{ height: `${Math.max(8, fill * 100 * progress)}%` }} />
                   )}
                 </div>
                 <span className={`text-[11px] ${day.isToday ? "font-medium text-ink" : day.isFuture ? "text-muted opacity-45" : "text-muted"}`}>{day.label}</span>

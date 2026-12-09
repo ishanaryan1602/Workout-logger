@@ -18,7 +18,7 @@ html.light body, html.light .route-loader-surface { background: #fff; }
 .top-nav-mark { display: inline-flex; align-items: center; justify-content: center; color: hsl(var(--purple)); background: hsl(var(--purple) / .14); }
 .topnav-shell { position: relative; width: 100%; pointer-events: auto; }
 .topnav-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: rgb(0 0 0 / 0.45); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); opacity: 0; transition: opacity .26s cubic-bezier(.22,1,.36,1); }
-html.light .topnav-backdrop { background: rgb(0 0 0 / 0.12); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+html.light .topnav-backdrop { background: rgb(0 0 0 / 0.12); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .topnav-backdrop.is-open { opacity: 1; pointer-events: auto; }
 .topnav-surface { position: relative; z-index: 1; width: 100%; border-bottom: 1px solid transparent; background-color: transparent; transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease; }
 .topnav-surface.is-scrolled { border-bottom-color: hsl(var(--line) / .55); background-color: hsl(var(--paper)); box-shadow: 0 5px 12px -8px rgb(8 12 24 / .26); }
@@ -1471,12 +1471,12 @@ html.light body :is(.frost-card,.frost-subcard,.workout-table-card,.mobile-calen
 @media (width < 640px) {
  html body .mobile-nav-bottom-scrim {
    position:fixed;left:0;right:0;bottom:0;z-index:0;pointer-events:none;
-   height:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 63.3px + 180px);
-   background:linear-gradient(to top,rgb(0 0 0 / .96) 0%,rgb(0 0 0 / .72) 55%,rgb(0 0 0 / 0) 100%);
+   height:calc(var(--mobile-nav-bottom, max(16px, env(safe-area-inset-bottom))) + 8px);
+   background:none;
    opacity:1;transition:opacity 300ms cubic-bezier(.22,1,.36,1);
  }
  html.light body .mobile-nav-bottom-scrim {
-   background:linear-gradient(to top,hsl(var(--paper) / .96) 0%,hsl(var(--paper) / .72) 55%,hsl(var(--paper) / 0) 100%);
+   background:none;
  }
  html body .mobile-nav-bottom-scrim.is-at-end {opacity:0;}
  html:not(.light) body .mobile-nav-pill,
@@ -1795,7 +1795,7 @@ html:not(.light) .sync-status-control {border-color:transparent;background:hsl(0
  .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus {height:49.3px;}
 }
 
-@media (width < 640px) { html.light body .mobile-quick-backdrop {background:rgb(0 0 0 / 0.12);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);} }
+@media (width < 640px) { html.light body .mobile-quick-backdrop {background:rgb(0 0 0 / 0.12);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);} }
 
 @media (width < 640px) {
  body:has(.mobile-quick-backdrop.is-open) .mobile-page-header,
@@ -1908,3 +1908,30 @@ html body .mobile-section-menu:not(.mobile-signout-menu) > button { align-items:
 /* Dark mode: every delete button is solid red with white text. */
 html:not(.light) .history-delete-btn { background: hsl(var(--negative)) !important; border-color: transparent !important; color: #fff !important; }
 
+
+/* Menus and date card are fully opaque; nav items show no focus ring (the sliding highlight marks the active tab). */
+@media (width < 640px) {
+ html body .mobile-quick-menu,
+ html body .mobile-nav-date-card {
+   background:hsl(var(--paper));
+   -webkit-backdrop-filter:none;backdrop-filter:none;
+   border-color:hsl(var(--line));
+   box-shadow:0 14px 34px rgb(0 0 0 / .16),0 3px 10px rgb(0 0 0 / .08);
+ }
+ html:not(.light) body .mobile-quick-menu,
+ html:not(.light) body .mobile-nav-date-card {background:hsl(0 0% 14%);border-color:hsl(0 0% 100% / .08);box-shadow:0 14px 34px rgb(0 0 0 / .6);}
+ html body .mobile-bottom-nav .mobile-nav-pill :is(a,button):focus,
+ html body .mobile-bottom-nav .mobile-nav-pill :is(a,button):focus-visible {outline:none;box-shadow:none;}
+}
+
+/* Active nav tab / current mega-menu entry: icon and text in the accent colour. */
+body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-item.is-active,
+body .mobile-bottom-nav .mobile-nav-pill > .mobile-nav-plus.is-open,
+.topnav-link[aria-current="page"],
+.topnav-dropdown-item[aria-current="page"] :is(.topnav-dropdown-icon,strong,.topnav-dropdown-desc,.topnav-dropdown-desc span),
+.mobile-quick-menu a[aria-current="page"] :is(svg,strong,small) {color:hsl(var(--purple))!important;}
+.topnav-dropdown-item[aria-current="page"] .topnav-dropdown-icon {border-color:hsl(var(--purple) / .5);}
+
+/* Dark mode menu backdrops: same light blur as light mode, no dark overlay. */
+html:not(.light) .mobile-quick-backdrop,
+html:not(.light) .topnav-backdrop {background:transparent;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
