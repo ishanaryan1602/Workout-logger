@@ -54,7 +54,8 @@ export default function LoginPage() {
           password,
         });
         if (signInError) throw signInError;
-        toast.success("Signed in", "Welcome back.", aboveNav);
+        // Shown by the nav on the next page: this screen has no nav to morph.
+        sessionStorage.setItem("form:signed-in", "1");
         router.replace("/");
       }
     } catch (err) {

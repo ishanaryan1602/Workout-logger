@@ -1994,3 +1994,218 @@ html:root:root body, html:root:root body .mobile-page-header { background-image:
 html:root:root body .frost-card.program-today-card { position: relative; isolation: isolate; }
 /* A fine accent grid inside the card, strongest at the top-left and faded out toward the bottom-right. */
 .program-today-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background-image: radial-gradient(ellipse 85% 130% at 100% 100%, hsl(var(--purple) / 0.26) 0%, hsl(var(--purple) / 0.2) 14%, hsl(var(--purple) / 0.13) 28%, hsl(var(--purple) / 0.075) 42%, hsl(var(--purple) / 0.035) 56%, hsl(var(--purple) / 0.012) 70%, hsl(var(--purple) / 0) 85%); }
+
+/* Above-nav toasts morph the mobile nav instead, so the floating card is hidden whenever that nav exists; the Dismiss button sits bottom right in the accent colour. */
+@media (width < 640px) { body:has(.mobile-bottom-nav) .toast-above-nav-region { display: none; } }
+html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child { flex: none; min-width: 104px; padding: 0 22px; }
+
+/* Three-part mobile nav: back circle, swipeable section pill, + circle. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 { display:flex; align-items:center; gap:8px; flex:1; min-width:0; height:56px; pointer-events:none; }
+  html body .mobile-bottom-nav .mobile-nav-circle, html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { position:relative; width:56px; height:56px; flex:none; display:grid; place-items:center; pointer-events:auto; background:hsl(var(--paper)); border:1px solid hsl(var(--line)); border-radius:9999px; box-shadow:0 4px 16px #00000014; color:hsl(var(--ink)); }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { color:hsl(var(--purple)); }
+  html body .mobile-bottom-nav .mobile-nav-circle:disabled { opacity:.38; }
+  html body .mobile-bottom-nav .mobile-nav-center { position:relative; flex:1; min-width:0; height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; pointer-events:auto; touch-action:pan-y; background:hsl(var(--paper)); border:1px solid hsl(var(--line)); border-radius:9999px; box-shadow:0 4px 16px #00000014; color:hsl(var(--purple)); }
+  html body .mobile-bottom-nav .mobile-nav-center-label { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+  html body .mobile-bottom-nav .mobile-nav-center-hint { color:hsl(var(--muted)); flex:none; transition:opacity 160ms; }
+}
+/* Center pill matches the previous nav: paper pill with a grey active chip; the bar hugs its content instead of spanning the screen. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav { justify-content:center; }
+  html body .mobile-bottom-nav .mobile-nav3 { flex:none; width:auto; }
+  html body .mobile-bottom-nav .mobile-nav-center { flex:none; width:auto; gap:2px; padding:5px 6px; color:hsl(var(--muted)); }
+  html body .mobile-bottom-nav .mobile-nav-center-label { height:44px; padding:0 18px; border-radius:9999px; background:hsl(0 0% 21%); box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); color:#fff; }
+  html.light body .mobile-bottom-nav .mobile-nav-center-label { background:hsl(0 0% 92%); box-shadow:none; color:hsl(var(--ink)); }
+  html body .mobile-bottom-nav .mobile-nav-center-label svg { color:inherit; }
+}
+/* The center pill is just the chip: no outer outline or padding. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center { padding:0; border:0; box-shadow:none; background:transparent; }
+  html body .mobile-bottom-nav .mobile-nav-center-label { height:56px; padding:0 24px; border:1px solid hsl(var(--line)); box-shadow:0 4px 16px #00000014; }
+}
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-label { border:0; box-shadow:none; }
+}
+/* Circles share the center pill's grey and drop their outlines; label back to the original size/weight. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-circle, html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { border:0; box-shadow:none; background:hsl(0 0% 21%); color:#fff; }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { color:hsl(var(--purple)); }
+  html.light body .mobile-bottom-nav .mobile-nav-circle, html.light body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { background:hsl(0 0% 92%); }
+  html.light body .mobile-bottom-nav .mobile-nav-circle { color:hsl(var(--ink)); }
+  html body .mobile-bottom-nav .mobile-nav-center-label { font-size:11px; font-weight:500; gap:5px; }
+}
+/* Tighter sizing for the three parts. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-circle, html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { width:46px; height:46px; }
+  html body .mobile-bottom-nav .mobile-nav-center, html body .mobile-bottom-nav .mobile-nav-center-label { height:46px; }
+  html body .mobile-bottom-nav .mobile-nav-center-label { padding:0 16px; }
+  html body .mobile-bottom-nav .mobile-nav3 { gap:6px; }
+}
+/* Pill = icon circle (46px) + label starting just after it + trailing space, proportions from the approved drawing (h 46: label offset ~8px, trailing gap ~43px). */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-label { gap:0; padding:0 43px 0 0; }
+  html body .mobile-bottom-nav .mobile-nav-center-icon { width:46px; height:46px; display:grid; place-items:center; flex:none; margin-right:8px; }
+}
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-label { font-size:14px; font-weight:600; padding-right:28px; }
+}
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-label, html body .mobile-bottom-nav .mobile-nav-center-label span { font-weight:400; }
+}
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-icon svg { transform:translateX(2px); }
+}
+/* The grey pill is the button itself and stays put; only the label text slides. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center { justify-content:flex-start; gap:8px; padding:0 28px 0 0; background:hsl(0 0% 21%); box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); color:#fff; touch-action:pan-y; }
+  html.light body .mobile-bottom-nav .mobile-nav-center { background:hsl(0 0% 92%); box-shadow:none; color:hsl(var(--ink)); }
+  html body .mobile-bottom-nav .mobile-nav-center-label { height:auto; padding:0; background:transparent; box-shadow:none; border:0; display:block; }
+  html body .mobile-bottom-nav .mobile-nav-center-icon { margin-right:0; }
+}
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav-center { width:160px; overflow:hidden; } }
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-slide { display:flex; align-items:center; gap:8px; }
+  html body .mobile-bottom-nav .mobile-nav-center-label { display:block; }
+}
+/* Every section's pill hugs its label with the same icon circle, 8px offset and trailing space as the approved Dashboard pill. */
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav-center { width:auto; } }
+/* Pill formula, h = 46: icon box h x h with the icon dead center, text starts at the circle edge (no gap), trailing space = h / 4, width = h + text + h / 4. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center { --pill-h:46px; gap:0; padding:0 calc(var(--pill-h) / 4) 0 0; width:auto; }
+  html body .mobile-bottom-nav .mobile-nav-center-slide { gap:0; }
+  html body .mobile-bottom-nav .mobile-nav-center-icon { width:var(--pill-h); height:var(--pill-h); margin:0; }
+  html body .mobile-bottom-nav .mobile-nav-center-icon svg { transform:none; }
+}
+/* Trailing space after the text: h/4 + another h/4 = h/2. */
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav-center { padding-right:calc(var(--pill-h) / 2); } }
+/* Trailing space: h/2 minus r/8 (= h/16) = 7h/16. */
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav-center { padding-right:calc(var(--pill-h) * 7 / 16); } }
+/* Concentric pill, from the reference: radius = py + lh/2, icon ring = py all around, gap = max(py, px - (lh - cap)/2), right padding = px. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center {
+    --lh:24px; --cap:10px; --py:11px; --px:20px; --pill:calc(var(--py) + var(--lh) / 2);
+    height:calc(var(--py) * 2 + var(--lh)); padding:var(--py) var(--px) var(--py) var(--py); border-radius:var(--pill); line-height:var(--lh);
+  }
+  html body .mobile-bottom-nav .mobile-nav-center-slide { gap:max(var(--py), calc(var(--px) - (var(--lh) - var(--cap)) / 2)); }
+  html body .mobile-bottom-nav .mobile-nav-center-icon { width:var(--lh); height:var(--lh); }
+}
+/* Exact pixels from the reference: 8 all around the icon ring, 10 between icon and text, 20 after the text. Height 46 = 8 + 30 + 8, radius 23. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center { --lh:30px; --py:8px; --px:20px; --pill:23px; }
+  html body .mobile-bottom-nav .mobile-nav-center-slide { gap:10px; }
+  html body .mobile-bottom-nav .mobile-nav-center-label { line-height:30px; }
+}
+/* Icon sits in its own 30px circle, tinted with the accent like the reference. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav-center-icon { border-radius:9999px; background:hsl(var(--purple) / .22); }
+}
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav-center-icon { background:transparent; } }
+/* Back circle, center pill and + circle are one continuous grey pill. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 { gap:0; background:hsl(0 0% 21%); border-radius:9999px; height:46px; pointer-events:auto; box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); }
+  html.light body .mobile-bottom-nav .mobile-nav3 { background:hsl(0 0% 92%); box-shadow:none; }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle, html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus, html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center { background:transparent; box-shadow:none; }
+}
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav3 { position:relative; } }
+/* The chevron glyph is narrower than the + glyph, so equal circles left unequal visible edge gaps (chevron ~20px, + ~16.5px). Shifting both icons 1.75px left makes both 18.25px. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle, html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { padding:0 3.5px 0 0; box-sizing:border-box; }
+}
+/* 3px more space after the + icon: button 49px wide, icon stays where it was. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-plus { width:49px; padding-right:6.5px; }
+}
+/* Reference layout: back circle | wide pill (menu button + section) | forward circle, separate grey shapes. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 { gap:8px; background:transparent; box-shadow:none; height:46px; pointer-events:none; }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle { width:46px; height:46px; padding:0; background:hsl(0 0% 21%); color:#fff; box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); }
+  html.light body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle { background:hsl(0 0% 92%); color:hsl(var(--ink)); box-shadow:none; }
+  html body .mobile-bottom-nav .mobile-nav-center-wrap { position:relative; display:flex; align-items:center; height:46px; border-radius:9999px; background:hsl(0 0% 21%); box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); pointer-events:auto; color:#fff; }
+  html.light body .mobile-bottom-nav .mobile-nav-center-wrap { background:hsl(0 0% 92%); box-shadow:none; color:hsl(var(--ink)); }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap .mobile-nav-plus { width:46px; height:46px; padding:0; border:0; background:transparent; box-shadow:none; color:inherit; flex:none; }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap .mobile-nav-center { height:46px; padding:0 20px 0 0; background:transparent; box-shadow:none; }
+}
+/* Pill = menu button | section name | reload button. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap .mobile-nav-center { padding:0 6px; }
+  html body .mobile-bottom-nav .mobile-nav-reload { width:46px; height:46px; flex:none; display:grid; place-items:center; padding:0; border:0; background:transparent; color:inherit; pointer-events:auto; }
+}
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap .mobile-nav-center { justify-content:center; text-align:center; }
+}
+/* Pill keeps the Dashboard width (label ~78px + 2 x 6px padding) for every section, so it never resizes. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap .mobile-nav-center { width:92px; flex:none; overflow:hidden; }
+}
+/* Menu open: both chevron circles slide into the pill and vanish, and the menu grows out of the pill's top edge. */
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap { z-index:2; }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle { transition:transform 340ms cubic-bezier(.22,1,.36,1), opacity 220ms ease; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-circle { opacity:0; pointer-events:none; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open > .mobile-nav-circle:first-child { transform:translateX(54px) scale(.5); }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open > .mobile-nav-circle:last-child { transform:translateX(-54px) scale(.5); }
+  html body .mobile-bottom-nav .mobile-quick-menu { transform-origin:50% 100%; transform:translate3d(0,34px,0) scale(.55,.25); transition:transform 380ms cubic-bezier(.22,1,.36,1), opacity 200ms ease, visibility 0s linear 380ms; }
+  html body .mobile-bottom-nav .mobile-quick-menu.is-open { transform:none; transition-delay:0s; }
+}
+/* Menu open: the chevrons fold into the pill, the pill widens to the full bar and the menu sits directly on top of it in the same grey, so pill + menu read as one shape that grew upward. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 { width:292px; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open { width:100%; gap:0; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-circle { width:0; min-width:0; overflow:hidden; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-center-wrap { flex:1; border-radius:0 0 23px 23px; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-center-wrap .mobile-nav-center { flex:1; width:auto; }
+  html body .mobile-bottom-nav .mobile-quick-menu, html body .mobile-bottom-nav .mobile-quick-menu:not(.mobile-section-menu) { left:0; right:0; width:auto; bottom:51px; border:0; border-radius:22px 22px 0 0; background:hsl(0 0% 21%); box-shadow:none; }
+  html.light body .mobile-bottom-nav .mobile-quick-menu { background:hsl(0 0% 92%); }
+}
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  html body .mobile-bottom-nav .mobile-nav3 { transition:width 340ms cubic-bezier(.22,1,.36,1), gap 340ms cubic-bezier(.22,1,.36,1); }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle { transition:transform 340ms cubic-bezier(.22,1,.36,1), opacity 220ms ease, width 340ms cubic-bezier(.22,1,.36,1); }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap { transition:border-radius 340ms cubic-bezier(.22,1,.36,1); }
+  html body .mobile-bottom-nav .mobile-quick-menu { transform:scale(1,.3); }
+  html body .mobile-bottom-nav .mobile-quick-menu.is-open { transform:none; }
+}
+/* Final: the pill stays compact (X, name, reload) when a menu opens and the menu floats above it with a gap. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open { width:184px; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-center-wrap { flex:none; border-radius:9999px; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-center-wrap .mobile-nav-center { flex:none; width:92px; }
+  html body .mobile-bottom-nav .mobile-quick-menu, html body .mobile-bottom-nav .mobile-quick-menu:not(.mobile-section-menu) { bottom:75px; border-radius:22px; }
+}
+/* Menu open: the pill is just the X button; menu widths are back to what they were (sections full width, action menu 220px on the right). */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open { width:46px; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-center-wrap .mobile-nav-center, html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-reload { width:0; min-width:0; padding:0; opacity:0; overflow:hidden; pointer-events:none; }
+  html body .mobile-bottom-nav .mobile-quick-menu:not(.mobile-section-menu) { left:auto; right:0; width:220px; }
+}
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  html body .mobile-bottom-nav .mobile-nav-center, html body .mobile-bottom-nav .mobile-nav-reload { transition:width 340ms cubic-bezier(.22,1,.36,1), opacity 160ms ease; }
+}
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-quick-menu:not(.mobile-section-menu) { left:0; right:0; margin-inline:auto; width:220px; } }
+/* Menu open: the pill collapses to the X and the two chevron circles stay on either side of it. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open { width:154px; gap:8px; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-circle { width:46px; min-width:46px; opacity:1; pointer-events:auto; transform:none; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open .mobile-nav-circle:disabled { opacity:.38; }
+}
+/* An earlier rule folds the circles behind the pill with a more specific selector; cancel it so they stay beside the X. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open > .mobile-nav-circle:first-child, html body .mobile-bottom-nav .mobile-nav3.is-menu-open > .mobile-nav-circle:last-child { transform:none; opacity:1; pointer-events:auto; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open > .mobile-nav-circle:disabled { opacity:.38; }
+}
+/* Switching between section menus slides them sideways instead of growing them up from the bar. */
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  html body .mobile-bottom-nav .mobile-quick-menu.menu-left:not(.is-open) { transform:translateX(-56px); }
+  html body .mobile-bottom-nav .mobile-quick-menu.menu-right:not(.is-open) { transform:translateX(56px); }
+}
+/* No fade while sliding: the section menus travel their full width and stay opaque. */
+@media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  html body .mobile-bottom-nav .mobile-quick-menu.menu-left:not(.is-open) { opacity:1; transform:translateX(-110%); }
+  html body .mobile-bottom-nav .mobile-quick-menu.menu-right:not(.is-open) { opacity:1; transform:translateX(110%); }
+  html body .mobile-bottom-nav .mobile-quick-menu.menu-left, html body .mobile-bottom-nav .mobile-quick-menu.menu-right, html body .mobile-bottom-nav .mobile-quick-menu.is-open { transition-property:transform, visibility; }
+}
+/* Dark mode: a stronger black overlay under the blur when a menu is open. */
+@media (width < 640px) { html:not(.light) body .mobile-quick-backdrop { background:rgb(0 0 0 / .72); } }
+/* The Settings menu is a compact centered card, not full width. */
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-quick-menu.mobile-signout-menu { left:0; right:0; margin-inline:auto; width:220px; max-width:none; } }
+/* Sign out in the Settings menu is red, icon and text. */
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-signout-menu > button, html body .mobile-bottom-nav .mobile-signout-menu > button svg { color:hsl(var(--negative)); } }

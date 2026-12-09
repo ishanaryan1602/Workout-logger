@@ -195,7 +195,7 @@ export function Toaster() {
         // Inset 8px more than .mobile-bottom-nav (16px) on each side so it stays narrower than the navbar; 72px = nav height (63px) + 8px gap.
         <div
           aria-label="Notifications"
-          className="pointer-events-none fixed left-[max(24px,env(safe-area-inset-left))] right-[max(24px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] z-[90] flex flex-col gap-2 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[23rem]"
+          className="toast-above-nav-region pointer-events-none fixed left-[max(24px,env(safe-area-inset-left))] right-[max(24px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] z-[90] flex flex-col gap-2 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[23rem]"
         >
           {aboveNav.map((item) => (
             <ToastCard key={item.id} item={item} />

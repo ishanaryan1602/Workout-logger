@@ -185,20 +185,6 @@ export function DashboardWorkout({
     },
   }));
 
-  // The reminder's "Log now" asks for this switch to turn on, possibly from another page.
-  useEffect(() => {
-    if (draft === undefined || planLoading) return;
-    const start = () => {
-      if (!sessionStorage.getItem("form:start-workout")) return;
-      sessionStorage.removeItem("form:start-workout");
-      if (draft) { setOpen(true); setPaused(false); } else openWorkout(scheduledDay);
-      document.getElementById("dashboard-workout")?.scrollIntoView({ block: "start" });
-    };
-    start();
-    window.addEventListener("form:start-workout", start);
-    return () => window.removeEventListener("form:start-workout", start);
-  });
-
   // One write at a time; the same set number is replaced, never added again.
   const saving = useRef(Promise.resolve());
   const savedTimer = useRef<number>(undefined);
