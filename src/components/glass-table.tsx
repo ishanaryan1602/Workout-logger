@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { addMonths, endOfMonth, format, isAfter, startOfMonth, startOfToday, subMonths } from "date-fns";
 import { Calendar } from "./calendar";
@@ -443,6 +444,7 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
   const [returningFromCalendar, setReturningFromCalendar] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => startOfMonth(date));
   const [calendarDirection, setCalendarDirection] = useState<"stack" | "next" | "previous">("stack");
+  const reduced = useReducedMotion();
   const [labelWidth, setLabelWidth] = useState<number>();
   const panelId = useId();
   const calendarSwipeStart = useRef<number | null>(null);
@@ -590,16 +592,14 @@ export function GlassDatePill({ date, title, actions, onDateSelect, workoutDates
                   pillMode === "month" && !datePillVisible ? "relative" : "is-hidden pointer-events-none absolute inset-0 flex items-center justify-center"
                 )}
               >
-                <span
+                <motion.span
                   key={format(calendarMonth, "yyyy-MM")}
-                  className={cn(
-                    "inline-block",
-                    calendarDirection === "next" && "glass-date-month-next",
-                    calendarDirection === "previous" && "glass-date-month-previous"
-                  )}
+                  className="inline-block"
+                  initial={calendarDirection !== "stack" && !reduced ? { opacity: 0.25, x: calendarDirection === "next" ? 10 : -10 } : false}
+                  animate={{ opacity: 1, x: 0, transition: { duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] } }}
                 >
                   {monthLabel}
-                </span>
+                </motion.span>
               </span>
             </span>
           </button>

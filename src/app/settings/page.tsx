@@ -5,6 +5,7 @@ import { DoorClosed, Download, Trash2 } from "lucide-react";
 import { addDays, format, isSameDay, startOfWeek } from "date-fns";
 import { deleteOwnAccount } from "@/features/account/repository";
 import { SectionPageLayout } from "@/components/section-page-layout";
+import { GrowBar } from "@/components/grow-bar";
 import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
@@ -190,7 +191,7 @@ export default function Settings() {
                 </div>
               </div>
               <span className="block h-1.5 overflow-hidden rounded-full bg-purple/15">
-                <span className="bar-grow block h-full rounded-full bg-purple" style={{ width: `${blockProgress * 100}%` }} />
+                <GrowBar className="block h-full rounded-full bg-purple" style={{ width: `${blockProgress * 100}%` }} />
               </span>
               <div className="mt-2 flex justify-between text-xs tabular-nums text-muted">
                 <span>Week {String(week).padStart(2, "0")} of {totalWeeks}</span>

@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { GrowBar } from "@/components/grow-bar";
 import { Badge, Card } from "@/components/ui";
 import type { MuscleSetBreakdownItem } from "@/features/workouts/data/muscles";
 
@@ -104,7 +105,7 @@ export type BarListRow = {
 
 /**
  * Shared mobile card: a title line with a grey meta part and optional badge, then rows of
- * name + value over a full-width bar. Bars grow from 0 on mount (see .bar-grow in globals.css).
+ * name + value over a full-width bar. Bars grow from 0 on mount (see GrowBar).
  * Used by the session summary (workout history) and sets by body part (workout details).
  */
 export function BarListCard({
@@ -141,9 +142,10 @@ export function BarListCard({
                 <span className="shrink-0 text-xs tabular-nums text-muted">{row.value}</span>
               </span>
               <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-purple/15">
-                <span
-                  className="bar-grow block h-full rounded-full bg-purple"
-                  style={{ width: `${Math.max(0, Math.min(100, row.percent))}%`, "--bar-delay": `${120 + index * 60}ms` } as CSSProperties}
+                <GrowBar
+                  className="block h-full rounded-full bg-purple"
+                  style={{ width: `${Math.max(0, Math.min(100, row.percent))}%` }}
+                  delay={120 + index * 60}
                 />
               </span>
             </li>

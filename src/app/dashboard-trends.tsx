@@ -2,6 +2,7 @@
 
 import { Children, useRef, useState, type ReactNode } from "react";
 import { Badge, Card } from "@/components/ui";
+import { TrendDraw } from "@/components/trend-draw";
 
 export type TrendPoint = {
   id: string;
@@ -55,7 +56,7 @@ export function WeekPlanCard({ title, points, progress }: { title: ReactNode; po
       </div>
 
       <div className="mt-14">
-        <ul className="trend-draw grid grid-cols-7 gap-2" aria-label="This week by day">
+        <TrendDraw as="ul" className="grid grid-cols-7 gap-2" aria-label="This week by day">
           {points.map((day) => {
             const status = dayStatus(day);
             const fill = day.plannedSets ? Math.min(1, day.daySets / day.plannedSets) : 1;
@@ -79,7 +80,7 @@ export function WeekPlanCard({ title, points, progress }: { title: ReactNode; po
               </li>
             );
           })}
-        </ul>
+        </TrendDraw>
       </div>
     </Card>
   );
@@ -157,7 +158,7 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
       </div>
 
       <div className="mt-4 px-1">
-        <div className="trend-draw relative h-52 w-full">
+        <TrendDraw className="relative h-52 w-full">
           <svg
             viewBox={`0 0 ${svgSeries.width} ${svgSeries.height}`}
             preserveAspectRatio="none"
@@ -223,7 +224,7 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
               </span>
             );
           })}
-        </div>
+        </TrendDraw>
         <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
           {svgSeries.coords.map((point) => (
             <span

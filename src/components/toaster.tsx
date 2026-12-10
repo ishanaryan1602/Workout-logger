@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cva } from "class-variance-authority";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { dismissToast, getToastsSnapshot, subscribeToasts, type ToastItem } from "@/lib/toast";
 
 const EMPTY_TOASTS: ToastItem[] = [];
-const EXIT_DURATION_MS = 160;
 
 const toastVariants = cva(
   "frost-card glass-toast pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-2xl p-3.5 pr-9 text-left text-ink",
@@ -26,9 +26,8 @@ const toastVariants = cva(
 );
 
 function ToastCard({ item }: { item: ToastItem }) {
-  const [closing, setClosing] = useState(false);
+  const reduced = useReducedMotion();
   const dismissTimerRef = useRef<number | null>(null);
-  const exitTimerRef = useRef<number | null>(null);
   const remainingRef = useRef(item.durationMs);
   const startedAtRef = useRef(0);
 
@@ -39,21 +38,18 @@ function ToastCard({ item }: { item: ToastItem }) {
     }
   }, []);
 
+  // Removing the toast from the store is enough: AnimatePresence in <Toaster> plays the exit.
   const triggerClose = useCallback(() => {
-    if (closing) return;
     clearDismissTimer();
-    setClosing(true);
-    exitTimerRef.current = window.setTimeout(() => {
-      dismissToast(item.id);
-    }, EXIT_DURATION_MS);
-  }, [clearDismissTimer, closing, item.id]);
+    dismissToast(item.id);
+  }, [clearDismissTimer, item.id]);
 
   const startDismissTimer = useCallback(() => {
-    if (closing || item.durationMs <= 0) return;
+    if (item.durationMs <= 0) return;
     clearDismissTimer();
     startedAtRef.current = Date.now();
     dismissTimerRef.current = window.setTimeout(triggerClose, remainingRef.current);
-  }, [clearDismissTimer, closing, item.durationMs, triggerClose]);
+  }, [clearDismissTimer, item.durationMs, triggerClose]);
 
   const pauseDismissTimer = useCallback(() => {
     if (dismissTimerRef.current == null) return;
@@ -99,7 +95,7 @@ function ToastCard({ item }: { item: ToastItem }) {
     if (Math.abs(dragDx.current) > 70) {
       el.style.transform = `translateX(${dragDx.current > 0 ? 360 : -360}px)`;
       el.style.opacity = "0";
-      exitTimerRef.current = window.setTimeout(() => dismissToast(item.id), 190);
+      window.setTimeout(() => dismissToast(item.id), 190);
     } else {
       el.style.transform = "translateX(0)";
       el.style.opacity = "1";
@@ -111,7 +107,7 @@ function ToastCard({ item }: { item: ToastItem }) {
     <div
       role={isError ? "alert" : "status"}
       aria-live={isError ? "assertive" : "polite"}
-      data-state={closing ? "closing" : "open"}
+      data-state="open"
       onMouseEnter={pauseDismissTimer}
       onMouseLeave={startDismissTimer}
       onFocusCapture={pauseDismissTimer}
@@ -149,21 +145,27 @@ function ToastCard({ item }: { item: ToastItem }) {
       </button>}
     </div>
   );
-  if (compact) {
-    return (
-      <div
-        ref={dragRef}
-        onPointerDown={onDragStart}
-        onPointerMove={onDragMove}
-        onPointerUp={onDragEnd}
-        onPointerCancel={onDragEnd}
-        className="pointer-events-auto touch-pan-y select-none"
-      >
-        {card}
-      </div>
-    );
-  }
-  return card;
+  return (
+    <motion.div
+      layout={!reduced}
+      initial={reduced ? false : { opacity: 0, y: 14, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 } }}
+      exit={{ opacity: 0, y: 10, scale: 0.97, transition: { duration: reduced ? 0 : 0.18, ease: [0.4, 0, 1, 1] } }}
+    >
+      {compact ? (
+        <div
+          ref={dragRef}
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+          className="pointer-events-auto touch-pan-y select-none"
+        >
+          {card}
+        </div>
+      ) : card}
+    </motion.div>
+  );
 }
 
 /** Global shadcn-style glassmorphic toast viewport mounted at the root layout. */
@@ -173,8 +175,6 @@ export function Toaster() {
     getToastsSnapshot,
     () => EMPTY_TOASTS
   );
-
-  if (items.length === 0) return null;
 
   const standard = items.filter((item) => item.placement !== "above-nav");
   const aboveNav = items.filter((item) => item.placement === "above-nav");
@@ -186,9 +186,9 @@ export function Toaster() {
           aria-label="Notifications"
           className="pointer-events-none fixed inset-x-4 bottom-4 z-[90] flex flex-col gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem]"
         >
-          {standard.map((item) => (
+          <AnimatePresence initial={false}>{standard.map((item) => (
             <ToastCard key={item.id} item={item} />
-          ))}
+          ))}</AnimatePresence>
         </div>
       )}
       {aboveNav.length > 0 && (
@@ -197,9 +197,9 @@ export function Toaster() {
           aria-label="Notifications"
           className="toast-above-nav-region pointer-events-none fixed left-[max(24px,env(safe-area-inset-left))] right-[max(24px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] z-[90] flex flex-col gap-2 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[23rem]"
         >
-          {aboveNav.map((item) => (
+          <AnimatePresence initial={false}>{aboveNav.map((item) => (
             <ToastCard key={item.id} item={item} />
-          ))}
+          ))}</AnimatePresence>
         </div>
       )}
     </>

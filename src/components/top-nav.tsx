@@ -28,6 +28,8 @@ import {
   UserRound,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { PhoneMenu } from "@/components/phone-menu";
+import { GlassDialog } from "@/components/glass-dialog";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { distinctProgramDays } from "@/features/workouts/data/program-repository";
 import { listMeasurements } from "@/features/measurements/repository";
@@ -200,6 +202,27 @@ const baseNavSections: readonly NavSection[] = [
   },
 ];
 
+const MotionLink = motion.create(Link);
+type MegaItemState = "hidden" | "fresh" | "enter-right" | "enter-left" | "exit-left" | "exit-right";
+// Desktop mega-menu cards: slide in/out in the direction of travel with a short stagger; a fresh open drops them in (phones: a blurred drop).
+function megaItemMotion(state: MegaItemState, index: number, count: number, reduced: boolean) {
+  const rest = { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
+  const instant = { transition: { duration: 0 } };
+  if (state === "hidden" || reduced) return { animate: state === "hidden" ? { ...rest, opacity: 0 } : rest, ...instant };
+  const phone = typeof window !== "undefined" && window.matchMedia("(width < 640px)").matches;
+  const last = count - 1 - index;
+  if (state === "fresh") return phone
+    ? { animate: { ...rest, opacity: [0, 1], y: [-8, 0], filter: ["blur(2px)", "blur(0px)"] }, transition: { duration: 0.1085, delay: 0.7 * (11 + index * 12.5) / 1000, ease: [0.22, 1, 0.36, 1] as const } }
+    : { animate: { ...rest, opacity: [0, 1], y: [10, 0] }, transition: { duration: 0.168, delay: 0.7 * (11 + index * 12.5) / 1000, ease: [0.22, 1, 0.36, 1] as const } };
+  if (state === "enter-right" || state === "enter-left") return {
+    animate: { ...rest, opacity: [0, 1], scale: [0.96, 1], x: [state === "enter-right" ? 140 : -140, 0] },
+    transition: { duration: 0.168, delay: 0.7 * (19 + (state === "enter-right" ? index : last) * 11) / 1000, ease: [0.16, 1, 0.3, 1] as const },
+  };
+  return {
+    animate: { ...rest, opacity: 0, scale: 0.96, x: state === "exit-left" ? -140 : 140 },
+    transition: { duration: 0.14, delay: (state === "exit-left" ? index : last) * 0.0079, ease: [0.32, 0, 0.67, 0] as const },
+  };
+}
 const dropdownIcons = {
   calendar: CalendarDays,
   workouts: NotebookText,
@@ -217,6 +240,17 @@ const NO_TOASTS: ToastItem[] = [];
 export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
+  // Left circle: Back when there is history to go back to, otherwise Forward when there is one. Navigation API where available (Chromium), else history.length.
+  const [navHistory, setNavHistory] = useState({ back: false, forward: false });
+  useEffect(() => {
+    const nav = (window as Window & { navigation?: { canGoBack: boolean; canGoForward: boolean; addEventListener: (type: string, listener: () => void) => void; removeEventListener: (type: string, listener: () => void) => void } }).navigation;
+    // Next pushes history from inside a React insertion effect, where state updates are forbidden: defer past the commit.
+    const update = () => queueMicrotask(() => setNavHistory((prev) => { const next = nav ? { back: nav.canGoBack, forward: nav.canGoForward } : { back: window.history.length > 1, forward: false }; return prev.back === next.back && prev.forward === next.forward ? prev : next; }));
+    update();
+    nav?.addEventListener("currententrychange", update);
+    window.addEventListener("popstate", update);
+    return () => { nav?.removeEventListener("currententrychange", update); window.removeEventListener("popstate", update); };
+  }, [pathname]);
   const { signOut, user } = useAuth();
   const userEmail = user?.email;
   const { current, next } = useWorkoutProgram();
@@ -408,11 +442,15 @@ export function TopNav() {
   // Every Sign out button asks first: phones morph the nav like the delete confirmation, wider screens get a dialog.
   // The section menu the confirmation came from, so Cancel can go back to it; null means the + menu.
   const signOutFrom = useRef<string | null>(null);
+  // The door circle has no menu to return to; the + menu does.
+  const signOutFromDoor = useRef(false);
   function cancelSignOut() {
     setRecordMorph(null);
+    if (signOutFromDoor.current) setQuickOpen(false);
     if (signOutFrom.current) {setQuickOpen(false);setMobileSection(signOutFrom.current);}
   }
   function requestSignOut() {
+    signOutFromDoor.current = false;
     signOutFrom.current = mobileSection;
     setMobileSection(null);
     closeMenu();
@@ -892,7 +930,7 @@ export function TopNav() {
   // A section menu opened from the expanded row: only the X stays and travels to the centre.
   const menuFromExpanded = expanded && Boolean(mobileSection);
   // One spring for every shape in the nav so they read as a single morphing surface.
-  const navSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 420, damping: 40, mass: 0.9 };
+  const navSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 857, damping: 57, mass: 0.9 };
   const goSection = (index: number) => {
     const target = navSections[index];
     if (!target || index === shownIndex) return;
@@ -917,7 +955,7 @@ export function TopNav() {
     <div ref={mobileNavRef} className="mobile-bottom-nav sm:hidden">
       <div aria-hidden="true" className={`mobile-nav-bottom-scrim ${atPageEnd ? "is-at-end" : ""}`} />
       <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);if(mobileSection&&backToExpanded.current){backToExpanded.current=false;setExpanded(true);}setMobileSection(null);}} />
-      <div className={`mobile-quick-menu ${signOutMenu ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
+      <PhoneMenu pose={quickOpen && !isMorphingCard ? "open" : "closed"} className={`mobile-quick-menu ${signOutMenu ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
               {workoutRecord || measurementRecord ? (measurementRecord ? (measurementRecordState.editing ? ["Change date","Update measurement","Cancel edit"] : ["Edit measurement","Delete measurement","Back"]) : recordEditing ? ["Change date","Update session","Cancel edit"] : ["Edit session","Delete session","Back"]).map(label => (
                 <button
                   key={label}
@@ -951,17 +989,17 @@ export function TopNav() {
         <Link href="/measurements" onClick={e => {setQuickOpen(false); handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link>
         </>}
               </>}
-      </div>
-      {megaSections.map((section, menuIndex) => <div key={section.key} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : mobileSection ? (menuIndex < openMenuIndex ? "menu-left" : "menu-right") : ""}`} inert={mobileSection !== section.key}>
+      </PhoneMenu>
+      {megaSections.map((section, menuIndex) => <PhoneMenu key={section.key} pose={mobileSection === section.key ? "open" : mobileSection ? (menuIndex < openMenuIndex ? "left" : "right") : "closed"} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : mobileSection ? (menuIndex < openMenuIndex ? "menu-left" : "menu-right") : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} aria-current={itemCurrent(item.href) ? "page" : undefined} onClick={e => {if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !section.match(pathname)) setPendingMobileSection(section.key);setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
         {section.key === "settings" && <button type="button" disabled={signingOut} onClick={requestSignOut}><CircleUserRound size={19}/><span><strong>{signingOut ? "Signing out…" : "Sign out"}</strong><small>End your session on this device</small></span></button>}
-      </div>)}
+      </PhoneMenu>)}
       <motion.nav
         className={`mobile-nav3 ${(quickOpen || mobileSection) && !isMorphingCard ? "is-menu-open" : ""} ${expanded ? "is-expanded" : ""} ${isMorphingCard ? "is-picking-date-hidden" : ""} ${recordDateOpen ? "is-picking-date" : ""}`}
         aria-label="Mobile navigation"
         initial={false}
         animate={{ opacity: 1 }}
-        transition={prefersReducedMotion || !isMorphingCard ? { duration: 0 } : { duration: 0.14, delay: 0.06, ease: [0.4, 0, 0.2, 1] }}
+        transition={prefersReducedMotion || !isMorphingCard ? { duration: 0 } : { duration: 0.098, delay: 0.042, ease: [0.4, 0, 0.2, 1] }}
         onAnimationComplete={() => {
           if (settlingFromDelete) setSettlingFromDelete(false);
         }}
@@ -983,8 +1021,8 @@ export function TopNav() {
               }}
               {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "toast" ? "Notification" : "Confirm" })}
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, filter: "blur(4px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.2, delay: 0.12, ease: [0.22, 1, 0.36, 1] } }}
-              exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.98, filter: "blur(3px)", transition: { duration: 0.1, ease: [0.4, 0, 1, 1] } }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.14, delay: 0.084, ease: [0.22, 1, 0.36, 1] } }}
+              exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.98, filter: "blur(3px)", transition: { duration: 0.07, ease: [0.4, 0, 1, 1] } }}
             >
               {morphMode === "toast" && navToast ? (
                 <div className="px-4 py-3 text-left">
@@ -1007,8 +1045,8 @@ export function TopNav() {
                 </div>
               ) : morphMode === "signout" ? (
                 <div className="px-4 py-3 text-left">
-                  <motion.p className="text-sm font-semibold text-ink" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}>Sign out?</motion.p>
-                  <motion.p className="mt-1 text-xs text-muted" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>You will need to sign in again on this device.</motion.p>
+                  <motion.p className="text-sm font-semibold text-ink" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.21, delay: 0.042, ease: [0.22, 1, 0.36, 1] }}>Sign out?</motion.p>
+                  <motion.p className="mt-1 text-xs text-muted" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.21, delay: 0.084, ease: [0.22, 1, 0.36, 1] }}>You will need to sign in again on this device.</motion.p>
                   <div className="mt-4 flex justify-between gap-2">
                     <button type="button" disabled={signingOut} onClick={cancelSignOut}>Cancel</button>
                     <button type="button" disabled={signingOut} onClick={()=>void confirmSignOut()}><span className="text-negative">{signingOut ? "Signing out…" : "Sign out"}</span></button>
@@ -1020,7 +1058,7 @@ export function TopNav() {
                     className="text-sm font-semibold text-ink"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.042, ease: [0.22, 1, 0.36, 1] }}
                   >
                     {historyDeleteTarget?.message ?? (measurementRecord ? "Delete this measurement?" : "Delete this session?")}
                   </motion.p>
@@ -1028,7 +1066,7 @@ export function TopNav() {
                     className="mt-1 text-xs text-muted"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.063, ease: [0.22, 1, 0.36, 1] }}
                   >
                     {historyDeleteTarget?.note ?? "This action cannot be undone."}
                   </motion.p>
@@ -1040,7 +1078,7 @@ export function TopNav() {
                         initial={prefersReducedMotion ? false : { opacity: 0, height: 0, marginTop: 0 }}
                         animate={{ opacity: 1, height: "auto", marginTop: 8 }}
                         exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.168, ease: [0.22, 1, 0.36, 1] }}
                       >
                         Could not delete. Try again.
                       </motion.p>
@@ -1052,7 +1090,7 @@ export function TopNav() {
                       disabled={recordDeleteBusy}
                       initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.07, ease: [0.22, 1, 0.36, 1] }}
                       onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;if(!prefersReducedMotion) setSettlingFromDelete(true);setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}
                     >
                       Cancel
@@ -1062,7 +1100,7 @@ export function TopNav() {
                       disabled={recordDeleteBusy}
                       initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.084, ease: [0.22, 1, 0.36, 1] }}
                       onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent(measurementRecord ? "form:measurement-record-action" : "form:workout-record-action",{detail:"Delete"}));}}
                     >
                       <span className="text-negative">{recordDeleteBusy ? historyDeleteTarget?.busyLabel ?? "Deleting…" : historyDeleteTarget?.confirmLabel ?? "Confirm delete"}</span>
@@ -1075,7 +1113,7 @@ export function TopNav() {
                     className="mb-2.5 flex items-center justify-center overflow-hidden"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.042, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.p
@@ -1084,7 +1122,7 @@ export function TopNav() {
                         initial={prefersReducedMotion || recordDateDirection === "stack" ? false : { opacity: 0, x: recordDateDirection === "next" ? 22 : -22, filter: "blur(3px)" }}
                         animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                         exit={prefersReducedMotion || recordDateDirection === "stack" ? { opacity: 0 } : { opacity: 0, x: recordDateDirection === "next" ? -22 : 22, filter: "blur(3px)" }}
-                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.26, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.16 }, filter: { duration: 0.16 } }}
+                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.182, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.112 }, filter: { duration: 0.112 } }}
                       >
                         {format(recordDateMonth, "MMMM yyyy")}
                       </motion.p>
@@ -1094,7 +1132,7 @@ export function TopNav() {
                     className="mobile-date-floating-panel p-0"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.056, ease: [0.22, 1, 0.36, 1] }}
                     onTouchStart={(event) => { recordDateSwipeStart.current = event.touches[0]?.clientX ?? null; }}
                     onTouchEnd={(event) => {
                       const start = recordDateSwipeStart.current;
@@ -1121,7 +1159,7 @@ export function TopNav() {
                     className="mt-3 flex gap-2"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, delay: 0.11, ease: [0.22, 1, 0.36, 1] }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.077, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <button
                       type="button"
@@ -1151,22 +1189,24 @@ export function TopNav() {
           )}
         </AnimatePresence>
                 ) : expanded ? (
-                  <motion.button type="button" className="mobile-nav-active" layout="position" aria-label={`${shown.label}, close sections`} onClick={() => setExpanded(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18, delay: 0.08 }}><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></motion.button>
+                  <motion.button type="button" className="mobile-nav-active" layout="position" aria-label={`${shown.label}, close sections`} onClick={() => setExpanded(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.126, delay: 0.056 }}><Icon size={20} strokeWidth={1.8}/><span>{section.label}</span></motion.button>
                 ) : <motion.div layout="position" className="mobile-nav-collapsed">
-            <button ref={plusRef} type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || mobileSection || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close menu" : "Open menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : onWorkoutList && !selectedWorkout ? "Log today's workout" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(mobileSection){setMobileSection(null);if(backToExpanded.current){backToExpanded.current=false;setExpanded(true);}return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);if(onWorkoutList && !selectedWorkout){logTodaysWorkout();return;}setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><AnimatePresence initial={false}><motion.span key={quickIconKey} className="grid place-items-center" style={{ gridArea: "1 / 1" }} initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.55, rotate: -60, filter: "blur(3px)" }} animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.55, rotate: 60, filter: "blur(3px)" }} transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.24, bounce: 0.05, opacity: { duration: 0.14, ease: "easeOut" }, filter: { duration: 0.14, ease: "easeOut" } }}><AlignLeft size={18} strokeWidth={1.8}/></motion.span></AnimatePresence></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={18} strokeWidth={1.8}/></span></button>
-            <motion.button type="button" className="mobile-nav-center" aria-label={`${shown.label} menu`} aria-expanded={mobileSection === shown.key} onPointerDown={() => { swiped.current = false; }} onTap={tapCenter} onPan={(_, info) => { if (Math.abs(info.offset.x) > 8) swiped.current = true; textX.set(info.offset.x * 0.35); }} onPanEnd={(_, info) => { animate(textX, 0, { duration: 0.2 }); if (Math.abs(info.offset.x) > 40 || Math.abs(info.velocity.x) > 400) setExpanded(true); }} onKeyDown={e => { if (e.key === "ArrowRight") goSection(shownIndex + 1); else if (e.key === "ArrowLeft") goSection(shownIndex - 1); }}>
-              <motion.span className="mobile-nav-center-label" style={{ x: textX }}><AnimatePresence initial={false} mode="wait"><motion.span key={shown.key} className="mobile-nav-center-slide" initial={prefersReducedMotion ? false : { opacity: 0, x: 18 * swipeDir.current }} animate={{ opacity: 1, x: 0 }} exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, x: -18 * swipeDir.current }} transition={{ duration: 0.14, ease: "easeOut" }}><span>{shown.label}</span></motion.span></AnimatePresence></motion.span>
+            <button ref={plusRef} type="button" className={`mobile-nav-plus ${settingsAction ? "mobile-account-action" : ""} ${quickOpen || mobileSection || deleteModal.open || datePickerOpen ? "is-open" : ""}`} data-date-picker-close={datePickerOpen ? "true" : undefined} data-history-modal-close={deleteModal.open ? "true" : undefined} disabled={deleteModal.open && deleteModal.busy} aria-label={settingsAction ? (quickOpen ? "Close menu" : "Open menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : onWorkoutList && !selectedWorkout ? "Log today's workout" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu"} aria-expanded={quickOpen} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(mobileSection){setMobileSection(null);if(backToExpanded.current){backToExpanded.current=false;setExpanded(true);}return;}if(datePickerOpen){window.dispatchEvent(new Event("form:close-date-picker"));setQuickOpen(true);return;}if(deleteModal.open){window.dispatchEvent(new Event("form:close-history-delete-modal"));return;}setMobileSection(null);if(onWorkoutList && !selectedWorkout){logTodaysWorkout();return;}setQuickOpen(v => !v);}}><span className="mobile-action-icon mobile-action-original" aria-hidden="true"><AnimatePresence initial={false}><motion.span key={quickIconKey} className="grid place-items-center" style={{ gridArea: "1 / 1" }} initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.55, rotate: -60, filter: "blur(3px)" }} animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.55, rotate: 60, filter: "blur(3px)" }} transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.24, bounce: 0.05, opacity: { duration: 0.098, ease: "easeOut" }, filter: { duration: 0.098, ease: "easeOut" } }}><AlignLeft size={18} strokeWidth={1.8}/></motion.span></AnimatePresence></span><span className="mobile-action-icon mobile-action-cross" aria-hidden="true"><X size={18} strokeWidth={1.8}/></span></button>
+            <motion.button type="button" className="mobile-nav-center" aria-label={`${shown.label} menu`} aria-expanded={mobileSection === shown.key} onPointerDown={() => { swiped.current = false; }} onTap={tapCenter} onPan={(_, info) => { if (Math.abs(info.offset.x) > 8) swiped.current = true; textX.set(info.offset.x * 0.35); }} onPanEnd={(_, info) => { animate(textX, 0, { duration: 0.14 }); if (Math.abs(info.offset.x) > 40 || Math.abs(info.velocity.x) > 400) setExpanded(true); }} onKeyDown={e => { if (e.key === "ArrowRight") goSection(shownIndex + 1); else if (e.key === "ArrowLeft") goSection(shownIndex - 1); }}>
+              <motion.span className="mobile-nav-center-label" style={{ x: textX }}><AnimatePresence initial={false} mode="wait"><motion.span key={shown.key} className="mobile-nav-center-slide" initial={prefersReducedMotion ? false : { opacity: 0, x: 18 * swipeDir.current }} animate={{ opacity: 1, x: 0 }} exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, x: -18 * swipeDir.current }} transition={{ duration: 0.098, ease: "easeOut" }}><span>{shown.label}</span></motion.span></AnimatePresence></motion.span>
             </motion.button>
               <button type="button" className="mobile-nav-reload" aria-label="Reload page" onClick={() => window.location.reload()}><RotateCw size={18} strokeWidth={1.8}/></button>
                 </motion.div>}
               </motion.div>}</AnimatePresence>
             ) : (
               <AnimatePresence key={section.key} initial={false} mode="popLayout">
-                {expanded && !menuFromExpanded && <motion.button key="c" type="button" className="mobile-nav-section" aria-label={section.label} transition={navSpring} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 0.55, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }} onClick={() => { if (!section.items?.length) setExpanded(false); goSection(index); }}><Icon size={20} strokeWidth={1.8}/></motion.button>}
+                {expanded && !menuFromExpanded && !isMorphingCard && <motion.button key="c" type="button" className="mobile-nav-section" aria-label={section.label} transition={navSpring} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 0.55, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }} onClick={() => { if (!section.items?.length) setExpanded(false); goSection(index); }}><Icon size={20} strokeWidth={1.8}/></motion.button>}
               </AnimatePresence>
             ); })}
             <AnimatePresence initial={false} mode="popLayout">
-              {expanded && <motion.button key="x" type="button" className="mobile-nav-section" aria-label={mobileSection ? "Close menu" : "Close sections"} layout layoutDependency={`${menuFromExpanded}`} transition={navSpring} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }} onClick={() => { if (mobileSection) setMobileSection(null); else setExpanded(false); }}><X size={20} strokeWidth={1.8}/></motion.button>}
+              {expanded && !isMorphingCard && <motion.button key="x" type="button" className="mobile-nav-section" aria-label={mobileSection ? "Close menu" : "Close sections"} layout layoutDependency={`${menuFromExpanded}`} transition={navSpring} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }} onClick={() => { if (mobileSection) setMobileSection(null); else setExpanded(false); }}><X size={20} strokeWidth={1.8}/></motion.button>}
+              {!expanded && !isMorphingCard && (navHistory.back || navHistory.forward) && <motion.button key={navHistory.back ? "back" : "forward"} type="button" className="mobile-nav-circle mobile-nav-circle-left" aria-label={navHistory.back ? "Go back" : "Go forward"} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: { duration: prefersReducedMotion ? 0 : 0.154, delay: prefersReducedMotion ? 0 : 0.21, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0 : 0.14, ease: [0.4, 0, 0.2, 1] } }} onClick={() => (navHistory.back ? router.back() : router.forward())}>{navHistory.back ? <ChevronLeft size={20} strokeWidth={1.8}/> : <ChevronRight size={20} strokeWidth={1.8}/>}</motion.button>}
+              {!expanded && !isMorphingCard && <motion.button key="door" type="button" className="mobile-nav-circle" aria-label="Sign out" disabled={signingOut} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: { duration: prefersReducedMotion ? 0 : 0.154, delay: prefersReducedMotion ? 0 : 0.21, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0 : 0.196, ease: [0.4, 0, 0.2, 1] } }} onClick={() => { requestSignOut(); signOutFromDoor.current = true; }}><DoorClosed size={20} strokeWidth={1.8}/></motion.button>}
             </AnimatePresence>
       </motion.nav>
       {/* One persistent liquid surface: the + button, the action menu, the date picker and the delete
@@ -1286,6 +1326,11 @@ export function TopNav() {
                       ? "is-exiting is-exit-left"
                       : "is-exiting is-exit-right"
                     : "";
+              const itemState: MegaItemState = isActivePanel
+                ? slideDir === 0 ? "fresh" : slideDir > 0 ? "enter-right" : "enter-left"
+                : isExitingPanel
+                  ? slideDir > 0 ? "exit-left" : "exit-right"
+                  : "hidden";
 
               return (
                 <div
@@ -1298,12 +1343,14 @@ export function TopNav() {
                     section.columns === 2 ? "is-two-col" : "is-one-col"
                   } ${isActivePanel ? "is-active" : ""} ${enterClass}`}
                 >
-                  {section.items?.map((item) => {
+                  {section.items?.map((item, itemIndex) => {
                     const EntryIcon = dropdownIcons[item.icon];
                     return (
-                      <Link
+                      <MotionLink
                         key={item.href}
                         href={item.href as Route}
+                        initial={false}
+                        {...megaItemMotion(itemState, itemIndex, section.items?.length ?? 1, Boolean(prefersReducedMotion))}
                         tabIndex={isActivePanel ? undefined : -1}
                         onClick={(event) => handleNavClick(event, item.href)}
                         aria-current={itemCurrent(item.href) ? "page" : undefined}
@@ -1325,7 +1372,7 @@ export function TopNav() {
                             <li key={`${point}-${index}`}>{point}</li>
                           ))}
                         </ul>
-                      </Link>
+                      </MotionLink>
                     );
                   })}
                   {section.key === "settings" && (
@@ -1377,10 +1424,7 @@ export function TopNav() {
 
       </div>
     </div>
-    <Dialog.Root open={signOutDialog} onOpenChange={setSignOutDialog}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="history-delete-overlay glass-action-overlay fixed inset-0 z-[70] bg-paper/50 backdrop-blur-lg" />
-        <Dialog.Content className="history-delete-dialog glass-action-dialog fixed left-1/2 top-1/2 z-[71] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl p-6 text-left outline-none">
+    <GlassDialog open={signOutDialog} onOpenChange={setSignOutDialog}>
           <Dialog.Title className="text-lg font-semibold text-ink">Sign out?</Dialog.Title>
           <Dialog.Description className="mt-2 text-sm leading-6 text-muted">You will need to sign in again on this device.</Dialog.Description>
           <div className="mt-6 flex justify-end gap-2">
@@ -1389,9 +1433,7 @@ export function TopNav() {
             </Dialog.Close>
             <button type="button" disabled={signingOut} onClick={() => void confirmSignOut()} className="min-h-10 rounded-xl border border-negative/40 bg-negative/15 px-4 text-sm font-medium text-negative hover:bg-negative/25 disabled:opacity-60">{signingOut ? "Signing out…" : "Sign out"}</button>
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </GlassDialog>
     </>
   );
 }

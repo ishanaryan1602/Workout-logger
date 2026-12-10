@@ -3,6 +3,7 @@
 
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import { ChevronDown, Clipboard, Dumbbell, Plus, RulerDimensionLine } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { notifyRouteNavigation } from "@/lib/route-loader";
 import { revealOpeningItem } from "@/lib/accordion-reveal";
 import { Accordion } from "@/components/accordion";
 import * as Dialog from "@radix-ui/react-dialog";
+import { GlassDialog } from "@/components/glass-dialog";
 import type { Route } from "next";
 
 export type HistoryRecordBase = { id: string };
@@ -105,6 +107,12 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
   const [requestedMonth, setActiveMonth] = useState<string | null>(null);
   const [transitionMonth, setDisplayedMonth] = useState<string | null>(null);
   const [filterPhase, setFilterPhase] = useState<"idle" | "out" | "in">("idle");
+  const reducedMotion = useReducedMotion();
+  // Month filter: the list fades up and out, then the new month fades in from below.
+  const filterMotion = reducedMotion ? {} : {
+    initial: filterPhase === "in" ? { opacity: 0, y: 6 } : false as const,
+    animate: filterPhase === "out" ? { opacity: 0, y: -6, transition: { duration: 0.2, ease: "easeIn" as const } } : { opacity: 1, y: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const } },
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -379,13 +387,9 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
 
   return (
     <div className="history-view text-left sm:pt-2">
-      <Dialog.Root open={pendingDelete !== null} onOpenChange={(open) => {
+      <GlassDialog open={pendingDelete !== null} onOpenChange={(open) => {
         if (!open && !deleting) setPendingDelete(null);
-      }}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="history-delete-overlay glass-action-overlay fixed inset-0 z-[70] bg-paper/50 backdrop-blur-lg" />
-          <Dialog.Content
-            className="history-delete-dialog glass-action-dialog fixed left-1/2 top-1/2 z-[71] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl p-6 text-left outline-none"
+      }}
             onPointerDownOutside={(event) => {if (event.target instanceof Element && event.target.closest("[data-history-modal-close]")) event.preventDefault();}}
             onOpenAutoFocus={(event) => {
               event.preventDefault();
@@ -419,9 +423,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
                 {deleting ? <span data-mobile-route-loading="true" className="hidden sm:inline">Deleting…</span> : "Confirm"}
               </button>
             </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+          </GlassDialog>
       {header}
       <nav ref={monthNavRef} onScroll={(event) => setMonthStripAway(Math.abs(event.currentTarget.scrollLeft - centeredScrollLeft.current) > 1)} aria-label={monthNavAriaLabel} className={`history-month-nav relative flex flex-wrap gap-2 max-sm:justify-center max-sm:hidden`}>
         {monthFilters.map((filter) => {
@@ -445,9 +447,10 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
         })}
       </nav>
       <div className="history-scroll max-sm:pb-6 max-sm:scroll-pb-6 max-sm:-mx-[22px] min-h-0 flex-1 overflow-y-auto max-sm:px-[22px] sm:-mx-4 sm:mt-3 sm:px-4 sm:pt-2">
-        <div
+        <motion.div
           key={`${displayedMonth ?? "all"}-mobile`}
-          className={`history-timeline history-filter-${filterPhase} pb-2 sm:hidden`}
+          className={`history-timeline pb-2 sm:hidden`}
+          {...filterMotion}
         >
           {visibleGroups.map((group, groupIndex) => {
             const isLastGroup = groupIndex === visibleGroups.length - 1;
@@ -577,10 +580,11 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
             </section>
             );
           })}
-        </div>
-        <div
+        </motion.div>
+        <motion.div
           key={displayedMonth ?? "all"}
-          className={`history-timeline history-filter-${filterPhase} relative hidden sm:block sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
+          {...filterMotion}
+          className={`history-timeline relative hidden sm:block sm:space-y-12 sm:pl-8 before:absolute max-sm:before:hidden before:bottom-0 before:left-3 before:top-1 before:border-l-2 before:border-dotted before:border-purple/70`}
         >
           {visibleGroups.map((group, groupIndex) => (
             <section
@@ -709,7 +713,7 @@ export function HistoryTimeline<T extends HistoryRecordBase>({
               </div>
             </section>
           ))}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
