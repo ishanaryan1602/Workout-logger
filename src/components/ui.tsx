@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import type { Route } from "next";
 import { useEffect, useState } from "react";
 import { SyncStatus } from "@/components/sync-status";
-import { usePageTrail } from "@/lib/page-trail";
 import { useRouter } from "next/navigation";
 export function Button({children,className,type="button",variant="primary",...props}:{children:React.ReactNode;className?:string;type?:"button"|"submit";variant?:"primary"|"outline"|"ghost"}&React.ButtonHTMLAttributes<HTMLButtonElement>){return <button type={type} className={cn("inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple",variant==="primary"&&"card-btn",variant==="outline"&&"card-btn-secondary",variant==="ghost"&&"text-muted hover:bg-panel/45 hover:text-ink",className)} {...props}>{children}</button>}
 export function CancelButton({ fallbackHref, disabled }: { fallbackHref: Route; disabled?: boolean }) {
@@ -31,19 +30,7 @@ export function PageHeader({eyebrow: _eyebrow,title,description,actions,breadcru
 export function HeroSplit({left,right,className}:{left:React.ReactNode;right:React.ReactNode;className?:string}){return <section className={cn("relative overflow-visible rounded-[2rem] bg-transparent px-0 pb-4 pt-0 min-[1281px]:pb-6",className)}><div className="hero-split-grid relative grid gap-10 min-[1281px]:grid-cols-[1.1fr_.9fr] min-[1281px]:items-end">{left}{right}</div></section>}
 export function StatCard({label,icon,iconTone="purple",value,valueClassName,meta}:{label:string;icon:React.ReactNode;iconTone?:"positive"|"purple"|"caution";value:React.ReactNode;valueClassName?:string;meta:React.ReactNode}){return <div className="frost-card rounded-[1.5rem] p-5"><div className="flex items-center gap-2 text-sm text-muted"><span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg",iconTone==="positive"&&"bg-positive/15 text-positive",iconTone==="purple"&&"bg-purple/15 text-purple",iconTone==="caution"&&"bg-caution/15 text-caution")}>{icon}</span>{label}</div><p className={cn("mt-4 text-3xl font-medium tracking-tight",valueClassName)}>{value}</p><p className="mt-2 text-sm text-muted">{meta}</p></div>}
 
-export function MobilePageHeader({title,backHref="/",backLabel="Dashboard",hideStatus=false,parent}:{title:string;backHref?:string;backLabel?:string;hideStatus?:boolean;parent?:string}) {
- const router = useRouter();
- const previous = usePageTrail(title);
- // Coming from a sibling section of the same page, name the page itself ("Training"), not that section.
- const sibling = parent && previous && previous.href.split(/[?#]/)[0] === window.location.pathname;
- const from = sibling ? { href: window.location.pathname, title: parent } : previous ?? { href: backHref, title: backLabel };
- function goBack() {
-   const url = new URL(from.href, window.location.origin);
-   if (url.pathname !== window.location.pathname) { router.push(from.href as Route); return; }
-   // Another section of this page: the page re-reads the URL instead of navigating.
-   window.history.replaceState(null, "", from.href);
-   window.dispatchEvent(new Event("form:section-sync"));
- }
+export function MobilePageHeader({title,hideStatus=false}:{title:string;hideStatus?:boolean}) {
  const [mode,setMode] = useState<"top"|"hidden"|"shown">("top");
  useEffect(() => {
    let last = Math.max(0,window.scrollY);
@@ -64,7 +51,6 @@ export function MobilePageHeader({title,backHref="/",backLabel="Dashboard",hideS
  return <div className="mobile-page-header-slot mb-5 h-11 shrink-0 sm:hidden">
  <header data-scroll-mode={mode} className="mobile-page-header flex items-center justify-between gap-3">
  <div className="min-w-0">
-<button type="button" aria-label={`Back to ${from.title}`} onClick={goBack} className="relative block max-w-full truncate text-left text-xs text-muted after:absolute after:-inset-2">{from.title}</button>
 <h1 className="truncate text-base font-semibold text-ink">{title}</h1>
 </div>
 {!hideStatus && <SyncStatus />}

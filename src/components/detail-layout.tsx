@@ -48,7 +48,7 @@ export function DetailLayout({
 
   return (
     <div className="workout-detail training-page mx-auto flex min-h-0 w-full flex-col max-sm:px-[6px]">
-      <MobilePageHeader title={String(headingTitle)} backHref={breadcrumbSectionHref ?? backHref} backLabel={breadcrumbSection ?? backLabel} hideStatus={hideStatus} />
+      <MobilePageHeader title={String(headingTitle)} hideStatus={hideStatus} />
       <PageHeader
         title={headingTitle}
         showMobileTitle={false}

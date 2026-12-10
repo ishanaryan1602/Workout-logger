@@ -2119,6 +2119,7 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
 @media (width < 640px) {
   html body .mobile-bottom-nav .mobile-nav3 { gap:8px; background:transparent; box-shadow:none; height:46px; pointer-events:none; }
   html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle { width:46px; height:46px; padding:0; background:hsl(0 0% 21%); color:#fff; box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); }
+  html.light body .mobile-bottom-nav .mobile-nav3 { background:transparent; }
   html.light body .mobile-bottom-nav .mobile-nav3 .mobile-nav-circle { background:hsl(0 0% 92%); color:hsl(var(--ink)); box-shadow:none; }
   html body .mobile-bottom-nav .mobile-nav-center-wrap { position:relative; display:flex; align-items:center; height:46px; border-radius:9999px; background:hsl(0 0% 21%); box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); pointer-events:auto; color:#fff; }
   html.light body .mobile-bottom-nav .mobile-nav-center-wrap { background:hsl(0 0% 92%); box-shadow:none; color:hsl(var(--ink)); }
@@ -2209,3 +2210,29 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
 @media (width < 640px) { html body .mobile-bottom-nav .mobile-quick-menu.mobile-signout-menu { left:0; right:0; margin-inline:auto; width:220px; max-width:none; } }
 /* Sign out in the Settings menu is red, icon and text. */
 @media (width < 640px) { html body .mobile-bottom-nav .mobile-signout-menu > button, html body .mobile-bottom-nav .mobile-signout-menu > button svg { color:hsl(var(--negative)); } }
+/* Mobile nav: every shape is a Framer Motion layout element, so widths come from content (never fixed or transitioned in CSS). */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3, html body .mobile-bottom-nav .mobile-nav3.is-menu-open { width:auto; gap:8px; transition:none; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open { gap:0; }
+  html body .mobile-bottom-nav .mobile-nav3.is-menu-open > .mobile-nav-circle { display:none; }
+  html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap { overflow:hidden; }
+  /* Expanded: the current section's name inside the pill, the other sections as grey circles. */
+  html body .mobile-bottom-nav .mobile-nav-active { height:46px; display:flex; align-items:center; gap:8px; padding:0 20px; font-size:14px; color:inherit; pointer-events:auto; white-space:nowrap; }
+  html body .mobile-bottom-nav .mobile-nav-section { flex:none; width:46px; height:46px; display:grid; place-items:center; border-radius:9999px; background:hsl(0 0% 21%); box-shadow:inset 0 1px 0 rgb(255 255 255 / .05); color:#fff; pointer-events:auto; }
+  html.light body .mobile-bottom-nav .mobile-nav-section { background:hsl(0 0% 92%); box-shadow:none; color:hsl(var(--ink)); }
+}
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav-collapsed { display:flex; align-items:center; height:46px; } }
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav3:not(.is-menu-open) { gap:12px; } }
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-nav3 .mobile-nav-center-wrap .mobile-nav-center { overflow:visible; } }
+/* A card open: the pill itself grows (layout animation) into the card; the row anchors to the bottom. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav:has(.mobile-nav3 .is-card) { align-items:flex-end; }
+  html body .mobile-bottom-nav .mobile-nav-center-wrap { transition:background-color 300ms ease, box-shadow 300ms ease; }
+  html body .mobile-bottom-nav .mobile-nav-center-wrap.is-card { display:block; flex:1; width:100%; height:auto; padding:6px; background:hsl(var(--paper)); box-shadow:0 14px 34px rgb(0 0 0 / .16); color:inherit; }
+  html:not(.light) body .mobile-bottom-nav .mobile-nav-center-wrap.is-card { background:hsl(0 0% 14%); box-shadow:0 14px 34px rgb(0 0 0 / .6); }
+}
+/* The door circle hangs off the pill's right edge instead of sitting in the row, so the pill is centred on the screen and expands
+   symmetrically about the horizontal centre while the door leaves on its own. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav .mobile-nav3 > .mobile-nav-circle { position:absolute; left:100%; top:5px; margin-left:12px; }
+}
