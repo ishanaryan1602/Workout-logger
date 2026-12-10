@@ -240,17 +240,6 @@ const NO_TOASTS: ToastItem[] = [];
 export function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
-  // Left circle: Back when there is history to go back to, otherwise Forward when there is one. Navigation API where available (Chromium), else history.length.
-  const [navHistory, setNavHistory] = useState({ back: false, forward: false });
-  useEffect(() => {
-    const nav = (window as Window & { navigation?: { canGoBack: boolean; canGoForward: boolean; addEventListener: (type: string, listener: () => void) => void; removeEventListener: (type: string, listener: () => void) => void } }).navigation;
-    // Next pushes history from inside a React insertion effect, where state updates are forbidden: defer past the commit.
-    const update = () => queueMicrotask(() => setNavHistory((prev) => { const next = nav ? { back: nav.canGoBack, forward: nav.canGoForward } : { back: window.history.length > 1, forward: false }; return prev.back === next.back && prev.forward === next.forward ? prev : next; }));
-    update();
-    nav?.addEventListener("currententrychange", update);
-    window.addEventListener("popstate", update);
-    return () => { nav?.removeEventListener("currententrychange", update); window.removeEventListener("popstate", update); };
-  }, [pathname]);
   const { signOut, user } = useAuth();
   const userEmail = user?.email;
   const { current, next } = useWorkoutProgram();
@@ -1205,8 +1194,7 @@ export function TopNav() {
             ); })}
             <AnimatePresence initial={false} mode="popLayout">
               {expanded && !isMorphingCard && <motion.button key="x" type="button" className="mobile-nav-section" aria-label={mobileSection ? "Close menu" : "Close sections"} layout layoutDependency={`${menuFromExpanded}`} transition={navSpring} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }} onClick={() => { if (mobileSection) setMobileSection(null); else setExpanded(false); }}><X size={20} strokeWidth={1.8}/></motion.button>}
-              {!expanded && !isMorphingCard && (navHistory.back || navHistory.forward) && <motion.button key={navHistory.back ? "back" : "forward"} type="button" className="mobile-nav-circle mobile-nav-circle-left" aria-label={navHistory.back ? "Go back" : "Go forward"} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: { duration: prefersReducedMotion ? 0 : 0.154, delay: prefersReducedMotion ? 0 : 0.21, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0 : 0.14, ease: [0.4, 0, 0.2, 1] } }} onClick={() => (navHistory.back ? router.back() : router.forward())}>{navHistory.back ? <ChevronLeft size={20} strokeWidth={1.8}/> : <ChevronRight size={20} strokeWidth={1.8}/>}</motion.button>}
-              {!expanded && !isMorphingCard && <motion.button key="door" type="button" className="mobile-nav-circle" aria-label="Sign out" disabled={signingOut} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: { duration: prefersReducedMotion ? 0 : 0.154, delay: prefersReducedMotion ? 0 : 0.21, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0 : 0.196, ease: [0.4, 0, 0.2, 1] } }} onClick={() => { requestSignOut(); signOutFromDoor.current = true; }}><DoorClosed size={20} strokeWidth={1.8}/></motion.button>}
+              {!expanded && !isMorphingCard && <motion.button key="door" type="button" className="mobile-nav-circle" aria-label="Sign out" disabled={signingOut} initial={{ opacity: 0, scale: 0.4, x: -34 }} animate={{ opacity: 1, scale: 1, x: 0 }} exit={{ opacity: 0, scale: 0.4, x: -34 }} transition={navSpring} onClick={() => { requestSignOut(); signOutFromDoor.current = true; }}><DoorClosed size={20} strokeWidth={1.8}/></motion.button>}
             </AnimatePresence>
       </motion.nav>
       {/* One persistent liquid surface: the + button, the action menu, the date picker and the delete
