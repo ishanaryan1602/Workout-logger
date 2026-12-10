@@ -1011,8 +1011,8 @@ export function TopNav() {
                 </div>
               ) : morphMode === "signout" ? (
                 <div className="px-4 py-3 text-left">
-                  <p className="text-sm font-semibold text-ink">Sign out?</p>
-                  <p className="mt-1 text-xs text-muted">You will need to sign in again on this device.</p>
+                  <motion.p className="text-sm font-semibold text-ink" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}>Sign out?</motion.p>
+                  <motion.p className="mt-1 text-xs text-muted" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>You will need to sign in again on this device.</motion.p>
                   <div className="mt-4 flex justify-between gap-2">
                     <button type="button" disabled={signingOut} onClick={cancelSignOut}>Cancel</button>
                     <button type="button" disabled={signingOut} onClick={()=>void confirmSignOut()}><span className="text-negative">{signingOut ? "Signing out…" : "Sign out"}</span></button>

@@ -2235,4 +2235,6 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
    symmetrically about the horizontal centre while the door leaves on its own. */
 @media (width < 640px) {
   html body .mobile-bottom-nav .mobile-nav3 > .mobile-nav-circle { position:absolute; left:100%; top:5px; margin-left:12px; }
+  /* Expanded sections mode has no door; don't wait on (or get stuck in) its exit animation. */
+  html body .mobile-bottom-nav .mobile-nav3.is-expanded > .mobile-nav-circle { display:none; }
 }
