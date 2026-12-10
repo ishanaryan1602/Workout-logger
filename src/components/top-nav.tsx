@@ -408,15 +408,11 @@ export function TopNav() {
   // Every Sign out button asks first: phones morph the nav like the delete confirmation, wider screens get a dialog.
   // The section menu the confirmation came from, so Cancel can go back to it; null means the + menu.
   const signOutFrom = useRef<string | null>(null);
-  // The door circle has no menu to return to; the + menu does.
-  const signOutFromDoor = useRef(false);
   function cancelSignOut() {
     setRecordMorph(null);
-    if (signOutFromDoor.current) setQuickOpen(false);
     if (signOutFrom.current) {setQuickOpen(false);setMobileSection(signOutFrom.current);}
   }
   function requestSignOut() {
-    signOutFromDoor.current = false;
     signOutFrom.current = mobileSection;
     setMobileSection(null);
     closeMenu();
@@ -1171,7 +1167,6 @@ export function TopNav() {
             ); })}
             <AnimatePresence initial={false} mode="popLayout">
               {expanded && <motion.button key="x" type="button" className="mobile-nav-section" aria-label={mobileSection ? "Close menu" : "Close sections"} layout layoutDependency={`${menuFromExpanded}`} transition={navSpring} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }} onClick={() => { if (mobileSection) setMobileSection(null); else setExpanded(false); }}><X size={20} strokeWidth={1.8}/></motion.button>}
-              {!expanded && !isMorphingCard && <motion.button key="door" type="button" className="mobile-nav-circle" aria-label="Sign out" disabled={signingOut} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: { duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0 : 0.28, ease: [0.4, 0, 0.2, 1] } }} onClick={() => { requestSignOut(); signOutFromDoor.current = true; }}><DoorClosed size={20} strokeWidth={1.8}/></motion.button>}
             </AnimatePresence>
       </motion.nav>
       {/* One persistent liquid surface: the + button, the action menu, the date picker and the delete
