@@ -951,7 +951,7 @@ export function TopNav() {
   const navSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 857, damping: 57, mass: 0.9 };
   const tabSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 520, damping: 36 };
   const shakeAction = () => { const nav = document.querySelector(".mobile-tabbar"); if (nav) {nav.classList.remove("workout-action-shake"); void (nav as HTMLElement).offsetWidth; nav.classList.add("workout-action-shake");} };
-  const actionActive = quickOpen || datePickerOpen || deleteModal.open;
+  const actionActive = Boolean(mobileSection) || quickOpen || datePickerOpen || deleteModal.open;
   const activeTab = mobileSection ?? (actionActive ? "action" : activeSectionKey);
   const pressSection = (section: NavSection) => {
     if (lockedWorkoutMenu) { shakeAction(); return; }
@@ -971,8 +971,8 @@ export function TopNav() {
   const actionLabel = actionActive ? "Close" : quickIconKey === "ellipsis" ? "More" : quickIconKey === "filter" ? "Filter" : "Log";
     // Icon-only tabs: the center action button always sits in the elevated circular bubble above the bar's center notch.
   const tabShell = (key: string, label: string, icon: React.ReactNode, props: React.ButtonHTMLAttributes<HTMLButtonElement> & { [attr: `data-${string}`]: string | undefined }) => {
-    const active = activeTab === key;
     const isCenter = key === "action";
+    const active = activeTab === key || (isCenter && actionActive);
     return (
       <button key={key} type="button" aria-label={props["aria-label"] ?? label} data-no-press={isCenter ? "true" : undefined} className={`mobile-tab ${active ? "is-active" : ""} ${isCenter ? "is-center" : ""}`} {...props}>
         {isCenter && <span aria-hidden="true" className="mobile-tab-bubble" />}
@@ -993,8 +993,8 @@ export function TopNav() {
       <motion.span key={actionActive ? "close" : quickIconKey} className="grid place-items-center" initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.55, rotate: -60, filter: "blur(3px)" }} animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.55, rotate: 60, filter: "blur(3px)" }} transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", visualDuration: 0.24, bounce: 0.05, opacity: { duration: 0.098, ease: "easeOut" }, filter: { duration: 0.098, ease: "easeOut" } }}><ActionIcon size={19} strokeWidth={1.35} /></motion.span>
     </AnimatePresence>
   ), {
-    "aria-label": settingsAction ? (quickOpen ? "Close menu" : "Open menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : onWorkoutList && !selectedWorkout ? "Log today's workout" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu",
-    "aria-expanded": quickOpen,
+    "aria-label": mobileSection ? "Close menu" : settingsAction ? (quickOpen ? "Close menu" : "Open menu") : datePickerOpen ? "Cancel date selection" : deleteModal.open ? "Close delete confirmation" : quickOpen ? "Close action menu" : onWorkoutList && !selectedWorkout ? "Log today's workout" : historyKind && !emptyMeasurement ? "Filter history by month" : "Open action menu",
+    "aria-expanded": quickOpen || Boolean(mobileSection),
     "data-date-picker-close": datePickerOpen ? "true" : undefined,
     "data-history-modal-close": deleteModal.open ? "true" : undefined,
     disabled: deleteModal.open && deleteModal.busy,
