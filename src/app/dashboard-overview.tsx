@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
+import { NoProgram } from "@/components/no-program";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 import { listMeasurements } from "@/features/measurements/repository";
@@ -266,7 +267,9 @@ export function DashboardOverview() {
     return `In ${daysUntilSaturday} ${daysUntilSaturday === 1 ? "day" : "days"}`;
   }, [measurements]);
 
-  if (planLoading || !activeProgram || !nextSchedule) return null;
+  if (planLoading) return null;
+  if (!activeProgram) return <NoProgram />;
+  if (!nextSchedule) return null;
 
   const weeklyTarget = Object.values(activeProgram.days).filter((day) => !day.isRestDay).length;
   const weeklyPercent = Math.min(100, Math.round((workoutsThisWeek / weeklyTarget) * 100));

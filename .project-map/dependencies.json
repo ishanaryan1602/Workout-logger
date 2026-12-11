@@ -77,17 +77,17 @@
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
-      "target": "@/components/calendar",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/components/ui",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/components/no-program",
       "type": "IMPORTS"
     },
     {
@@ -158,6 +158,11 @@
     {
       "source": "src\\app\\dashboard-trends.tsx",
       "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-trends.tsx",
+      "target": "@/components/trend-draw",
       "type": "IMPORTS"
     },
     {
@@ -406,6 +411,46 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/components/detail-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/components/glass-table",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/features/workouts/data/program-editor",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/features/account/repository",
       "type": "IMPORTS"
@@ -413,6 +458,11 @@
     {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/components/section-page-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/grow-bar",
       "type": "IMPORTS"
     },
     {
@@ -488,6 +538,11 @@
     {
       "source": "src\\app\\workouts\\workout-list.tsx",
       "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\workout-list.tsx",
+      "target": "@/components/no-program",
       "type": "IMPORTS"
     },
     {
@@ -727,11 +782,6 @@
     },
     {
       "source": "src\\components\\app-shell.tsx",
-      "target": "@/components/workout-reminder",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\app-shell.tsx",
       "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
@@ -801,6 +851,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\history-timeline.tsx",
+      "target": "@/components/glass-dialog",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\query-provider.tsx",
       "target": "@/lib/query-client",
       "type": "IMPORTS"
@@ -851,6 +906,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\theme-toggle.tsx",
+      "target": "./theme-settings",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\toaster.tsx",
       "target": "@/lib/utils",
       "type": "IMPORTS"
@@ -863,6 +923,16 @@
     {
       "source": "src\\components\\top-nav.tsx",
       "target": "@/lib/scroll-end",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/components/phone-menu",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/components/glass-dialog",
       "type": "IMPORTS"
     },
     {
@@ -892,6 +962,11 @@
     },
     {
       "source": "src\\components\\top-nav.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
       "target": "@/components/auth-provider",
       "type": "IMPORTS"
     },
@@ -911,8 +986,8 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\components\\ui.tsx",
-      "target": "@/lib/page-trail",
+      "source": "src\\components\\workout-aside-cards.tsx",
+      "target": "@/components/grow-bar",
       "type": "IMPORTS"
     },
     {
@@ -923,31 +998,6 @@
     {
       "source": "src\\components\\workout-aside-cards.tsx",
       "target": "@/features/workouts/data/muscles",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/components/auth-provider",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/features/workouts/data/program-context",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/features/workouts/reminder",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/features/workouts/repository",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/lib/toast",
       "type": "IMPORTS"
     },
     {
@@ -1066,6 +1116,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\workouts\\data\\program-editor.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\workouts\\data\\program-repository.test.ts",
       "target": "./program-repository",
       "type": "IMPORTS"
@@ -1107,21 +1162,6 @@
     },
     {
       "source": "src\\features\\workouts\\draft-repository.ts",
-      "target": "@/types",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\reminder.test.ts",
-      "target": "@/types",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\reminder.test.ts",
-      "target": "./reminder",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\reminder.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },

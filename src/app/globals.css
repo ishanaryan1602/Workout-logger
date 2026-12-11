@@ -1661,6 +1661,26 @@ html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !
   }
 }
 
+.program-exercise-card-frame {
+  -webkit-mask:
+    linear-gradient(#000, #000) 0 0 / calc(100% - 49.76px) 100% no-repeat,
+    linear-gradient(#000, #000) 0 49.76px / 100% calc(100% - 49.76px) no-repeat,
+    linear-gradient(#000, #000) 0 14px / calc(100% - 14px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle 12px at calc(100% - 49.76px) 12px, #000 98.5%, transparent 100%),
+    radial-gradient(circle 12px at calc(100% - 12px) 49.76px, #000 98.5%, transparent 100%);
+  mask:
+    linear-gradient(#000, #000) 0 0 / calc(100% - 49.76px) 100% no-repeat,
+    linear-gradient(#000, #000) 0 49.76px / 100% calc(100% - 49.76px) no-repeat,
+    linear-gradient(#000, #000) 0 14px / calc(100% - 14px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle 12px at calc(100% - 49.76px) 12px, #000 98.5%, transparent 100%),
+    radial-gradient(circle 12px at calc(100% - 12px) 49.76px, #000 98.5%, transparent 100%);
+}
+
+.program-exercise-card {
+  -webkit-mask-image: radial-gradient(circle 22px at calc(100% - 16px) 16px, transparent 98.5%, #000 100%);
+  mask-image: radial-gradient(circle 22px at calc(100% - 16px) 16px, transparent 98.5%, #000 100%);
+}
+
 /* Mobile measurement page: staggered entrance for the weight card and groups */
 @media (prefers-reduced-motion: no-preference) {
   .measure-reveal { animation: table-reveal .32s cubic-bezier(.22,1,.36,1) var(--measure-delay, 0ms) both; }
@@ -1669,6 +1689,11 @@ html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !
 /* Workout reminder: its confirm button is an accent action, not the delete card's red one. */
 html body .mobile-nav-confirm-content.mobile-nav-remind-content button:last-child { background: hsl(var(--purple)); color: hsl(0 0% 8%); }
 html.light body .mobile-nav-confirm-content.mobile-nav-remind-content button:last-child { color: #fff; }
+/* Unit picker: the selected option takes the accent (white text), the other stays neutral. */
+html body .mobile-nav-confirm-content.mobile-nav-unit-content button[aria-pressed="false"] { background: rgb(0 0 0 / .07); color: hsl(var(--ink)); opacity: 1; }
+html:not(.light) body .mobile-nav-confirm-content.mobile-nav-unit-content button[aria-pressed="false"] { background: rgb(255 255 255 / .14); color: #fff; }
+html.light body .mobile-nav-confirm-content.mobile-nav-unit-content button[aria-pressed="false"] { color: hsl(var(--ink)); }
+html body .mobile-nav-confirm-content.mobile-nav-unit-content button[aria-pressed="true"] { background: hsl(var(--purple)); color: #fff; }
 /* Two-line Sign out entry: icon on the title line, like the links above it. */
 html body .mobile-section-menu:not(.mobile-signout-menu) > button { align-items: flex-start; }
 
@@ -1990,7 +2015,7 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
 /* The Settings menu is a compact centered card, not full width. */
 @media (width < 640px) { html body .mobile-bottom-nav .mobile-quick-menu.mobile-signout-menu { left:0; right:0; margin-inline:auto; width:220px; max-width:none; } }
 /* Sign out in the Settings menu is red, icon and text. */
-@media (width < 640px) { html body .mobile-bottom-nav .mobile-signout-menu > button, html body .mobile-bottom-nav .mobile-signout-menu > button svg { color:hsl(var(--negative)); } }
+@media (width < 640px) { html body .mobile-bottom-nav .mobile-signout-menu > button:not(.is-neutral), html body .mobile-bottom-nav .mobile-signout-menu > button:not(.is-neutral) svg { color:hsl(var(--negative)); } }
 /* Mobile nav: every shape is a Framer Motion layout element, so widths come from content (never fixed or transitioned in CSS). */
 @media (width < 640px) {
   html body .mobile-bottom-nav .mobile-nav3, html body .mobile-bottom-nav .mobile-nav3.is-menu-open { width:auto; gap:8px; transition:none; }
@@ -2026,4 +2051,87 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
 /* Phone menus are animated by Framer Motion (PhoneMenu): keep CSS off transform/opacity/visibility so the two don't fight. */
 @media (width < 640px) {
   html body .mobile-bottom-nav .mobile-quick-menu { transition: none !important; }
+}
+
+/* Mobile bottom tab bar: icon-only 5-slot bar with centered action button in an elevated circular bubble and rounded concave notch. */
+@media (width < 640px) {
+  html body .mobile-bottom-nav:has(.mobile-tabbar) { height:56px; left:16px; right:16px; justify-content:center; }
+  html body .mobile-bottom-nav .mobile-tabbar { position:relative; z-index:3; flex:none; width:min(100%, 280px); display:flex; align-items:center; gap:0; height:56px; padding:0 8px; border-radius:9999px; pointer-events:auto; background:transparent; }
+  html body .mobile-bottom-nav .mobile-tabbar-bg {
+    position:absolute; inset:0; border-radius:9999px; pointer-events:none;
+    box-shadow:0 12px 30px rgb(0 0 0 / .35);
+    -webkit-mask:
+      linear-gradient(#000, #000) 0 0 / calc(50% - 45.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 100% 0 / calc(50% - 45.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 0 15px / 100% calc(100% - 15px) no-repeat,
+      radial-gradient(circle 16px at calc(50% - 45.83px) 16px, #000 98.5%, transparent 100%),
+      radial-gradient(circle 16px at calc(50% + 45.83px) 16px, #000 98.5%, transparent 100%);
+    mask:
+      linear-gradient(#000, #000) 0 0 / calc(50% - 45.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 100% 0 / calc(50% - 45.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 0 15px / 100% calc(100% - 15px) no-repeat,
+      radial-gradient(circle 16px at calc(50% - 45.83px) 16px, #000 98.5%, transparent 100%),
+      radial-gradient(circle 16px at calc(50% + 45.83px) 16px, #000 98.5%, transparent 100%);
+  }
+  html body .mobile-bottom-nav .mobile-tabbar-bg-cut {
+    position:absolute; inset:0; border-radius:9999px; background:hsl(0 0% 12%);
+    -webkit-mask-image:radial-gradient(circle 30px at 50% 12px, transparent 98.5%, #000 100%);
+    mask-image:radial-gradient(circle 30px at 50% 12px, transparent 98.5%, #000 100%);
+  }
+  html.light body .mobile-bottom-nav .mobile-tabbar-bg {
+    box-shadow:0 12px 30px rgb(0 0 0 / .14);
+  }
+  html.light body .mobile-bottom-nav .mobile-tabbar-bg-cut {
+    background:hsl(var(--paper));
+  }
+  html body .mobile-bottom-nav .mobile-tab { position:relative; flex:1 1 0; min-width:0; height:56px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:9999px; background:transparent; color:hsl(0 0% 62%); -webkit-tap-highlight-color:transparent; }
+  html.light body .mobile-bottom-nav .mobile-tab { color:hsl(var(--muted)); }
+  html body .mobile-bottom-nav .mobile-tab.is-active,
+  html body .mobile-bottom-nav .mobile-tab.is-center { color:#fff; }
+  html.light body .mobile-bottom-nav .mobile-tab.is-active,
+  html.light body .mobile-bottom-nav .mobile-tab.is-center { color:hsl(var(--ink)); }
+  html body .mobile-bottom-nav .mobile-tab:disabled { opacity:.38; }
+  html body .mobile-bottom-nav .mobile-tab-bubble {
+    position:absolute; top:-12px; left:50%; width:48px; height:48px; margin-left:-24px; border-radius:9999px;
+    background:hsl(0 0% 16%); border:1px solid hsl(0 0% 24%);
+    box-shadow:0 8px 20px rgb(0 0 0 / .35); pointer-events:none;
+  }
+  html.light body .mobile-bottom-nav .mobile-tab-bubble {
+    background:hsl(var(--paper)); border:1px solid hsl(var(--line));
+    box-shadow:0 8px 20px rgb(0 0 0 / .12);
+  }
+  html body .mobile-bottom-nav .mobile-tab-icon { position:relative; display:grid; place-items:center; width:20px; height:20px; flex:none; }
+  html body .mobile-bottom-nav .mobile-tab.is-center .mobile-tab-icon { transform:translateY(-16px); }
+  html body .mobile-bottom-nav .mobile-tabbar.workout-action-shake { animation:workout-action-shake .32s ease-in-out; }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) {
+    bottom:62px; background:transparent!important; border-color:transparent!important; box-shadow:none!important; padding-bottom:18px!important;
+  }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) > :not(.mobile-quick-menu-bg) { position:relative; z-index:1; }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg {
+    position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    box-shadow:0 14px 34px rgb(0 0 0 / .24);
+    -webkit-mask:
+      linear-gradient(#000, #000) 0 0 / calc(50% - 29.39px) 100% no-repeat,
+      linear-gradient(#000, #000) 100% 0 / calc(50% - 29.39px) 100% no-repeat,
+      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 4px) no-repeat,
+      radial-gradient(circle 12px at calc(50% - 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%),
+      radial-gradient(circle 12px at calc(50% + 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%);
+    mask:
+      linear-gradient(#000, #000) 0 0 / calc(50% - 29.39px) 100% no-repeat,
+      linear-gradient(#000, #000) 100% 0 / calc(50% - 29.39px) 100% no-repeat,
+      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 4px) no-repeat,
+      radial-gradient(circle 12px at calc(50% - 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%),
+      radial-gradient(circle 12px at calc(50% + 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%);
+  }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg-cut {
+    position:absolute; inset:0; border-radius:inherit; background:hsl(0 0% 14%);
+    -webkit-mask-image:radial-gradient(circle 30px at 50% calc(100% + 18px), transparent 98.5%, #000 100%);
+    mask-image:radial-gradient(circle 30px at 50% calc(100% + 18px), transparent 98.5%, #000 100%);
+  }
+  html.light body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg {
+    box-shadow:0 14px 34px rgb(0 0 0 / .14);
+  }
+  html.light body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg-cut {
+    background:hsl(var(--paper));
+  }
 }

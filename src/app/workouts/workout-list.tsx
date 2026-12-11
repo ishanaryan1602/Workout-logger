@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { ArrowUpRight, Dumbbell, Plus } from "lucide-react";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
 import { distinctProgramDays } from "@/features/workouts/data/program-repository";
+import { NoProgram } from "@/components/no-program";
 import { notifyRouteNavigation } from "@/lib/route-loader";
 
 export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
@@ -13,6 +14,7 @@ export function WorkoutList({ logMode = false }: { logMode?: boolean }) {
   const { current, loading } = useWorkoutProgram();
   const program = current(new Date());
 
+  if (!loading && !program) return <NoProgram />;
   if (loading || !program) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading workout plan" />;
   return <div className="workout-list-stagger grid gap-4 md:grid-cols-2 min-[1281px]:grid-cols-3">
     {distinctProgramDays(program).map((day, index) => {

@@ -16,7 +16,7 @@ export const loggedSetSchema = z.object({
 });
 
 export const workoutSessionSchema = z.object({
-  dayKey: z.enum(["push-a", "pull-a", "legs-a", "push-b", "pull-b", "legs-b", "upper-a", "lower-a", "upper-b", "lower-b", "accessory"]),
+  dayKey: z.string().min(1),
   templateVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   startedAt: z.coerce.date(),
   completedAt: z.coerce.date().optional(),

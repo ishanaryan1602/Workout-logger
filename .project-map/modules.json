@@ -67,6 +67,7 @@
       "type": "Service",
       "symbols": [
         "TrendPoint",
+        "WeekPlanCard",
         "TrendCard",
         "TrendSlider"
       ],
@@ -180,6 +181,16 @@
       "type": "Service",
       "symbols": [
         "Dashboard"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\app\\program\\page.tsx",
+      "path": "src\\app\\program\\page.tsx",
+      "type": "Service",
+      "symbols": [
+        "ProgramEditor"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -388,6 +399,16 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\glass-dialog.tsx",
+      "path": "src\\components\\glass-dialog.tsx",
+      "type": "Component",
+      "symbols": [
+        "GlassDialog"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\components\\glass-table.tsx",
       "path": "src\\components\\glass-table.tsx",
       "type": "Component",
@@ -407,6 +428,16 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\grow-bar.tsx",
+      "path": "src\\components\\grow-bar.tsx",
+      "type": "Component",
+      "symbols": [
+        "GrowBar"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\components\\history-timeline.tsx",
       "path": "src\\components\\history-timeline.tsx",
       "type": "Component",
@@ -414,6 +445,27 @@
         "HistoryRecordBase",
         "HistoryTimelineProps",
         "HistoryTimeline"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\components\\no-program.tsx",
+      "path": "src\\components\\no-program.tsx",
+      "type": "Component",
+      "symbols": [
+        "NoProgram"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
+      "id": "src\\components\\phone-menu.tsx",
+      "path": "src\\components\\phone-menu.tsx",
+      "type": "Component",
+      "symbols": [
+        "MenuPose",
+        "PhoneMenu"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -487,6 +539,7 @@
       "path": "src\\components\\theme-settings.tsx",
       "type": "Component",
       "symbols": [
+        "isDaytime",
         "ThemeSettings"
       ],
       "purpose": "Project module",
@@ -523,6 +576,16 @@
       "feature": "core"
     },
     {
+      "id": "src\\components\\trend-draw.tsx",
+      "path": "src\\components\\trend-draw.tsx",
+      "type": "Component",
+      "symbols": [
+        "TrendDraw"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\components\\ui.tsx",
       "path": "src\\components\\ui.tsx",
       "type": "Component",
@@ -554,16 +617,6 @@
         "BarListRow",
         "BarListCard",
         "WorkoutSummaryCard"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\components\\workout-reminder.tsx",
-      "path": "src\\components\\workout-reminder.tsx",
-      "type": "Component",
-      "symbols": [
-        "WorkoutReminder"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -675,6 +728,20 @@
       "feature": "core"
     },
     {
+      "id": "src\\features\\workouts\\data\\program-editor.ts",
+      "path": "src\\features\\workouts\\data\\program-editor.ts",
+      "type": "Service",
+      "symbols": [
+        "EditorExercise",
+        "EditorDay",
+        "EditorProgram",
+        "CatalogExercise",
+        "newDayKey"
+      ],
+      "purpose": "Project module",
+      "feature": "core"
+    },
+    {
       "id": "src\\features\\workouts\\data\\program-repository.test.ts",
       "path": "src\\features\\workouts\\data\\program-repository.test.ts",
       "type": "Test",
@@ -711,25 +778,6 @@
         "previousWorkoutSets",
         "SetHint",
         "setHint"
-      ],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\features\\workouts\\reminder.test.ts",
-      "path": "src\\features\\workouts\\reminder.test.ts",
-      "type": "Test",
-      "symbols": [],
-      "purpose": "Project module",
-      "feature": "core"
-    },
-    {
-      "id": "src\\features\\workouts\\reminder.ts",
-      "path": "src\\features\\workouts\\reminder.ts",
-      "type": "Service",
-      "symbols": [
-        "inReminderWindow",
-        "loggedOn"
       ],
       "purpose": "Project module",
       "feature": "core"
@@ -1053,7 +1101,6 @@
       "path": "src\\types\\index.ts",
       "type": "Service",
       "symbols": [
-        "LegacyDayKey",
         "DayKey",
         "Status",
         "LoggedSet",
@@ -1143,17 +1190,17 @@
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
-      "target": "@/components/calendar",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/components/ui",
       "type": "IMPORTS"
     },
     {
       "source": "src\\app\\dashboard-overview.tsx",
       "target": "@/features/workouts/data/muscles",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-overview.tsx",
+      "target": "@/components/no-program",
       "type": "IMPORTS"
     },
     {
@@ -1224,6 +1271,11 @@
     {
       "source": "src\\app\\dashboard-trends.tsx",
       "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\dashboard-trends.tsx",
+      "target": "@/components/trend-draw",
       "type": "IMPORTS"
     },
     {
@@ -1472,6 +1524,46 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/components/detail-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/components/ui",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/components/glass-table",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/lib/utils",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/features/workouts/data/program-context",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\program\\page.tsx",
+      "target": "@/features/workouts/data/program-editor",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/features/account/repository",
       "type": "IMPORTS"
@@ -1479,6 +1571,11 @@
     {
       "source": "src\\app\\settings\\page.tsx",
       "target": "@/components/section-page-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/grow-bar",
       "type": "IMPORTS"
     },
     {
@@ -1554,6 +1651,11 @@
     {
       "source": "src\\app\\workouts\\workout-list.tsx",
       "target": "@/features/workouts/data/program-repository",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\workout-list.tsx",
+      "target": "@/components/no-program",
       "type": "IMPORTS"
     },
     {
@@ -1793,11 +1895,6 @@
     },
     {
       "source": "src\\components\\app-shell.tsx",
-      "target": "@/components/workout-reminder",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\app-shell.tsx",
       "target": "@/features/workouts/data/program-context",
       "type": "IMPORTS"
     },
@@ -1867,6 +1964,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\history-timeline.tsx",
+      "target": "@/components/glass-dialog",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\query-provider.tsx",
       "target": "@/lib/query-client",
       "type": "IMPORTS"
@@ -1917,6 +2019,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\components\\theme-toggle.tsx",
+      "target": "./theme-settings",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\components\\toaster.tsx",
       "target": "@/lib/utils",
       "type": "IMPORTS"
@@ -1929,6 +2036,16 @@
     {
       "source": "src\\components\\top-nav.tsx",
       "target": "@/lib/scroll-end",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/components/phone-menu",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
+      "target": "@/components/glass-dialog",
       "type": "IMPORTS"
     },
     {
@@ -1958,6 +2075,11 @@
     },
     {
       "source": "src\\components\\top-nav.tsx",
+      "target": "@/lib/toast",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\components\\top-nav.tsx",
       "target": "@/components/auth-provider",
       "type": "IMPORTS"
     },
@@ -1977,8 +2099,8 @@
       "type": "IMPORTS"
     },
     {
-      "source": "src\\components\\ui.tsx",
-      "target": "@/lib/page-trail",
+      "source": "src\\components\\workout-aside-cards.tsx",
+      "target": "@/components/grow-bar",
       "type": "IMPORTS"
     },
     {
@@ -1989,31 +2111,6 @@
     {
       "source": "src\\components\\workout-aside-cards.tsx",
       "target": "@/features/workouts/data/muscles",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/components/auth-provider",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/features/workouts/data/program-context",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/features/workouts/reminder",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/features/workouts/repository",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\components\\workout-reminder.tsx",
-      "target": "@/lib/toast",
       "type": "IMPORTS"
     },
     {
@@ -2132,6 +2229,11 @@
       "type": "IMPORTS"
     },
     {
+      "source": "src\\features\\workouts\\data\\program-editor.ts",
+      "target": "@/lib/supabase/client",
+      "type": "IMPORTS"
+    },
+    {
       "source": "src\\features\\workouts\\data\\program-repository.test.ts",
       "target": "./program-repository",
       "type": "IMPORTS"
@@ -2173,21 +2275,6 @@
     },
     {
       "source": "src\\features\\workouts\\draft-repository.ts",
-      "target": "@/types",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\reminder.test.ts",
-      "target": "@/types",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\reminder.test.ts",
-      "target": "./reminder",
-      "type": "IMPORTS"
-    },
-    {
-      "source": "src\\features\\workouts\\reminder.ts",
       "target": "@/types",
       "type": "IMPORTS"
     },

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAuth } from "@/components/auth-provider";
 import {
+  clearWorkoutProgramCache,
   loadWorkoutPrograms,
   nextProgramDay,
   programDay,
@@ -16,6 +17,7 @@ type WorkoutProgramContextValue = {
   programs: WorkoutProgram[];
   loading: boolean;
   error: Error | null;
+  reload: () => void;
   current: (date?: Date | string) => WorkoutProgram | undefined;
   day: (dayKey: string, version?: number) => ProgramDay | undefined;
   dayForDate: (date: Date) => ProgramDay | undefined;
@@ -26,6 +28,7 @@ const WorkoutProgramContext = createContext<WorkoutProgramContextValue>({
   programs: [],
   loading: true,
   error: null,
+  reload: () => {},
   current: () => undefined,
   day: () => undefined,
   dayForDate: () => undefined,
@@ -37,9 +40,12 @@ export function WorkoutProgramProvider({ children }: { children: ReactNode }) {
   const [programs, setPrograms] = useState<WorkoutProgram[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (authLoading) return;
+    // The module cache is per tab, not per user: drop it when the signed-in user changes.
+    clearWorkoutProgramCache();
     let active = true;
     setLoading(true);
     if (!user) {
@@ -58,12 +64,13 @@ export function WorkoutProgramProvider({ children }: { children: ReactNode }) {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [authLoading, user]);
+  }, [authLoading, user, reloadKey]);
 
   const value = useMemo<WorkoutProgramContextValue>(() => ({
     programs,
     loading: loading || authLoading,
     error,
+    reload: () => setReloadKey((key) => key + 1),
     current: (date = new Date()) => programForDate(programs, date),
     day: (dayKey, version) => version == null
       ? programForDate(programs, new Date())?.days[dayKey]

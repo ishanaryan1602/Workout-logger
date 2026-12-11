@@ -144,7 +144,7 @@ export default function LogPage() {
             <p className="mt-2 pl-3 text-sm text-muted">
               {workoutKey
                 ? `${exerciseCount} ${exerciseCount === 1 ? "exercise" : "exercises"} · ${setCount} ${setCount === 1 ? "set" : "sets"} · ${loggedWorkout ? "Logged" : "Not logged"}`
-                : `Next session: ${current(summaryDate)?.days["push-a"]?.label ?? "Workout"}`}
+                : `Next session: ${"Workout"}`}
             </p>
           </div>
         </Link>

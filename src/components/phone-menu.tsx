@@ -15,7 +15,7 @@ const poses = {
 };
 
 /** A phone nav menu: Framer Motion drives its grow/slide and a staggered row entrance (replaces the CSS transform/keyframe rules). */
-export function PhoneMenu({ pose, ...props }: { pose: MenuPose } & Omit<ComponentProps<typeof motion.div>, "animate" | "initial" | "transition" | "style">) {
+export function PhoneMenu({ pose, children, ...props }: { pose: MenuPose } & Omit<ComponentProps<typeof motion.div>, "animate" | "initial" | "transition" | "style">) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
@@ -37,6 +37,9 @@ export function PhoneMenu({ pose, ...props }: { pose: MenuPose } & Omit<Componen
       transition={reduced ? { duration: 0 } : { x: { duration: 0.27, ease: EASE }, scaleY: { duration: 0.27, ease: EASE }, opacity: { duration: 0.14, ease: "easeOut" } }}
       style={{ transformOrigin: "50% 100%" }}
       {...props}
-    />
+    >
+      <span aria-hidden="true" className="mobile-quick-menu-bg"><span className="mobile-quick-menu-bg-cut" /></span>
+      {children}
+    </motion.div>
   );
 }

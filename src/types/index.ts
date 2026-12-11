@@ -1,6 +1,5 @@
-// Days of program versions 1 and 2 (static fallback templates only cover these).
-export type LegacyDayKey = "push-a" | "pull-a" | "legs-a" | "push-b" | "pull-b" | "legs-b";
-export type DayKey = LegacyDayKey | "upper-a" | "lower-a" | "upper-b" | "lower-b" | "accessory";
+// Users name their own program days, so a day key is any slug.
+export type DayKey = string;
 export type Status = "positive" | "neutral" | "caution" | "negative";
 
 export type LoggedSet = {

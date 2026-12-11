@@ -54,6 +54,7 @@
       "type": "Service",
       "symbols": [
         "TrendPoint",
+        "WeekPlanCard",
         "TrendCard",
         "TrendSlider"
       ]
@@ -145,6 +146,14 @@
       "type": "Service",
       "symbols": [
         "Dashboard"
+      ]
+    },
+    {
+      "id": "src\\app\\program\\page.tsx",
+      "path": "src\\app\\program\\page.tsx",
+      "type": "Service",
+      "symbols": [
+        "ProgramEditor"
       ]
     },
     {
@@ -311,6 +320,14 @@
       ]
     },
     {
+      "id": "src\\components\\glass-dialog.tsx",
+      "path": "src\\components\\glass-dialog.tsx",
+      "type": "Component",
+      "symbols": [
+        "GlassDialog"
+      ]
+    },
+    {
       "id": "src\\components\\glass-table.tsx",
       "path": "src\\components\\glass-table.tsx",
       "type": "Component",
@@ -328,6 +345,14 @@
       ]
     },
     {
+      "id": "src\\components\\grow-bar.tsx",
+      "path": "src\\components\\grow-bar.tsx",
+      "type": "Component",
+      "symbols": [
+        "GrowBar"
+      ]
+    },
+    {
       "id": "src\\components\\history-timeline.tsx",
       "path": "src\\components\\history-timeline.tsx",
       "type": "Component",
@@ -335,6 +360,23 @@
         "HistoryRecordBase",
         "HistoryTimelineProps",
         "HistoryTimeline"
+      ]
+    },
+    {
+      "id": "src\\components\\no-program.tsx",
+      "path": "src\\components\\no-program.tsx",
+      "type": "Component",
+      "symbols": [
+        "NoProgram"
+      ]
+    },
+    {
+      "id": "src\\components\\phone-menu.tsx",
+      "path": "src\\components\\phone-menu.tsx",
+      "type": "Component",
+      "symbols": [
+        "MenuPose",
+        "PhoneMenu"
       ]
     },
     {
@@ -394,6 +436,7 @@
       "path": "src\\components\\theme-settings.tsx",
       "type": "Component",
       "symbols": [
+        "isDaytime",
         "ThemeSettings"
       ]
     },
@@ -419,6 +462,14 @@
       "type": "Component",
       "symbols": [
         "TopNav"
+      ]
+    },
+    {
+      "id": "src\\components\\trend-draw.tsx",
+      "path": "src\\components\\trend-draw.tsx",
+      "type": "Component",
+      "symbols": [
+        "TrendDraw"
       ]
     },
     {
@@ -451,14 +502,6 @@
         "BarListRow",
         "BarListCard",
         "WorkoutSummaryCard"
-      ]
-    },
-    {
-      "id": "src\\components\\workout-reminder.tsx",
-      "path": "src\\components\\workout-reminder.tsx",
-      "type": "Component",
-      "symbols": [
-        "WorkoutReminder"
       ]
     },
     {
@@ -548,6 +591,18 @@
       ]
     },
     {
+      "id": "src\\features\\workouts\\data\\program-editor.ts",
+      "path": "src\\features\\workouts\\data\\program-editor.ts",
+      "type": "Service",
+      "symbols": [
+        "EditorExercise",
+        "EditorDay",
+        "EditorProgram",
+        "CatalogExercise",
+        "newDayKey"
+      ]
+    },
+    {
       "id": "src\\features\\workouts\\data\\program-repository.test.ts",
       "path": "src\\features\\workouts\\data\\program-repository.test.ts",
       "type": "Test",
@@ -580,21 +635,6 @@
         "previousWorkoutSets",
         "SetHint",
         "setHint"
-      ]
-    },
-    {
-      "id": "src\\features\\workouts\\reminder.test.ts",
-      "path": "src\\features\\workouts\\reminder.test.ts",
-      "type": "Test",
-      "symbols": []
-    },
-    {
-      "id": "src\\features\\workouts\\reminder.ts",
-      "path": "src\\features\\workouts\\reminder.ts",
-      "type": "Service",
-      "symbols": [
-        "inReminderWindow",
-        "loggedOn"
       ]
     },
     {
@@ -858,7 +898,6 @@
       "path": "src\\types\\index.ts",
       "type": "Service",
       "symbols": [
-        "LegacyDayKey",
         "DayKey",
         "Status",
         "LoggedSet",
