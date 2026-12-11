@@ -553,7 +553,7 @@ export function DashboardOverview() {
       </div>
 
       <aside className="space-y-4 max-sm:contents">
-        {!weighedToday && <div className={`checkin-card-link ${today.getDay() === 6 ? "block max-sm:order-3" : "hidden sm:block"}`}>
+        {!weighedToday && <div className="checkin-card-link hidden sm:block">
           <Card className="flex flex-col justify-between p-5 max-sm:p-4">
             {(() => {
               const entered = measurementCheckInStatus === "Entered today";
