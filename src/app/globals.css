@@ -2103,30 +2103,40 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
   html body .mobile-bottom-nav .mobile-tab-icon { position:relative; display:grid; place-items:center; width:20px; height:20px; flex:none; }
   html body .mobile-bottom-nav .mobile-tab.is-center .mobile-tab-icon { transform:translateY(-16px); }
   html body .mobile-bottom-nav .mobile-tabbar.workout-action-shake { animation:workout-action-shake .32s ease-in-out; }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet .mobile-nav-confirm-content button,
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet .mobile-nav-date-cancel,
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet.mobile-nav-confirm-content button,
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet.mobile-nav-date-content .mobile-nav-date-cancel {
+    display:flex!important; align-items:center!important; justify-content:center!important; text-align:center!important;
+    min-height:38px!important; padding:0 14px!important; font-size:13px!important;
+  }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet {
+    padding:6px 6px 20px!important;
+  }
   html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) {
-    bottom:62px; background:transparent!important; border-color:transparent!important; box-shadow:none!important; padding-bottom:18px!important;
+    bottom:64px; background:transparent!important; border-color:transparent!important; box-shadow:none!important; padding-bottom:20px!important;
   }
   html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) > :not(.mobile-quick-menu-bg) { position:relative; z-index:1; }
   html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg {
     position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     box-shadow:0 14px 34px rgb(0 0 0 / .24);
     -webkit-mask:
-      linear-gradient(#000, #000) 0 0 / calc(50% - 29.39px) 100% no-repeat,
-      linear-gradient(#000, #000) 100% 0 / calc(50% - 29.39px) 100% no-repeat,
-      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 4px) no-repeat,
-      radial-gradient(circle 12px at calc(50% - 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%),
-      radial-gradient(circle 12px at calc(50% + 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%);
+      linear-gradient(#000, #000) 0 0 / calc(50% - 26.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 100% 0 / calc(50% - 26.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 3px) no-repeat,
+      radial-gradient(circle 12px at calc(50% - 26.83px) calc(100% - 12px), #000 98.5%, transparent 100%),
+      radial-gradient(circle 12px at calc(50% + 26.83px) calc(100% - 12px), #000 98.5%, transparent 100%);
     mask:
-      linear-gradient(#000, #000) 0 0 / calc(50% - 29.39px) 100% no-repeat,
-      linear-gradient(#000, #000) 100% 0 / calc(50% - 29.39px) 100% no-repeat,
-      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 4px) no-repeat,
-      radial-gradient(circle 12px at calc(50% - 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%),
-      radial-gradient(circle 12px at calc(50% + 29.39px) calc(100% - 12px), #000 98.5%, transparent 100%);
+      linear-gradient(#000, #000) 0 0 / calc(50% - 26.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 100% 0 / calc(50% - 26.83px) 100% no-repeat,
+      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 3px) no-repeat,
+      radial-gradient(circle 12px at calc(50% - 26.83px) calc(100% - 12px), #000 98.5%, transparent 100%),
+      radial-gradient(circle 12px at calc(50% + 26.83px) calc(100% - 12px), #000 98.5%, transparent 100%);
   }
   html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg-cut {
     position:absolute; inset:0; border-radius:inherit; background:hsl(0 0% 14%);
-    -webkit-mask-image:radial-gradient(circle 30px at 50% calc(100% + 18px), transparent 98.5%, #000 100%);
-    mask-image:radial-gradient(circle 30px at 50% calc(100% + 18px), transparent 98.5%, #000 100%);
+    -webkit-mask-image:radial-gradient(circle 30px at 50% calc(100% + 20px), transparent 98.5%, #000 100%);
+    mask-image:radial-gradient(circle 30px at 50% calc(100% + 20px), transparent 98.5%, #000 100%);
   }
   html.light body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu:not(.mobile-signout-menu) .mobile-quick-menu-bg {
     box-shadow:0 14px 34px rgb(0 0 0 / .14);

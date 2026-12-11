@@ -513,8 +513,27 @@ export function TopNav() {
   // Viewing or editing a saved measurement gets the same record menu as a saved session.
   const measurementRecord = pathname === "/measurements" && measurementRecordState.record;
   const loggingMeasurement = pathname === "/measurements" && !measurementRecord;
-  const quickIconKey = settingsAction || programEditor ? "ellipsis" : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
-  const QuickIcon = settingsAction || programEditor ? Ellipsis : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
+  const [workoutActive, setWorkoutActive] = useState(false);
+  useEffect(() => {
+    if (pathname !== "/") {
+      setWorkoutActive(false);
+      return;
+    }
+    const syncActive = () => {
+      const root = document.getElementById("dashboard-workout");
+      setWorkoutActive(root?.getAttribute("data-workout-active") === "true");
+    };
+    syncActive();
+    const observer = new MutationObserver(syncActive);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-workout-active"] });
+    window.addEventListener("form:draft-change", syncActive);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("form:draft-change", syncActive);
+    };
+  }, [pathname]);
+  const quickIconKey = settingsAction || programEditor || (pathname === "/" && workoutActive) ? "ellipsis" : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? "ellipsis" : detailMatch ? "arrow" : emptyMeasurement ? "clipboard" : historyKind ? "filter" : "plus";
+  const QuickIcon = settingsAction || programEditor || (pathname === "/" && workoutActive) ? Ellipsis : selectedWorkout || workoutRecord || measurementRecord || loggingMeasurement || loggingWorkout || selectingWorkoutToLog ? Ellipsis : detailMatch ? ArrowUpRight : emptyMeasurement ? FilePen : historyKind ? ListFilter : Plus;
 
   // Mobile liquid morph: a single surface whose real box (not a scale transform) moves between
   // the + button, the action menu, the full-width cards and the pill, so nothing ever gets swapped.
@@ -927,7 +946,6 @@ export function TopNav() {
   }, [pathname]);
   const lockedWorkoutMenu = pathname === "/" && quickOpen && draftActions.length > 0 && !isMorphingCard;
   // Bottom tab bar: Home, Training, a contextual action tab (the old + button), Workouts, Settings.
-  const openMenuIndex = megaSections.findIndex(section => section.key === mobileSection);
   const sectionIcon = (key: string) => key === "dashboard" ? House : key === "training" ? Landmark : key === "workouts" ? Layers : Settings;
   // One spring for every shape in the nav so they read as a single morphing surface.
   const navSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 857, damping: 57, mass: 0.9 };
@@ -1022,39 +1040,18 @@ export function TopNav() {
         </>}
               </>}
       </PhoneMenu>
-      {megaSections.map((section, menuIndex) => <PhoneMenu key={section.key} pose={mobileSection === section.key ? "open" : mobileSection ? (menuIndex < openMenuIndex ? "left" : "right") : "closed"} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : mobileSection ? (menuIndex < openMenuIndex ? "menu-left" : "menu-right") : ""}`} inert={mobileSection !== section.key}>
+      {megaSections.map((section) => <PhoneMenu key={section.key} pose={mobileSection === section.key ? "open" : "closed"} className={`mobile-quick-menu mobile-section-menu ${mobileSection === section.key ? "is-open" : ""}`} inert={mobileSection !== section.key}>
         {section.items?.map(item => {const Icon = dropdownIcons[item.icon]; return <Link key={item.href} href={item.href as Route} aria-current={itemCurrent(item.href) ? "page" : undefined} onClick={e => {setMobileSection(null);handleNavClick(e,item.href);}}><Icon size={19}/><span><strong>{item.label}</strong><small>{item.description}</small></span></Link>;})}
         {section.key === "settings" && <button type="button" disabled={signingOut} onClick={requestSignOut}><CircleUserRound size={19}/><span><strong>{signingOut ? "Signing out…" : "Sign out"}</strong><small>End your session on this device</small></span></button>}
       </PhoneMenu>)}
-      <AnimatePresence initial={false} mode="popLayout">{isMorphingCard ? <motion.nav
-        key="card"
-        className={`mobile-nav3 is-picking-date-hidden ${recordDateOpen ? "is-picking-date" : ""}`}
-        aria-label="Mobile navigation"
-        initial={false}
-        animate={{ opacity: 1 }}
-        transition={prefersReducedMotion || !isMorphingCard ? { duration: 0 } : { duration: 0.098, delay: 0.042, ease: [0.4, 0, 0.2, 1] }}
-        onAnimationComplete={() => {
-          if (settlingFromDelete) setSettlingFromDelete(false);
-        }}
-        style={{ height: isMorphingCard ? "auto" : 56, width: isMorphingCard ? "100%" : undefined, alignItems: isMorphingCard ? "flex-end" : undefined, columnGap: (quickOpen || mobileSection) && !isMorphingCard ? 0 : 12 }}
+      <PhoneMenu
+        pose={isMorphingCard ? "open" : "closed"}
+        className={`mobile-quick-menu mobile-section-menu mobile-morph-sheet ${isMorphingCard ? "is-open" : ""} ${morphMode === "date" ? "mobile-nav-date-content is-picking-date" : "mobile-nav-confirm-content"} ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""}`}
+        inert={!isMorphingCard}
+        {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm" })}
       >
-            <motion.div key="pill" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} layout layoutDependency={morphMode} transition={navSpring} style={{ borderRadius: 28 }} className="mobile-nav-center-wrap is-card">
-        <AnimatePresence initial={false}>
-          {(
-            <motion.div
-              key={morphMode}
-              data-morph-key={morphMode} layout="position"
-              className={`nav-morph-content ${morphMode === "date" ? "mobile-nav-date-content" : "mobile-nav-confirm-content"} ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""} p-1.5`}
-              style={{
-                width: "100%",
-                transformOrigin: "50% 100%",
-                position: "relative", right: "auto", bottom: "auto"
-              }}
-              {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm" })}
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, filter: "blur(4px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.14, delay: 0.084, ease: [0.22, 1, 0.36, 1] } }}
-              exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.98, filter: "blur(3px)", transition: { duration: 0.07, ease: [0.4, 0, 1, 1] } }}
-            >
+        {isMorphingCard && (
+          <div key={morphMode} data-morph-key={morphMode} className="w-full">
               {morphMode === "toast" && navToast ? (
                 <div className="px-4 py-3 text-left">
                   <div role="status">
@@ -1253,16 +1250,15 @@ export function TopNav() {
                   </motion.div>
                 </div>
               )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-            </motion.div>
-      </motion.nav> : <motion.nav key="tabs" className="mobile-tabbar" aria-label="Mobile navigation" initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.97 }} transition={navSpring}>
+          </div>
+        )}
+      </PhoneMenu>
+      <nav className="mobile-tabbar" aria-label="Mobile navigation">
         <span aria-hidden="true" className="mobile-tabbar-bg"><span className="mobile-tabbar-bg-cut" /></span>
         {navSections.slice(0, 2).map(sectionTab)}
         {actionTab}
         {navSections.slice(2).map(sectionTab)}
-      </motion.nav>}</AnimatePresence>
+      </nav>
       {/* One persistent liquid surface: the + button, the action menu, the date picker and the delete
           confirmation are all states of this single shape, so it morphs between them instead of swapping. */}
     </div>
