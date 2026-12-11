@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { animate, motion, stagger, useReducedMotion } from "framer-motion";
 
 export type MenuPose = "open" | "closed" | "left" | "right";
@@ -15,7 +15,7 @@ const poses = {
 };
 
 /** A phone nav menu: Framer Motion drives its grow/slide and a staggered row entrance (replaces the CSS transform/keyframe rules). */
-export function PhoneMenu({ pose, children, ...props }: { pose: MenuPose } & Omit<ComponentProps<typeof motion.div>, "animate" | "initial" | "transition" | "style">) {
+export function PhoneMenu({ pose, children, ...props }: { pose: MenuPose; children?: ReactNode } & Omit<ComponentProps<typeof motion.div>, "animate" | "initial" | "transition" | "style" | "children">) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 

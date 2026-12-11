@@ -952,7 +952,7 @@ export function TopNav() {
   const ActionIcon = actionActive ? X : QuickIcon;
   const actionLabel = actionActive ? "Close" : quickIconKey === "ellipsis" ? "More" : quickIconKey === "filter" ? "Filter" : "Log";
     // Icon-only tabs: the center action button always sits in the elevated circular bubble above the bar's center notch.
-  const tabShell = (key: string, label: string, icon: React.ReactNode, props: React.ComponentProps<typeof motion.button> & { [attr: `data-${string}`]: string | undefined }) => {
+  const tabShell = (key: string, label: string, icon: React.ReactNode, props: React.ButtonHTMLAttributes<HTMLButtonElement> & { [attr: `data-${string}`]: string | undefined }) => {
     const active = activeTab === key;
     const isCenter = key === "action";
     return (
