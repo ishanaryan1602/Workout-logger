@@ -31,6 +31,22 @@ import { distinctProgramDays, programDayForDate } from "@/features/workouts/data
 import { listWorkouts } from "@/features/workouts/repository";
 import type { MeasurementRecord, WorkoutSessionRecord } from "@/types";
 
+// Phone-only greeting row for the dashboard.
+function ProfileHeader() {
+  const { user } = useAuth();
+  const name = [user?.user_metadata?.full_name, user?.user_metadata?.name, user?.user_metadata?.display_name].find((value): value is string => typeof value === "string" && Boolean(value.trim()))?.trim() ?? user?.email?.split("@")[0] ?? "Athlete";
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  return <div className="dashboard-profile-header mb-6 flex items-center gap-3 sm:hidden">
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple/10 text-sm font-semibold text-purple" aria-hidden="true">{initials}</div>
+    <div className="min-w-0 flex-1">
+      <p className="text-xs text-muted">{greeting}</p>
+      <p className="truncate text-base font-semibold text-ink">{name}</p>
+    </div><div className="self-end"><SyncStatus /></div>
+  </div>;
+}
+
 export function DashboardOverview() {
   usePageTrail("Dashboard");
   const router = useRouter();
@@ -109,9 +125,6 @@ export function DashboardOverview() {
   const today = new Date();
   const activeProgram = current(today);
   const nextSchedule = next(today);
-  const profileName = [user?.user_metadata?.full_name, user?.user_metadata?.name, user?.user_metadata?.display_name].find((value): value is string => typeof value === "string" && Boolean(value.trim()))?.trim() ?? user?.email?.split("@")[0] ?? "Athlete";
-  const profileInitials = profileName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
-  const greeting = today.getHours() < 12 ? "Good morning" : today.getHours() < 17 ? "Good afternoon" : "Good evening";
   const todayLogDate = format(today, "yyyy-MM-dd");
   const nextDay = nextSchedule?.day ?? {
     dayKey: "push-a" as const,
@@ -131,7 +144,7 @@ export function DashboardOverview() {
   const completedToday = format(nextDate, "yyyy-MM-dd") === todayLogDate && workouts.some(w => w.status === "completed" && isSameDay(parseISO(w.startedAt), today) && programs.find((program) => program.version === w.templateVersion)?.days[w.dayKey]?.label === nextDay.label);
   const useManualLog = completedToday || today.getDay() === 0;
   const nextIsToday = format(nextDate, "yyyy-MM-dd") === todayLogDate;
-  const nextWorkoutHref = `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` as Route;
+  const nextWorkoutHref = (activeProgram ? `/workouts/${nextKey}?date=${format(nextDate, "yyyy-MM-dd")}` : "/program") as Route;
   // The training day after the one shown in the Today card.
   const upcoming = nextSchedule ? next(addDays(nextDate, 1)) : undefined;
   const upcomingMuscles = upcoming ? muscleSetBreakdown(upcoming.day.exercises).slice(0, 2).map((m) => m.label).join(" · ") : "";
@@ -268,11 +281,11 @@ export function DashboardOverview() {
   }, [measurements]);
 
   if (planLoading) return null;
-  if (!activeProgram) return <NoProgram />;
-  if (!nextSchedule) return null;
+  // Without a program the page still renders: measurements and history are real, plan cards show NoProgram.
+  if (activeProgram && !nextSchedule) return null;
 
-  const weeklyTarget = Object.values(activeProgram.days).filter((day) => !day.isRestDay).length;
-  const weeklyPercent = Math.min(100, Math.round((workoutsThisWeek / weeklyTarget) * 100));
+  const weeklyTarget = Object.values(activeProgram?.days ?? {}).filter((day) => !day.isRestDay).length;
+  const weeklyPercent = weeklyTarget ? Math.min(100, Math.round((workoutsThisWeek / weeklyTarget) * 100)) : 0;
 
   const ringRadius = 38;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -282,20 +295,14 @@ export function DashboardOverview() {
 
   return (
     <div className="dashboard-page max-sm:px-[6px]">
-      <div className="dashboard-profile-header mb-6 flex items-center gap-3 sm:hidden">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple/10 text-sm font-semibold text-purple" aria-hidden="true">{profileInitials}</div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted">{greeting}</p>
-          <p className="truncate text-base font-semibold text-ink">{profileName}</p>
-        </div><div className="self-end"><SyncStatus /></div>
-      </div>
+      <ProfileHeader />
       <PageHeader
         title="Dashboard"
         status={<SyncStatus />}
         description="Track training consistency, weekly volume, and your next scheduled workout."
         className="mb-8 max-sm:hidden"
       />
-      {user && <DashboardWorkout
+      {user && activeProgram && <DashboardWorkout
         key={user.id}
         ref={workoutLoggerRef}
         userId={user.id}
@@ -305,7 +312,7 @@ export function DashboardOverview() {
       />}
       <div data-dashboard-summary className="grid items-start gap-4 sm:gap-5 min-[1281px]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4 max-sm:contents">
-        <Card className="dashboard-pair-card dashboard-flat-card sm:hidden max-sm:order-2"><div className="grid grid-cols-2 gap-4">
+        <Card className="dashboard-pair-card dashboard-flat-card sm:hidden max-sm:order-2">{!activeProgram ? <NoProgram compact /> : <div className="grid grid-cols-2 gap-4">
         <Link
           href={`/workouts/${nextKey}/details` as Route}
           onClick={notifyRouteNavigation}
@@ -340,7 +347,7 @@ export function DashboardOverview() {
             </div>
           </Link>
         )}
-        </div></Card>
+        </div>}</Card>
 
         <section
           aria-label="Training summary metrics"
@@ -399,7 +406,7 @@ export function DashboardOverview() {
                 />
               </svg>
               <p className="truncate text-xl font-semibold tracking-tight text-negative">
-                {nextDay.label.replace(" workout", "")}{" "}
+                {activeProgram ? nextDay.label.replace(" workout", "") : "—"}{" "}
                 <span className="text-xs font-normal text-muted">workout</span>
               </p>
             </Card>
@@ -484,7 +491,7 @@ export function DashboardOverview() {
           aria-label="Volume progress and next session"
           className="grid gap-4 max-sm:contents"
         >
-          <div className="enter h-full min-w-0 max-sm:order-1 max-sm:-mb-9">
+          <div className="min-w-0 max-sm:order-1 sm:h-full">
             <TrendSlider>
               <WeekPlanCard
                 title={<Link href="/training?section=workout-history" onClick={notifyRouteNavigation}>Weekly progress</Link>}
@@ -507,7 +514,7 @@ export function DashboardOverview() {
 
         <section aria-label="Program splits" className="pt-5 max-sm:hidden">
           <h2 className="mb-2.5 text-base font-medium tracking-tight text-ink">Workout splits</h2>
-          <div className="grid gap-4 sm:grid-cols-2 min-[1281px]:grid-cols-4">
+          {!activeProgram ? <NoProgram compact /> : <div className="grid gap-4 sm:grid-cols-2 min-[1281px]:grid-cols-4">
             {distinctProgramDays(activeProgram).map((day, index) => ({ key: day.dayKey, dayLabel: `Split ${String(index + 1).padStart(2, "0")}` })).map(({ key, dayLabel }) => {
               const split = activeProgram.days[key];
               const isNext = key === nextKey || split.label === nextDay.label;
@@ -548,7 +555,7 @@ export function DashboardOverview() {
                 </Link>
               );
             })}
-          </div>
+          </div>}
         </section>
       </div>
 
@@ -708,7 +715,7 @@ export function DashboardOverview() {
       </aside>
       </div>
         <div data-dashboard-footer className="dashboard-mobile-actions sticky bottom-0 z-30 grid grid-cols-2 gap-3 sm:hidden" data-docked={footerDocked}>
-          <Link href={user && !useManualLog ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn dashboard-footer-action">
+          <Link href={user && activeProgram && !useManualLog ? "#dashboard-workout" : "/training?section=workouts&mode=log"} data-no-press className="card-btn dashboard-footer-action">
             Log session
           </Link>
           <Link href={`/measurements?date=${todayLogDate}`} data-no-press className="card-btn dashboard-footer-action">

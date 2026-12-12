@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 const HIDDEN = "inset(-10% 100% -10% -4%)";
 const SHOWN = "inset(-10% -4% -10% -4%)";
 
-/** Weekly-progress graph: wipes in left to right (and fades up) when it mounts. */
+/** Chart line and dots: wipe in left to right (and fades up) when it mounts. */
 export function TrendDraw({ as = "div", ...props }: { as?: "div" | "ul" } & Omit<ComponentProps<typeof motion.div>, "initial" | "animate" | "transition">) {
   const reduced = useReducedMotion();
   const Tag = motion[as] as typeof motion.div;

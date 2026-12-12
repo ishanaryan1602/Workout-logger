@@ -40,6 +40,7 @@ function weekFeedback(days: TrendPoint[]) {
   const today = days.find((day) => day.isToday);
   const next = days.find((day) => day.isFuture && day.plannedLabel);
 
+  if (!planned.length && !today?.daySessions) return "No program planned yet.";
   if (planned.length && planned.every((day) => day.daySessions > 0)) return "Week complete. Every planned session is logged.";
   if (today?.plannedLabel && today.daySessions === 0) return `Today: ${today.plannedLabel} · ${today.plannedSets} sets`;
   if (today?.daySessions) return `Done today: ${today.splitNames} · ${today.daySets}/${today.plannedSets || today.daySets} sets`;
@@ -55,8 +56,9 @@ export function WeekPlanCard({ title, points, progress }: { title: ReactNode; po
         <p className="mt-1.5 text-xs text-ink/70">{weekFeedback(points)}</p>
       </div>
 
-      <div className="mt-14">
-        <TrendDraw as="ul" className="grid grid-cols-7 gap-2" aria-label="This week by day">
+      <div className="relative mt-14">
+        {points.every((day) => !day.plannedLabel && !day.daySessions) && <p className="absolute inset-x-0 top-0 flex h-32 items-center justify-center text-sm text-muted">No data</p>}
+        <ul className="grid grid-cols-7 gap-2" aria-label="This week by day">
           {points.map((day) => {
             const status = dayStatus(day);
             const fill = day.plannedSets ? Math.min(1, day.daySets / day.plannedSets) : 1;
@@ -80,7 +82,7 @@ export function WeekPlanCard({ title, points, progress }: { title: ReactNode; po
               </li>
             );
           })}
-        </TrendDraw>
+        </ul>
       </div>
     </Card>
   );
@@ -96,6 +98,11 @@ function smoothCurve(pts: Array<{ x: number; y: number }>) {
   }, "");
 }
 
+/** Where a point sits across the chart: a lone one in the middle, otherwise spread edge to edge. */
+function pointFraction(index: number, count: number) {
+  return count === 1 ? 0.5 : index / (count - 1);
+}
+
 function buildSeries(source: TrendPoint[], isWeight: boolean, progress: number, weeklyTarget: number) {
   const width = 800;
   const height = 220;
@@ -107,7 +114,7 @@ function buildSeries(source: TrendPoint[], isWeight: boolean, progress: number, 
   const maxValue = isWeight ? Math.max(...values, minValue) + 1 : Math.max(1, weeklyTarget, ...values);
 
   const coords = source.map((day, index) => {
-    const x = (index / Math.max(1, source.length - 1)) * width;
+    const x = pointFraction(index, source.length) * width;
     const targetY = baselineY - ((day.value - minValue) / (maxValue - minValue)) * (height - padY * 2);
     return { ...day, x, y: baselineY + (targetY - baselineY) * progress };
   });
@@ -157,7 +164,8 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
         )}
       </div>
 
-      <div className="mt-4 px-1">
+      <div className="relative mt-4 px-1">
+        {!points.length && <p className="absolute inset-x-0 top-0 flex h-52 items-center justify-center text-sm text-muted">No data</p>}
         <TrendDraw className="relative h-52 w-full">
           <svg
             viewBox={`0 0 ${svgSeries.width} ${svgSeries.height}`}
@@ -202,7 +210,7 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
           </svg>
           {svgSeries.coords.map((point, index) => {
             const isHighlighted = highlightedPoint?.id === point.id;
-            const leftPercent = (index / Math.max(1, svgSeries.coords.length - 1)) * 100;
+            const leftPercent = pointFraction(index, svgSeries.coords.length) * 100;
             const topPercent = (point.y / svgSeries.height) * 100;
             return (
               <span
@@ -225,7 +233,7 @@ export function TrendCard({ kind, title, subtitle, points, weeklyTarget, progres
             );
           })}
         </TrendDraw>
-        <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
+        <div className={`mt-1.5 flex items-center text-[11px] text-muted ${svgSeries.coords.length === 1 ? "justify-center" : "justify-between"}`}>
           {svgSeries.coords.map((point) => (
             <span
               key={point.id}

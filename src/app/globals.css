@@ -1681,6 +1681,10 @@ html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !
   mask-image: radial-gradient(circle 22px at calc(100% - 16px) 16px, transparent 98.5%, #000 100%);
 }
 
+/* Exercise menu buttons sit over the card: a page-coloured ring cuts them out of it, a drop shadow lifts them, and neutral ones are lighter than the card. */
+html body .program-menu-glow:not(#_) { box-shadow: 0 0 0 4px hsl(var(--paper)), 0 6px 16px 4px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .22) !important; }
+html body .program-menu-glow.program-menu-glow.workout-table-card { background: color-mix(in srgb, hsl(var(--ink)) 22%, hsl(var(--paper))) !important; }
+
 /* Mobile measurement page: staggered entrance for the weight card and groups */
 @media (prefers-reduced-motion: no-preference) {
   .measure-reveal { animation: table-reveal .32s cubic-bezier(.22,1,.36,1) var(--measure-delay, 0ms) both; }
@@ -2150,6 +2154,12 @@ html body .mobile-nav-confirm-content.mobile-nav-toast-content button:last-child
   html.light body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet.mobile-nav-date-content .mobile-nav-date-cancel:first-child {
     background:rgb(0 0 0 / .07)!important; color:hsl(var(--ink))!important;
   }
+  /* Add-exercise chips: left-aligned and wrapping, overriding the confirm-menu button styles above (doubled class wins). */
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet.mobile-nav-confirm-content button.mobile-add-chip.mobile-add-chip {
+    flex:0 0 auto!important; width:auto!important; justify-content:flex-start!important;
+    background:hsl(var(--ink) / .09)!important; color:hsl(var(--ink))!important;
+  }
+  html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet.mobile-nav-confirm-content button.mobile-add-chip.mobile-add-chip[aria-pressed="true"] { background:hsl(var(--cyan))!important; color:hsl(var(--paper))!important; font-weight:600; }
   html body .mobile-bottom-nav:has(.mobile-tabbar) .mobile-quick-menu.mobile-morph-sheet {
     padding:6px 6px 20px!important;
   }

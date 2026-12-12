@@ -125,43 +125,9 @@ const baseNavSections: readonly NavSection[] = [
     label: "Workouts",
     match: (pathname) => pathname.startsWith("/workouts"),
     columns: 2,
-    items: [
-      {
-        label: "Push workout",
-        description: "Incline & flat press, recline curl, lateral raise & crunch",
-        points: [],
-        href: "/workouts/push-a/details",
-        icon: "workouts",
-      },
-      {
-        label: "Pull workout",
-        description: "Lat pulldown, triceps pushdown, rows, Kelso shrugs & curls",
-        points: [],
-        href: "/workouts/pull-a/details",
-        icon: "workouts",
-      },
-      {
-        label: "Legs + Shoulders workout",
-        description: "Shoulder press, leg press, RDLs, shrugs & adduction",
-        points: [],
-        href: "/workouts/legs-a/details",
-        icon: "workouts",
-      },
-      {
-        label: "Push + Quads workout",
-        description: "Push work with single-leg extensions and lateral raises",
-        points: [],
-        href: "/workouts/push-b/details",
-        icon: "workouts",
-      },
-      {
-        label: "Pull + Hamstrings + Shoulders workout",
-        description: "Pull work with shoulder press, leg curl and rear delts",
-        points: [],
-        href: "/workouts/pull-b/details",
-        icon: "workouts",
-      },
-    ],
+    // No menu until the user has a program (navSections adds their days); the tab opens the workout list.
+    href: "/training?section=workouts",
+    items: [],
   },
   {
     key: "settings",
@@ -370,8 +336,11 @@ export function TopNav() {
   }, []);
   // The program editor asks to add an exercise: it hands over the catalog, the pick goes back via form:add-exercise.
   const [addCatalog, setAddCatalog] = useState<{ id: string; name: string; body_part: string | null }[]>([]);
+  // Add allows several picks (the sheet stays open, tapping again undoes); replace takes one and closes.
+  const [addMulti, setAddMulti] = useState(false);
+  const [addPicked, setAddPicked] = useState<string[]>([]);
   useEffect(() => {
-    const openAdd = (event: Event) => { setAddCatalog((event as CustomEvent<typeof addCatalog>).detail); setRecordMorph("add"); setQuickOpen(true); };
+    const openAdd = (event: Event) => { const { items, multi } = (event as CustomEvent<{ items: typeof addCatalog; multi: boolean }>).detail; setAddCatalog(items); setAddMulti(multi); setAddPicked([]); setRecordMorph("add"); setQuickOpen(true); };
     window.addEventListener("form:open-add-exercise", openAdd);
     return () => window.removeEventListener("form:open-add-exercise", openAdd);
   }, []);
@@ -998,7 +967,14 @@ export function TopNav() {
     if (lockedWorkoutMenu) { shakeAction(); return; }
     setQuickOpen(false);
     if (section.items?.length) setMobileSection(v => v === section.key ? null : section.key);
-    else { setMobileSection(null); if (pathname !== "/") router.push("/"); }
+    else {
+      setMobileSection(null);
+      const href = section.href ?? "/";
+      if (pathname === "/training" && href.startsWith("/training")) {
+        window.history.replaceState(null, "", href);
+        window.dispatchEvent(new CustomEvent("form:section-sync"));
+      } else if (pathname !== href) router.push(href as Route);
+    }
   };
   const pressAction = () => {
     if (lockedWorkoutMenu) { shakeAction(); return; }
@@ -1098,12 +1074,11 @@ export function TopNav() {
               {morphMode === "add" ? (
                 <div className="px-4 py-3 text-left">
                   <div className="grid max-h-[50vh] gap-1 overflow-y-auto">
-                    {Object.entries(addCatalog.reduce<Record<string, typeof addCatalog>>((groups, item) => { (groups[item.body_part ?? "other"] ??= []).push(item); return groups; }, {})).sort(([x], [y]) => x.localeCompare(y)).map(([part, items]) => <div key={part} className="grid gap-1">
-                      <p className="px-1 pt-2 text-xs font-medium uppercase tracking-wider text-muted">{part}</p>
-                      {items.map((item) => <button key={item.id} type="button" className="flex items-center !justify-start !bg-transparent !px-1 !text-left !text-sm !text-ink" onClick={() => { closeDays(); window.dispatchEvent(new CustomEvent("form:add-exercise", { detail: item })); }}>{item.name}</button>)}
+                    {Object.entries(addCatalog.reduce<Record<string, typeof addCatalog>>((groups, item) => { (groups[item.body_part ?? "other"] ??= []).push(item); return groups; }, {})).sort(([x], [y]) => x.localeCompare(y)).map(([part, items]) => <div key={part} className="flex flex-wrap gap-1.5">
+                      <p className="w-full px-1 pt-2 text-xs font-medium uppercase tracking-wider text-muted">{part}</p>
+                      {items.map((item) => <button key={item.id} type="button" className="mobile-add-chip" aria-pressed={addMulti ? addPicked.includes(item.id) : undefined} onClick={() => { if (addMulti) setAddPicked((picked) => picked.includes(item.id) ? picked.filter((id) => id !== item.id) : [...picked, item.id]); else closeDays(); window.dispatchEvent(new CustomEvent("form:add-exercise", { detail: item })); }}>{item.name}</button>)}
                     </div>)}
                   </div>
-                  <div className="mt-3 flex"><button type="button" className="!bg-line/40 !text-ink" onClick={closeDays}>Cancel</button></div>
                 </div>
               ) : (
                 <div className="px-3 py-2.5">

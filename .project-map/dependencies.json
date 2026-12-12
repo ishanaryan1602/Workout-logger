@@ -487,6 +487,11 @@
     },
     {
       "source": "src\\app\\settings\\page.tsx",
+      "target": "@/components/no-program",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\settings\\page.tsx",
       "target": "@/features/workouts/data/muscles",
       "type": "IMPORTS"
     },
@@ -558,6 +563,11 @@
     {
       "source": "src\\app\\workouts\\[dayKey]\\details\\page.tsx",
       "target": "@/components/detail-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\details\\page.tsx",
+      "target": "@/components/no-program",
       "type": "IMPORTS"
     },
     {
@@ -688,6 +698,11 @@
     {
       "source": "src\\app\\workouts\\[dayKey]\\page.tsx",
       "target": "@/components/detail-layout",
+      "type": "IMPORTS"
+    },
+    {
+      "source": "src\\app\\workouts\\[dayKey]\\page.tsx",
+      "target": "@/components/no-program",
       "type": "IMPORTS"
     },
     {

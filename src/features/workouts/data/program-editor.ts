@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
-export type EditorExercise = { id: string; catalogId?: string; name: string; sets: number; repRange: string; unit: "kg" | "plates"; notes?: string; finisher?: string };
+export type EditorExercise = { id: string; catalogId?: string; name: string; sets: number; repRange: string; unit: "kg" | "plates"; notes?: string; finisher?: string; rowKey?: string /* editor only: keeps a replaced row mounted in place */ };
 export type EditorDay = { dayKey: string; label: string; weekdays: number[]; exercises: EditorExercise[] };
 export type EditorProgram = { name: string; durationWeeks: number; days: EditorDay[] };
 export type CatalogExercise = { id: string; name: string; body_part: string | null };

@@ -10,6 +10,7 @@ import { ThemeSettings } from "@/components/theme-settings";
 import { deleteAllBackupData, downloadBackup } from "@/features/backup/export-restore";
 import { useAuth } from "@/components/auth-provider";
 import { useWorkoutProgram } from "@/features/workouts/data/program-context";
+import { NoProgram } from "@/components/no-program";
 import { formatCatalogLabel } from "@/features/workouts/data/muscles";
 import { listWorkouts } from "@/features/workouts/repository";
 import { aboveNav, toast } from "@/lib/toast";
@@ -180,7 +181,7 @@ export default function Settings() {
             Your active training plan and its current block. Workout templates remain versioned so
             past sessions keep their original structure.
           </p>
-          <div className="max-w-xl sm:mt-8">
+          {!planLoading && !activeProgram ? <NoProgram /> : <div className="max-w-xl sm:mt-8">
             <div className="px-3 py-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -222,7 +223,7 @@ export default function Settings() {
               </ol>
             </>
           )}
-          </div>
+          </div>}
         </section>
       )}
       {active === "account" && (
