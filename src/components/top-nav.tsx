@@ -1051,7 +1051,7 @@ export function TopNav() {
         {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm" })}
       >
         {isMorphingCard && (
-          <div key={morphMode} data-morph-key={morphMode} className="w-full">
+          <div key={morphMode} data-morph-key={morphMode} className="w-full min-w-0">
               {morphMode === "toast" && navToast ? (
                 <div className="px-4 py-3 text-left">
                   <div role="status">
@@ -1082,11 +1082,11 @@ export function TopNav() {
                   <div className="mt-3 flex"><button type="button" className="!bg-line/40 !text-ink" onClick={closeDays}>Cancel</button></div>
                 </div>
               ) : morphMode === "days" ? (
-                <div className="px-4 py-3 text-left">
+                <div className="min-w-0 px-4 py-3 text-left">
                   <p className="text-sm font-semibold text-ink">Training days</p>
                   <p className="mt-1 text-xs text-muted">A weekday belongs to one day; picking it here moves it.</p>
-                  <div className="mt-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label, weekday) => <button key={label} type="button" aria-pressed={pickedDays.includes(weekday)} className={`!min-w-[56px] !flex-none !bg-transparent !px-0 !text-sm ${pickedDays.includes(weekday) ? "!font-semibold !text-ink" : "!font-normal !text-ink/40"}`} onClick={() => toggleDay(weekday)}>{label}</button>)}
+                  <div className="mt-4 grid grid-cols-7 gap-1">
+                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label, weekday) => <button key={label} type="button" aria-pressed={pickedDays.includes(weekday)} className={`!min-w-0 !w-full !bg-transparent !px-0 !text-xs ${pickedDays.includes(weekday) ? "!font-semibold !text-ink" : "!font-normal !text-ink/40"}`} onClick={() => toggleDay(weekday)}>{label}</button>)}
                   </div>
                   <div className="mt-3 flex"><button type="button" onClick={closeDays}>Done</button></div>
                 </div>
