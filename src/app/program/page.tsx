@@ -38,9 +38,9 @@ function ExerciseRow({ exercise, index, first, last, menuOpen, onToggleMenu, onM
     prevIndex.current = index;
   }, [index, menuOpen]);
   const actions = [
-    { key: "up", label: `Move ${exercise.name} up`, x: -48, y: 0, disabled: first, danger: false, icon: <ChevronUp size={15} strokeWidth={2} aria-hidden="true" />, onClick: onMoveUp },
-    { key: "delete", label: `Delete ${exercise.name}`, x: -34, y: 34, disabled: false, danger: true, icon: <Minus size={15} strokeWidth={2} aria-hidden="true" />, onClick: onRemove },
-    { key: "down", label: `Move ${exercise.name} down`, x: 0, y: 48, disabled: last, danger: false, icon: <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />, onClick: onMoveDown },
+    { key: "up", label: `Move ${exercise.name} up`, x: -50, y: -14, disabled: first, danger: false, icon: <ChevronUp size={15} strokeWidth={2} aria-hidden="true" />, onClick: onMoveUp },
+    { key: "delete", label: `Delete ${exercise.name}`, x: -42, y: 31, disabled: false, danger: true, icon: <Minus size={15} strokeWidth={2} aria-hidden="true" />, onClick: onRemove },
+    { key: "down", label: `Move ${exercise.name} down`, x: 0, y: 52, disabled: last, danger: false, icon: <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />, onClick: onMoveDown },
   ];
   return <Reorder.Item ref={rowRef} as="div" layout="position" value={exercise} dragListener={false} dragControls={controls} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ ...rowSpring, layout: layoutEase }}
     whileDrag={{ scale: 1.02, zIndex: 20 }} className={cn("relative scroll-mt-20 scroll-mb-24", menuOpen && "z-40")}>
@@ -195,14 +195,19 @@ export default function ProgramEditor() {
     const onAdd = (event: Event) => addRef.current((event as CustomEvent<CatalogExercise>).detail);
     window.addEventListener("form:add-exercise", onAdd);
     const onRemove = () => removeRef.current();
+    const onRemoveCancel = (event: Event) => {
+      const rowId = (event as CustomEvent<string>).detail;
+      if (rowId) setOpenMenuId(rowId);
+    };
     const onRename = (event: Event) => renameRef.current((event as CustomEvent<string>).detail);
     window.addEventListener("form:remove-confirm", onRemove);
+    window.addEventListener("form:remove-cancel", onRemoveCancel);
     window.addEventListener("form:rename", onRename);
     window.addEventListener("form:program-save", onSave);
     window.addEventListener("form:unit-pick", onUnit);
     window.addEventListener("form:program-add-day", onAddDay);
     window.addEventListener("form:weekday-toggle", onWeekday);
-    return () => { window.removeEventListener("form:program-add-exercise", onOpenAdd); window.removeEventListener("form:add-exercise", onAdd); window.removeEventListener("form:remove-confirm", onRemove); window.removeEventListener("form:rename", onRename); window.removeEventListener("form:weekday-toggle", onWeekday); window.removeEventListener("form:program-add-day", onAddDay); window.removeEventListener("form:program-save", onSave); window.removeEventListener("form:unit-pick", onUnit); };
+    return () => { window.removeEventListener("form:program-add-exercise", onOpenAdd); window.removeEventListener("form:add-exercise", onAdd); window.removeEventListener("form:remove-confirm", onRemove); window.removeEventListener("form:remove-cancel", onRemoveCancel); window.removeEventListener("form:rename", onRename); window.removeEventListener("form:weekday-toggle", onWeekday); window.removeEventListener("form:program-add-day", onAddDay); window.removeEventListener("form:program-save", onSave); window.removeEventListener("form:unit-pick", onUnit); };
   }, []);
 
   if (!draft) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading program" />;
@@ -278,7 +283,7 @@ export default function ProgramEditor() {
                   onMoveUp={() => moveExercise(d, e, e - 1)}
                   onMoveDown={() => moveExercise(d, e, e + 1)}
                   onPatch={(patch) => patchExercise(d, e, patch)}
-                  onRemove={() => { setOpenMenuId(null); removeTarget.current = [d, e]; window.dispatchEvent(new CustomEvent("form:open-remove", { detail: { title: exercise.name, rename: false } })); }}
+                  onRemove={() => { setOpenMenuId(null); removeTarget.current = [d, e]; window.dispatchEvent(new CustomEvent("form:open-remove", { detail: { title: exercise.name, rename: false, rowId } })); }}
                   onUnit={() => { unitTarget.current = [d, e]; window.dispatchEvent(new CustomEvent("form:open-unit", { detail: exercise.unit })); }} />;
               })}
             </AnimatePresence>

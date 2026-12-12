@@ -362,9 +362,9 @@ export function TopNav() {
     return () => window.removeEventListener("form:open-weekdays", openDays);
   }, []);
   // The program editor asks to remove a day or exercise (a day can also be renamed here); the answer goes back via form:remove-confirm / form:rename.
-  const [removeTarget, setRemoveTarget] = useState<{ title: string; rename: boolean }>({ title: "", rename: false });
+  const [removeTarget, setRemoveTarget] = useState<{ title: string; rename: boolean; rowId?: string }>({ title: "", rename: false });
   useEffect(() => {
-    const openRemove = (event: Event) => { setRemoveTarget((event as CustomEvent<{ title: string; rename: boolean }>).detail); setRecordMorph("remove"); setQuickOpen(true); };
+    const openRemove = (event: Event) => { setRemoveTarget((event as CustomEvent<{ title: string; rename: boolean; rowId?: string }>).detail); setRecordMorph("remove"); setQuickOpen(true); };
     window.addEventListener("form:open-remove", openRemove);
     return () => window.removeEventListener("form:open-remove", openRemove);
   }, []);
@@ -380,6 +380,12 @@ export function TopNav() {
     window.dispatchEvent(new CustomEvent("form:weekday-toggle", { detail: weekday }));
   }
   function closeDays() { setRecordMorph(null); setQuickOpen(false); }
+  function cancelRemove() {
+    const rowId = removeTarget.rowId;
+    setRecordMorph(null);
+    setQuickOpen(false);
+    if (rowId) window.dispatchEvent(new CustomEvent("form:remove-cancel", { detail: rowId }));
+  }
   function chooseUnit(unit: "kg" | "plates") {
     setRecordMorph(null);
     setQuickOpen(false);
@@ -951,6 +957,21 @@ export function TopNav() {
   const navSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 857, damping: 57, mass: 0.9 };
   const tabSpring = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 520, damping: 36 };
   const shakeAction = () => { const nav = document.querySelector(".mobile-tabbar"); if (nav) {nav.classList.remove("workout-action-shake"); void (nav as HTMLElement).offsetWidth; nav.classList.add("workout-action-shake");} };
+  const [navContainerW, setNavContainerW] = useState(0);
+  useEffect(() => {
+    const el = mobileNavRef.current;
+    if (!el) return;
+    const sync = () => setNavContainerW(el.clientWidth);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const inlineRemoveMorph = isMorphingCard && morphMode === "remove" && Boolean(removeTarget.rowId);
+  const tabbarCollapsedW = navContainerW ? Math.min(navContainerW, 280) : 280;
+  const tabbarExpandedW = navContainerW || 343;
+  const tabbarMorphTransition = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 460, damping: 36, mass: 0.85 };
+  const sheetMorph = isMorphingCard && !inlineRemoveMorph;
   const actionActive = Boolean(mobileSection) || quickOpen || datePickerOpen || deleteModal.open;
   const activeTab = mobileSection ?? (actionActive ? "action" : activeSectionKey);
   const pressSection = (section: NavSection) => {
@@ -961,6 +982,7 @@ export function TopNav() {
   };
   const pressAction = () => {
     if (lockedWorkoutMenu) { shakeAction(); return; }
+    if (inlineRemoveMorph) { cancelRemove(); return; }
     if (mobileSection) { setMobileSection(null); return; }
     if (datePickerOpen) { window.dispatchEvent(new Event("form:close-date-picker")); setQuickOpen(true); return; }
     if (deleteModal.open) { window.dispatchEvent(new Event("form:close-history-delete-modal")); return; }
@@ -1004,7 +1026,7 @@ export function TopNav() {
     <>
     <div ref={mobileNavRef} className="mobile-bottom-nav sm:hidden">
       <div aria-hidden="true" className={`mobile-nav-bottom-scrim ${atPageEnd ? "is-at-end" : ""}`} />
-      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
+      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(inlineRemoveMorph){cancelRemove();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
       <PhoneMenu pose={quickOpen && !isMorphingCard ? "open" : "closed"} className={`mobile-quick-menu ${signOutMenu ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
               {workoutRecord || measurementRecord ? (measurementRecord ? (measurementRecordState.editing ? ["Change date","Update measurement","Cancel edit"] : ["Edit measurement","Delete measurement","Back"]) : recordEditing ? ["Change date","Update session","Cancel edit"] : ["Edit session","Delete session","Back"]).map(label => (
                 <button
@@ -1045,12 +1067,12 @@ export function TopNav() {
         {section.key === "settings" && <button type="button" disabled={signingOut} onClick={requestSignOut}><CircleUserRound size={19}/><span><strong>{signingOut ? "Signing out…" : "Sign out"}</strong><small>End your session on this device</small></span></button>}
       </PhoneMenu>)}
       <PhoneMenu
-        pose={isMorphingCard ? "open" : "closed"}
-        className={`mobile-quick-menu mobile-section-menu mobile-morph-sheet ${isMorphingCard ? "is-open" : ""} ${morphMode === "date" ? "mobile-nav-date-content is-picking-date" : "mobile-nav-confirm-content"} ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""}`}
-        inert={!isMorphingCard}
+        pose={sheetMorph ? "open" : "closed"}
+        className={`mobile-quick-menu mobile-section-menu mobile-morph-sheet ${sheetMorph ? "is-open" : ""} ${morphMode === "date" ? "mobile-nav-date-content is-picking-date" : "mobile-nav-confirm-content"} ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""}`}
+        inert={!sheetMorph}
         {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm" })}
       >
-        {isMorphingCard && (
+        {sheetMorph && (
           <div key={morphMode} data-morph-key={morphMode} className="w-full min-w-0">
               {morphMode === "toast" && navToast ? (
                 <div className="px-4 py-3 text-left">
@@ -1253,12 +1275,47 @@ export function TopNav() {
           </div>
         )}
       </PhoneMenu>
-      <nav className="mobile-tabbar" aria-label="Mobile navigation">
+      <motion.nav
+        className={`mobile-tabbar ${inlineRemoveMorph ? "is-inline-delete" : ""}`}
+        aria-label={inlineRemoveMorph ? "Confirm exercise deletion" : "Mobile navigation"}
+        initial={false}
+        animate={navContainerW ? {
+          width: inlineRemoveMorph ? tabbarExpandedW : tabbarCollapsedW,
+          height: inlineRemoveMorph ? 148 : 56,
+          borderRadius: inlineRemoveMorph ? 24 : 28,
+        } : {
+          height: inlineRemoveMorph ? 148 : 56,
+          borderRadius: inlineRemoveMorph ? 24 : 28,
+        }}
+        transition={tabbarMorphTransition}
+      >
         <span aria-hidden="true" className="mobile-tabbar-bg"><span className="mobile-tabbar-bg-cut" /></span>
-        {navSections.slice(0, 2).map(sectionTab)}
-        {actionTab}
-        {navSections.slice(2).map(sectionTab)}
-      </nav>
+        <div className="mobile-tabbar-row">
+          {navSections.slice(0, 2).map(sectionTab)}
+          {actionTab}
+          {navSections.slice(2).map(sectionTab)}
+        </div>
+        <div className="mobile-tabbar-clip">
+          <AnimatePresence>
+            {inlineRemoveMorph && (
+              <motion.div
+                key="inline-delete"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.2, delay: 0.04, ease: [0.22, 1, 0.36, 1] } }}
+                exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 4, transition: { duration: 0.1, ease: "easeOut" } }}
+                className="mobile-tabbar-inline-delete mobile-nav-confirm-content"
+              >
+                <p className="truncate text-sm font-semibold text-ink">{removeTarget.title}</p>
+                <p className="mt-1 text-xs text-muted">Remove this exercise from the day?</p>
+                <div className="mt-3 flex justify-between gap-2">
+                  <button type="button" onClick={cancelRemove}>Cancel</button>
+                  <button type="button" onClick={() => { closeDays(); window.dispatchEvent(new CustomEvent("form:remove-confirm")); }}><span className="text-negative">Delete</span></button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.nav>
       {/* One persistent liquid surface: the + button, the action menu, the date picker and the delete
           confirmation are all states of this single shape, so it morphs between them instead of swapping. */}
     </div>
