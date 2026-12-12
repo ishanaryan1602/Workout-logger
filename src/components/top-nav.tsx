@@ -967,11 +967,21 @@ export function TopNav() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const inlineRemoveMorph = isMorphingCard && morphMode === "remove" && Boolean(removeTarget.rowId);
+  const inlineMorph = isMorphingCard && morphMode !== "add" && morphMode !== "date";
   const tabbarCollapsedW = navContainerW ? Math.min(navContainerW, 280) : 280;
   const tabbarExpandedW = navContainerW || 343;
+  const inlineMorphHeight = morphMode === "days" ? 176 : morphMode === "delete" && recordDeleteError ? 184 : morphMode === "remove" && removeTarget.rename ? 164 : morphMode === "toast" || (morphMode === "remove" && !removeTarget.rename) ? 148 : 156;
   const tabbarMorphTransition = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 460, damping: 36, mass: 0.85 };
-  const sheetMorph = isMorphingCard && !inlineRemoveMorph;
+  const sheetMorph = isMorphingCard && !inlineMorph;
+  const dismissInlineMorph = () => {
+    if (morphMode === "remove") { cancelRemove(); return; }
+    if (morphMode === "toast" && navToast) { dismissToast(navToast.id); return; }
+    if (morphMode === "signout") { cancelSignOut(); return; }
+    if (historyDeleteTarget) { skipClearHistoryRef.current = true; setHistoryDeleteTarget(null); }
+    setRecordDeleteError(false);
+    setRecordMorph(null);
+    setQuickOpen(false);
+  };
   const actionActive = Boolean(mobileSection) || quickOpen || datePickerOpen || deleteModal.open;
   const activeTab = mobileSection ?? (actionActive ? "action" : activeSectionKey);
   const pressSection = (section: NavSection) => {
@@ -982,7 +992,7 @@ export function TopNav() {
   };
   const pressAction = () => {
     if (lockedWorkoutMenu) { shakeAction(); return; }
-    if (inlineRemoveMorph) { cancelRemove(); return; }
+    if (inlineMorph) { dismissInlineMorph(); return; }
     if (mobileSection) { setMobileSection(null); return; }
     if (datePickerOpen) { window.dispatchEvent(new Event("form:close-date-picker")); setQuickOpen(true); return; }
     if (deleteModal.open) { window.dispatchEvent(new Event("form:close-history-delete-modal")); return; }
@@ -1026,7 +1036,7 @@ export function TopNav() {
     <>
     <div ref={mobileNavRef} className="mobile-bottom-nav sm:hidden">
       <div aria-hidden="true" className={`mobile-nav-bottom-scrim ${atPageEnd ? "is-at-end" : ""}`} />
-      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(inlineRemoveMorph){cancelRemove();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
+      <button aria-label="Close navigation menu" tabIndex={quickOpen || mobileSection ? 0 : -1} className={`mobile-quick-backdrop ${quickOpen || mobileSection ? "is-open" : ""}`} onClick={() => {if(lockedWorkoutMenu){shakeAction();return;}if(inlineMorph){dismissInlineMorph();return;}if(historyDeleteTarget){skipClearHistoryRef.current = true;}setQuickOpen(false);setMobileSection(null);}} />
       <PhoneMenu pose={quickOpen && !isMorphingCard ? "open" : "closed"} className={`mobile-quick-menu ${signOutMenu ? "mobile-section-menu mobile-signout-menu" : ""} ${quickOpen && !isMorphingCard ? "is-open" : ""}`} inert={!quickOpen || isMorphingCard}>
               {workoutRecord || measurementRecord ? (measurementRecord ? (measurementRecordState.editing ? ["Change date","Update measurement","Cancel edit"] : ["Edit measurement","Delete measurement","Back"]) : recordEditing ? ["Change date","Update session","Cancel edit"] : ["Edit session","Delete session","Back"]).map(label => (
                 <button
@@ -1074,26 +1084,7 @@ export function TopNav() {
       >
         {sheetMorph && (
           <div key={morphMode} data-morph-key={morphMode} className="w-full min-w-0">
-              {morphMode === "toast" && navToast ? (
-                <div className="px-4 py-3 text-left">
-                  <div role="status">
-                    <p className="text-sm font-semibold text-ink">{navToast.title}</p>
-                    {navToast.description && <p className="mt-1 text-xs text-muted">{navToast.description}</p>}
-                  </div>
-                  <div className="mt-4 flex justify-end">
-                    <button type="button" onClick={() => dismissToast(navToast.id)}>Dismiss</button>
-                  </div>
-                </div>
-              ) : morphMode === "remove" ? (
-                <div className="px-4 py-3 text-left">
-                  <p className="text-sm font-semibold text-ink">{removeTarget.rename ? "Edit day" : removeTarget.title}</p>
-                  {removeTarget.rename ? <input aria-label="Day name" defaultValue={removeTarget.title} maxLength={24} className="mt-2 w-full rounded-xl bg-line/40 px-3 py-2 text-base text-ink outline-none" onChange={(event) => window.dispatchEvent(new CustomEvent("form:rename", { detail: event.target.value }))} /> : <p className="mt-1 text-xs text-muted">Remove this exercise from the day?</p>}
-                  <div className="mt-4 flex justify-between gap-2">
-                    <button type="button" onClick={closeDays}>{removeTarget.rename ? "Done" : "Cancel"}</button>
-                    <button type="button" onClick={() => { closeDays(); window.dispatchEvent(new CustomEvent("form:remove-confirm")); }}><span className="text-negative">Delete</span></button>
-                  </div>
-                </div>
-              ) : morphMode === "add" ? (
+              {morphMode === "add" ? (
                 <div className="px-4 py-3 text-left">
                   <div className="grid max-h-[50vh] gap-1 overflow-y-auto">
                     {Object.entries(addCatalog.reduce<Record<string, typeof addCatalog>>((groups, item) => { (groups[item.body_part ?? "other"] ??= []).push(item); return groups; }, {})).sort(([x], [y]) => x.localeCompare(y)).map(([part, items]) => <div key={part} className="grid gap-1">
@@ -1102,97 +1093,6 @@ export function TopNav() {
                     </div>)}
                   </div>
                   <div className="mt-3 flex"><button type="button" className="!bg-line/40 !text-ink" onClick={closeDays}>Cancel</button></div>
-                </div>
-              ) : morphMode === "days" ? (
-                <div className="min-w-0 px-4 py-3 text-left">
-                  <p className="text-sm font-semibold text-ink">Training days</p>
-                  <p className="mt-1 text-xs text-muted">A weekday belongs to one day; picking it here moves it.</p>
-                  <div className="mt-4 grid grid-cols-7 gap-1">
-                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label, weekday) => <button key={label} type="button" aria-pressed={pickedDays.includes(weekday)} className={`!min-w-0 !w-full !bg-transparent !px-0 !text-xs ${pickedDays.includes(weekday) ? "!font-semibold !text-ink" : "!font-normal !text-ink/40"}`} onClick={() => toggleDay(weekday)}>{label}</button>)}
-                  </div>
-                  <div className="mt-3 flex"><button type="button" onClick={closeDays}>Done</button></div>
-                </div>
-              ) : morphMode === "unit" ? (
-                <div className="px-4 py-3 text-left">
-                  <p className="text-sm font-semibold text-ink">Weight unit</p>
-                  <p className="mt-1 text-xs text-muted">How this exercise's weight is logged.</p>
-                  <div className="mt-4 flex justify-between gap-2">
-                    <button type="button" aria-pressed={unitCurrent === "kg"} onClick={() => chooseUnit("kg")}>kg</button>
-                    <button type="button" aria-pressed={unitCurrent === "plates"} onClick={() => chooseUnit("plates")}>plates</button>
-                  </div>
-                </div>
-              ) : morphMode === "export" ? (
-                <div className="px-4 py-3 text-left">
-                  <p className="text-sm font-semibold text-ink">Export data</p>
-                  <p className="mt-1 text-xs text-muted">Workouts and measurements, as a spreadsheet or a full backup.</p>
-                  <div className="mt-4 flex justify-between gap-2">
-                    <button type="button" onClick={()=>chooseExport("csv")}>CSV</button>
-                    <button type="button" onClick={()=>chooseExport("json")}>JSON</button>
-                  </div>
-                </div>
-              ) : morphMode === "signout" ? (
-                <div className="px-4 py-3 text-left">
-                  <motion.p className="text-sm font-semibold text-ink" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.21, delay: 0.042, ease: [0.22, 1, 0.36, 1] }}>Sign out?</motion.p>
-                  <motion.p className="mt-1 text-xs text-muted" initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.21, delay: 0.084, ease: [0.22, 1, 0.36, 1] }}>You will need to sign in again on this device.</motion.p>
-                  <div className="mt-4 flex justify-between gap-2">
-                    <button type="button" disabled={signingOut} onClick={cancelSignOut}>Cancel</button>
-                    <button type="button" disabled={signingOut} onClick={()=>void confirmSignOut()}><span className="text-negative">{signingOut ? "Signing out…" : "Sign out"}</span></button>
-                  </div>
-                </div>
-              ) : morphMode === "delete" ? (
-                <div className="px-4 py-3 text-left">
-                  <motion.p
-                    className="text-sm font-semibold text-ink"
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.042, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {historyDeleteTarget?.message ?? (measurementRecord ? "Delete this measurement?" : "Delete this session?")}
-                  </motion.p>
-                  <motion.p
-                    className="mt-1 text-xs text-muted"
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.063, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {historyDeleteTarget?.note ?? "This action cannot be undone."}
-                  </motion.p>
-                  <AnimatePresence initial={false}>
-                    {recordDeleteError && (
-                      <motion.p
-                        className="overflow-hidden text-xs text-negative"
-                        role="alert"
-                        initial={prefersReducedMotion ? false : { opacity: 0, height: 0, marginTop: 0 }}
-                        animate={{ opacity: 1, height: "auto", marginTop: 8 }}
-                        exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.168, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        Could not delete. Try again.
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-                  <div className="mt-4 flex justify-between gap-2">
-                    <motion.button
-                      type="button"
-                      disabled={recordDeleteBusy}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.07, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={()=>{if(historyDeleteTarget){skipClearHistoryRef.current = true;if(!prefersReducedMotion) setSettlingFromDelete(true);setHistoryDeleteTarget(null);setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(false);return;}setRecordMorph(null);setRecordDeleteError(false);setQuickOpen(true);}}
-                    >
-                      Cancel
-                    </motion.button>
-                    <motion.button
-                      type="button"
-                      disabled={recordDeleteBusy}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.154, delay: 0.084, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={()=>{setRecordDeleteBusy(true);setRecordDeleteError(false);if(historyDeleteTarget){window.dispatchEvent(new CustomEvent("form:confirm-history-delete",{detail:historyDeleteTarget.id}));return;}window.dispatchEvent(new CustomEvent(measurementRecord ? "form:measurement-record-action" : "form:workout-record-action",{detail:"Delete"}));}}
-                    >
-                      <span className="text-negative">{recordDeleteBusy ? historyDeleteTarget?.busyLabel ?? "Deleting…" : historyDeleteTarget?.confirmLabel ?? "Confirm delete"}</span>
-                    </motion.button>
-                  </div>
                 </div>
               ) : (
                 <div className="px-3 py-2.5">
@@ -1276,16 +1176,16 @@ export function TopNav() {
         )}
       </PhoneMenu>
       <motion.nav
-        className={`mobile-tabbar ${inlineRemoveMorph ? "is-inline-delete" : ""}`}
-        aria-label={inlineRemoveMorph ? "Confirm exercise deletion" : "Mobile navigation"}
+        className={`mobile-tabbar ${inlineMorph ? "is-inline-delete" : ""}`}
+        aria-label={inlineMorph ? (morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm") : "Mobile navigation"}
         initial={false}
         animate={navContainerW ? {
-          width: inlineRemoveMorph ? tabbarExpandedW : tabbarCollapsedW,
-          height: inlineRemoveMorph ? 148 : 56,
-          borderRadius: inlineRemoveMorph ? 24 : 28,
+          width: inlineMorph ? tabbarExpandedW : tabbarCollapsedW,
+          height: inlineMorph ? inlineMorphHeight : 56,
+          borderRadius: inlineMorph ? 24 : 28,
         } : {
-          height: inlineRemoveMorph ? 148 : 56,
-          borderRadius: inlineRemoveMorph ? 24 : 28,
+          height: inlineMorph ? inlineMorphHeight : 56,
+          borderRadius: inlineMorph ? 24 : 28,
         }}
         transition={tabbarMorphTransition}
       >
@@ -1297,20 +1197,80 @@ export function TopNav() {
         </div>
         <div className="mobile-tabbar-clip">
           <AnimatePresence>
-            {inlineRemoveMorph && (
+            {inlineMorph && (
               <motion.div
-                key="inline-delete"
+                key={morphMode}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.2, delay: 0.04, ease: [0.22, 1, 0.36, 1] } }}
                 exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 4, transition: { duration: 0.1, ease: "easeOut" } }}
-                className="mobile-tabbar-inline-delete mobile-nav-confirm-content"
+                className={`mobile-tabbar-inline-delete mobile-nav-confirm-content ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""}`}
               >
-                <p className="truncate text-sm font-semibold text-ink">{removeTarget.title}</p>
-                <p className="mt-1 text-xs text-muted">Remove this exercise from the day?</p>
-                <div className="mt-3 flex justify-between gap-2">
-                  <button type="button" onClick={cancelRemove}>Cancel</button>
-                  <button type="button" onClick={() => { closeDays(); window.dispatchEvent(new CustomEvent("form:remove-confirm")); }}><span className="text-negative">Delete</span></button>
-                </div>
+                {morphMode === "toast" && navToast ? (
+                  <>
+                    <div role="status">
+                      <p className="truncate text-sm font-semibold text-ink">{navToast.title}</p>
+                      {navToast.description && <p className="mt-1 text-xs text-muted">{navToast.description}</p>}
+                    </div>
+                    <div className="mt-3 flex justify-end">
+                      <button type="button" onClick={() => dismissToast(navToast.id)}>Dismiss</button>
+                    </div>
+                  </>
+                ) : morphMode === "remove" ? (
+                  <>
+                    <p className="truncate text-sm font-semibold text-ink">{removeTarget.rename ? "Edit day" : removeTarget.title}</p>
+                    {removeTarget.rename ? <input aria-label="Day name" defaultValue={removeTarget.title} maxLength={24} className="mt-2 w-full rounded-xl bg-line/40 px-3 py-2 text-base text-ink outline-none" onChange={(event) => window.dispatchEvent(new CustomEvent("form:rename", { detail: event.target.value }))} /> : <p className="mt-1 text-xs text-muted">Remove this exercise from the day?</p>}
+                    <div className="mt-3 flex justify-between gap-2">
+                      <button type="button" onClick={cancelRemove}>{removeTarget.rename ? "Done" : "Cancel"}</button>
+                      <button type="button" onClick={() => { closeDays(); window.dispatchEvent(new CustomEvent("form:remove-confirm")); }}><span className="text-negative">Delete</span></button>
+                    </div>
+                  </>
+                ) : morphMode === "days" ? (
+                  <>
+                    <p className="text-sm font-semibold text-ink">Training days</p>
+                    <p className="mt-1 text-xs text-muted">A weekday belongs to one day; picking it here moves it.</p>
+                    <div className="mt-3 grid grid-cols-7 gap-1">
+                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label, weekday) => <button key={label} type="button" aria-pressed={pickedDays.includes(weekday)} className={`!min-w-0 !w-full !bg-transparent !px-0 !text-xs ${pickedDays.includes(weekday) ? "!font-semibold !text-ink" : "!font-normal !text-ink/40"}`} onClick={() => toggleDay(weekday)}>{label}</button>)}
+                    </div>
+                    <div className="mt-3 flex"><button type="button" onClick={closeDays}>Done</button></div>
+                  </>
+                ) : morphMode === "unit" ? (
+                  <>
+                    <p className="text-sm font-semibold text-ink">Weight unit</p>
+                    <p className="mt-1 text-xs text-muted">How this exercise's weight is logged.</p>
+                    <div className="mt-3 flex justify-between gap-2">
+                      <button type="button" aria-pressed={unitCurrent === "kg"} onClick={() => chooseUnit("kg")}>kg</button>
+                      <button type="button" aria-pressed={unitCurrent === "plates"} onClick={() => chooseUnit("plates")}>plates</button>
+                    </div>
+                  </>
+                ) : morphMode === "export" ? (
+                  <>
+                    <p className="text-sm font-semibold text-ink">Export data</p>
+                    <p className="mt-1 text-xs text-muted">Workouts and measurements, as a spreadsheet or a full backup.</p>
+                    <div className="mt-3 flex justify-between gap-2">
+                      <button type="button" onClick={() => chooseExport("csv")}>CSV</button>
+                      <button type="button" onClick={() => chooseExport("json")}>JSON</button>
+                    </div>
+                  </>
+                ) : morphMode === "signout" ? (
+                  <>
+                    <p className="text-sm font-semibold text-ink">Sign out?</p>
+                    <p className="mt-1 text-xs text-muted">You will need to sign in again on this device.</p>
+                    <div className="mt-3 flex justify-between gap-2">
+                      <button type="button" disabled={signingOut} onClick={cancelSignOut}>Cancel</button>
+                      <button type="button" disabled={signingOut} onClick={() => void confirmSignOut()}><span className="text-negative">{signingOut ? "Signing out…" : "Sign out"}</span></button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold text-ink">{historyDeleteTarget?.message ?? (measurementRecord ? "Delete this measurement?" : "Delete this session?")}</p>
+                    <p className="mt-1 text-xs text-muted">{historyDeleteTarget?.note ?? "This action cannot be undone."}</p>
+                    {recordDeleteError && <p className="mt-2 text-xs text-negative" role="alert">Could not delete. Try again.</p>}
+                    <div className="mt-3 flex justify-between gap-2">
+                      <button type="button" disabled={recordDeleteBusy} onClick={() => { if (historyDeleteTarget) { skipClearHistoryRef.current = true; if (!prefersReducedMotion) setSettlingFromDelete(true); setHistoryDeleteTarget(null); setRecordMorph(null); setRecordDeleteError(false); setQuickOpen(false); return; } setRecordMorph(null); setRecordDeleteError(false); setQuickOpen(true); }}>Cancel</button>
+                      <button type="button" disabled={recordDeleteBusy} onClick={() => { setRecordDeleteBusy(true); setRecordDeleteError(false); if (historyDeleteTarget) { window.dispatchEvent(new CustomEvent("form:confirm-history-delete", { detail: historyDeleteTarget.id })); return; } window.dispatchEvent(new CustomEvent(measurementRecord ? "form:measurement-record-action" : "form:workout-record-action", { detail: "Delete" })); }}><span className="text-negative">{recordDeleteBusy ? historyDeleteTarget?.busyLabel ?? "Deleting…" : historyDeleteTarget?.confirmLabel ?? "Confirm delete"}</span></button>
+                    </div>
+                  </>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
