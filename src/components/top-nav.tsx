@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Route } from "next";
 import { addMonths, endOfMonth, format, isAfter, isValid, parseISO, startOfMonth, startOfToday, subMonths } from "date-fns";
-import {
+import { Eraser,
   House, Settings, Plus, ListFilter, ChevronRight, Check, X, Ellipsis, Pencil, FilePen, Eye, Trash2,
   CalendarDays,
   ChevronLeft,
@@ -246,7 +246,7 @@ export function TopNav() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [monthsOpen, setMonthsOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const [recordMorph, setRecordMorph] = useState<null | "delete" | "date" | "signout" | "export" | "unit" | "days" | "remove" | "add" | "toast">(null);
+  const [recordMorph, setRecordMorph] = useState<null | "delete" | "date" | "signout" | "export" | "unit" | "days" | "remove" | "add" | "wipe" | "toast">(null);
   // Toasts that float above the mobile nav morph the nav instead: a card with a Dismiss button at the bottom right.
   const toastItems = useSyncExternalStore(subscribeToasts, getToastsSnapshot, () => NO_TOASTS);
   const navToast = [...toastItems].reverse().find((item) => item.placement === "above-nav");
@@ -313,6 +313,12 @@ export function TopNav() {
     window.addEventListener("form:open-export", openExport);
     return () => window.removeEventListener("form:open-export", openExport);
   }, []);
+  // Settings asks which records to delete; the pick goes on to the usual delete confirmation.
+  useEffect(() => {
+    const openWipe = () => { setRecordMorph("wipe"); setQuickOpen(true); };
+    window.addEventListener("form:open-delete-choice", openWipe);
+    return () => window.removeEventListener("form:open-delete-choice", openWipe);
+  }, []);
   // The program editor asks for a weight unit; the choice goes back via form:unit-pick.
   const [unitCurrent, setUnitCurrent] = useState<"kg" | "plates">("kg");
   useEffect(() => {
@@ -328,9 +334,9 @@ export function TopNav() {
     return () => window.removeEventListener("form:open-weekdays", openDays);
   }, []);
   // The program editor asks to remove a day or exercise (a day can also be renamed here); the answer goes back via form:remove-confirm / form:rename.
-  const [removeTarget, setRemoveTarget] = useState<{ title: string; rename: boolean; rowId?: string }>({ title: "", rename: false });
+  const [removeTarget, setRemoveTarget] = useState<{ title: string; rename: boolean; rowId?: string; note?: string }>({ title: "", rename: false });
   useEffect(() => {
-    const openRemove = (event: Event) => { setRemoveTarget((event as CustomEvent<{ title: string; rename: boolean; rowId?: string }>).detail); setRecordMorph("remove"); setQuickOpen(true); };
+    const openRemove = (event: Event) => { setRemoveTarget((event as CustomEvent<{ title: string; rename: boolean; rowId?: string; note?: string }>).detail); setRecordMorph("remove"); setQuickOpen(true); };
     window.addEventListener("form:open-remove", openRemove);
     return () => window.removeEventListener("form:open-remove", openRemove);
   }, []);
@@ -517,7 +523,7 @@ export function TopNav() {
   // Action menus opened from the right-hand nav button open like the mega menus (CSS popover);
   // only the date picker and delete confirmation use the morph surface.
   const signOutMenu = settingsAction && !workoutRecord;
-  const morphMode: "idle" | "menu" | "date" | "delete" | "signout" | "export" | "unit" | "days" | "remove" | "add" | "toast" = recordMorph ?? "idle";
+  const morphMode: "idle" | "menu" | "date" | "delete" | "signout" | "export" | "unit" | "days" | "remove" | "add" | "wipe" | "toast" = recordMorph ?? "idle";
   useLayoutEffect(() => {
     const nav = mobileNavRef.current;
     if (!nav) return;
@@ -1040,7 +1046,7 @@ export function TopNav() {
                   {label === "Change date" ? <CalendarDays size={19}/> : label === "Cancel edit" ? <X size={19}/> : label === "Back" ? <ChevronLeft size={19}/> :label === "Edit session" || label === "Edit measurement" ? <FilePen size={19}/> : label === "Delete session" || label === "Delete measurement" ? <Trash2 size={19}/> : <Check size={19}/>} {label}
                 </button>
               )) : <>
-        {programEditor ? <><button type="button" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-add-day")); }}><Plus size={19}/>Add day</button><button type="button" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-add-exercise")); }}><Plus size={19}/>Add exercise</button><button type="button" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-save")); }}><Check size={19}/>Save program</button><button type="button" onClick={() => { setQuickOpen(false); router.push("/settings#program"); }}><X size={19}/>Cancel edit</button></> : settingsAction ? <button type="button" className="is-neutral" onClick={() => { setQuickOpen(false); router.push("/program"); }}><Pencil size={19}/><span>Edit program</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} className={item.action === "discard" ? "!text-negative" : undefined} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard session" : item.label}</button>) : selectingWorkoutToLog ? <button type="button" onClick={()=>{setQuickOpen(false);if(window.history.length > 1){router.back();}else{window.history.replaceState(null,"","/training?section=workouts");window.dispatchEvent(new CustomEvent("form:section-sync"));}}}><X size={19}/>Cancel</button> : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save session</button><button type="button" onClick={()=>{setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Change date"}));}}><CalendarDays size={19}/>Change date</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:measurement-record-action",{detail:"Change date"}));}}><CalendarDays size={19}/>Change date</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log measurement</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this session</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link> : selectedWorkout ? <>
+        {programEditor ? <><button type="button" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-add-day")); }}><Plus size={19}/>Add day</button><button type="button" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-add-exercise")); }}><Plus size={19}/>Add exercise</button><button type="button" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-save")); }}><Check size={19}/>Save program</button><button type="button" className="!text-negative" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-clear-day")); }}><Eraser size={19}/>Clear this day</button><button type="button" className="!text-negative" onClick={() => { setQuickOpen(false); window.dispatchEvent(new CustomEvent("form:program-delete-all")); }}><Trash2 size={19}/>Delete all days</button><button type="button" onClick={() => { setQuickOpen(false); router.push("/settings#program"); }}><X size={19}/>Cancel edit</button></> : settingsAction ? <button type="button" className="is-neutral" onClick={() => { setQuickOpen(false); router.push("/program"); }}><Pencil size={19}/><span>Edit program</span></button> : pathname === "/" && draftActions.length ? [...draftActions].sort((a,b) => ["resume","finish","discard"].indexOf(a.action)-["resume","finish","discard"].indexOf(b.action)).map(item => <button key={item.action} type="button" disabled={item.disabled} className={item.action === "discard" ? "!text-negative" : undefined} onClick={() => {document.querySelector<HTMLButtonElement>('#dashboard-workout button[data-workout-action="'+item.action+'"]')?.click();setQuickOpen(false);}}>{item.action === "resume" ? <Play size={19}/> : item.action === "discard" ? <Trash2 size={19}/> : <Check size={19}/>} {item.action === "discard" ? "Discard session" : item.label}</button>) : selectingWorkoutToLog ? <button type="button" onClick={()=>{setQuickOpen(false);if(window.history.length > 1){router.back();}else{window.history.replaceState(null,"","/training?section=workouts");window.dispatchEvent(new CustomEvent("form:section-sync"));}}}><X size={19}/>Cancel</button> : loggingWorkout ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-workout-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save session</button><button type="button" onClick={()=>{setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:workout-record-action",{detail:"Change date"}));}}><CalendarDays size={19}/>Change date</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-workout-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log session</button></> : loggingMeasurement ? <><button type="button" onClick={()=>{document.querySelector<HTMLFormElement>("[data-measurement-log-form]")?.requestSubmit();setQuickOpen(false);}}><Check size={19}/>Save measurement</button><button type="button" onClick={()=>{setRecordMorph("date");window.dispatchEvent(new CustomEvent("form:measurement-record-action",{detail:"Change date"}));}}><CalendarDays size={19}/>Change date</button><button type="button" onClick={()=>{document.querySelector<HTMLButtonElement>("[data-measurement-form-cancel] button")?.click();setQuickOpen(false);}}><ChevronLeft size={19}/>Exit log measurement</button></> : detailMatch ? <Link href={`/workouts/${detailMatch[1]}` as Route} onClick={e => {setQuickOpen(false);handleNavClick(e,`/workouts/${detailMatch[1]}`);}}><ArrowUpRight size={19}/>Log this session</Link> : emptyMeasurement ? <Link href="/measurements" onClick={e => {setQuickOpen(false);handleNavClick(e,"/measurements");}}><FilePen size={19}/>Log measurement</Link> : selectedWorkout ? <>
         <Link href={selectedWorkout.editHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.editHref);}}><Pencil size={19}/>Edit</Link>
         <Link href={selectedWorkout.viewHref as Route} onClick={e=>{setQuickOpen(false);handleNavClick(e,selectedWorkout.viewHref);}}><Eye size={19}/>View</Link>
         <button type="button" onClick={()=>{setQuickOpen(false);window.dispatchEvent(new CustomEvent("form:delete-history-record",{detail:selectedWorkout.id}));}}><Trash2 size={19}/>Delete</button>
@@ -1067,7 +1073,7 @@ export function TopNav() {
         pose={sheetMorph ? "open" : "closed"}
         className={`mobile-quick-menu mobile-section-menu mobile-morph-sheet ${sheetMorph ? "is-open" : ""} ${morphMode === "date" ? "mobile-nav-date-content is-picking-date" : "mobile-nav-confirm-content"} ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""}`}
         inert={!sheetMorph}
-        {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm" })}
+        {...(morphMode === "date" ? { role: "group", "aria-label": "Choose date" } : morphMode === "delete" ? { role: "group", "aria-label": "Confirm workout deletion" } : { role: "group", "aria-label": morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "wipe" ? "Delete data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm" })}
       >
         {sheetMorph && (
           <div key={morphMode} data-morph-key={morphMode} className="w-full min-w-0">
@@ -1163,7 +1169,7 @@ export function TopNav() {
       </PhoneMenu>
       <motion.nav
         className={`mobile-tabbar ${inlineMorph ? "is-inline-delete" : ""}`}
-        aria-label={inlineMorph ? (morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm") : "Mobile navigation"}
+        aria-label={inlineMorph ? (morphMode === "signout" ? "Confirm sign out" : morphMode === "export" ? "Export data" : morphMode === "wipe" ? "Delete data" : morphMode === "unit" ? "Weight unit" : morphMode === "days" ? "Training days" : morphMode === "toast" ? "Notification" : "Confirm") : "Mobile navigation"}
         initial={false}
         animate={navContainerW ? {
           width: inlineMorph ? tabbarExpandedW : tabbarCollapsedW,
@@ -1205,7 +1211,7 @@ export function TopNav() {
                 ) : morphMode === "remove" ? (
                   <>
                     <p className="truncate text-sm font-semibold text-ink">{removeTarget.rename ? "Edit day" : removeTarget.title}</p>
-                    {removeTarget.rename ? <input aria-label="Day name" defaultValue={removeTarget.title} maxLength={24} className="mt-2 w-full rounded-xl bg-line/40 px-3 py-2 text-base text-ink outline-none" onChange={(event) => window.dispatchEvent(new CustomEvent("form:rename", { detail: event.target.value }))} /> : <p className="mt-1 text-xs text-muted">Remove this exercise from the day?</p>}
+                    {removeTarget.rename ? <input aria-label="Day name" defaultValue={removeTarget.title} maxLength={24} className="mt-2 w-full rounded-xl bg-line/40 px-3 py-2 text-base text-ink outline-none" onChange={(event) => window.dispatchEvent(new CustomEvent("form:rename", { detail: event.target.value }))} /> : <p className="mt-1 text-xs text-muted">{removeTarget.note ?? "Remove this exercise from the day?"}</p>}
                     <div className="mt-3 flex justify-between gap-2">
                       <button type="button" onClick={cancelRemove}>{removeTarget.rename ? "Done" : "Cancel"}</button>
                       <button type="button" onClick={() => { closeDays(); window.dispatchEvent(new CustomEvent("form:remove-confirm")); }}><span className="text-negative">Delete</span></button>
@@ -1227,6 +1233,16 @@ export function TopNav() {
                     <div className="mt-3 flex justify-between gap-2">
                       <button type="button" aria-pressed={unitCurrent === "kg"} onClick={() => chooseUnit("kg")}>kg</button>
                       <button type="button" aria-pressed={unitCurrent === "plates"} onClick={() => chooseUnit("plates")}>plates</button>
+                    </div>
+                  </>
+                ) : morphMode === "wipe" ? (
+                  <>
+                    <p className="text-sm font-semibold text-ink">Delete data</p>
+                    <p className="mt-1 text-xs text-muted">Choose what to delete. You can confirm on the next step.</p>
+                    <div className="mt-3 flex justify-between gap-2">
+                      {([["workouts", "Workouts", "Delete all workouts?", "Every logged workout. This cannot be undone."], ["measurements", "Body data", "Delete all body data?", "Every body measurement. This cannot be undone."]] as const).map(([kind, label, message, note]) => (
+                        <button key={kind} type="button" className="mobile-delete-choice" onClick={() => window.dispatchEvent(new CustomEvent("form:open-history-delete", { detail: { id: `__delete_${kind}__`, message, note } }))}>{label}</button>
+                      ))}
                     </div>
                   </>
                 ) : morphMode === "export" ? (

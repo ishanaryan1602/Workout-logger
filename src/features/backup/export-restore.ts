@@ -96,11 +96,8 @@ export async function restoreBackupJson(
   return { measurements: measurementCount, workouts: workoutCount };
 }
 
-export async function deleteAllBackupData(): Promise<{ measurements: number; workouts: number }> {
-  const [measurements, workouts] = await Promise.all([listMeasurements(), listWorkouts()]);
-  await Promise.all([
-    ...measurements.map((item) => deleteMeasurement(item.id)),
-    ...workouts.map((item) => deleteWorkout(item.id)),
-  ]);
-  return { measurements: measurements.length, workouts: workouts.length };
+export async function deleteAllBackupData(kind: "workouts" | "measurements"): Promise<number> {
+  const items = kind === "workouts" ? await listWorkouts() : await listMeasurements();
+  await Promise.all(items.map((item) => (kind === "workouts" ? deleteWorkout : deleteMeasurement)(item.id)));
+  return items.length;
 }

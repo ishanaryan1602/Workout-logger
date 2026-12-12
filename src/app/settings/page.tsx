@@ -50,7 +50,8 @@ export default function Settings() {
   }, []);
   const [active, setActive] = useState("program");
   const [busy, setBusy] = useState<"json" | "csv" | "delete" | null>(null);
-  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  // Larger screens pick and confirm in the card; phones do both in the nav.
+  const [deleteChoice, setDeleteChoice] = useState<null | "choose" | "workouts" | "measurements">(null);
   const [exportChoiceOpen, setExportChoiceOpen] = useState(false);
 
   useEffect(() => {
@@ -69,16 +70,12 @@ export default function Settings() {
     };
   }, []);
 
-  async function handleDeleteAll() {
+  async function handleDeleteAll(kind: "workouts" | "measurements") {
     setBusy("delete");
     try {
-      const deleted = await deleteAllBackupData();
-      setConfirmDeleteAll(false);
-      toast.success(
-        "All data deleted",
-        `${deleted.workouts} workouts and ${deleted.measurements} measurements removed.`,
-        aboveNav
-      );
+      const count = await deleteAllBackupData(kind);
+      setDeleteChoice(null);
+      toast.success(kind === "workouts" ? "Workouts deleted" : "Body data deleted", `${count} ${kind} removed.`, aboveNav);
       window.dispatchEvent(new CustomEvent("form:workout-delete-result", { detail: { success: true } }));
     } catch {
       toast.error("Delete failed", "Could not delete your records. Try again.");
@@ -129,7 +126,8 @@ export default function Settings() {
   useEffect(() => {
     const onConfirm = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
-      if (id === "__delete_all_data__") void handleDeleteAll();
+      if (id === "__delete_workouts__") void handleDeleteAll("workouts");
+      if (id === "__delete_measurements__") void handleDeleteAll("measurements");
       if (id === "__sign_out__") void handleSignOut();
       if (id === "__delete_account__") void handleDeleteAccount();
     };
@@ -358,7 +356,7 @@ export default function Settings() {
                 )}
               </li>
               <li className="px-5 py-3.5">
-                {!confirmDeleteAll ? (
+                {deleteChoice === null ? (
                   <button
                     type="button"
                     data-no-press
@@ -366,26 +364,30 @@ export default function Settings() {
                     onClick={() => {
                       // On mobile the nav morphs into the confirm prompt, like other deletes.
                       if (window.matchMedia("(width < 640px)").matches) {
-                        window.dispatchEvent(new CustomEvent("form:open-history-delete", { detail: { id: "__delete_all_data__", message: "Delete all data?" } }));
+                        window.dispatchEvent(new CustomEvent("form:open-delete-choice"));
                         return;
                       }
-                      setConfirmDeleteAll(true);
+                      setDeleteChoice("choose");
                     }}
                     className="flex w-full items-center gap-2 text-left disabled:opacity-60"
                   >
                     <Trash2 className="h-4 w-4 shrink-0 text-negative" strokeWidth={1.8} aria-hidden="true" />
                     <span className="shrink-0 text-xs text-negative">Delete data</span>
-                    <span className="ml-auto min-w-0 truncate text-xs text-muted">Workouts &amp; measurements</span>
+                    <span className="ml-auto min-w-0 truncate text-xs text-muted">Workouts or body data</span>
                   </button>
                 ) : (
                   <div>
-                    <p className="text-xs text-ink">Delete all data?</p>
-                    <p className="mt-1 text-xs leading-5 text-muted">Permanently deletes every logged workout and measurement. This cannot be undone.</p>
+                    <p className="text-xs text-ink">{deleteChoice === "choose" ? "Delete data" : deleteChoice === "workouts" ? "Delete all workouts?" : "Delete all body data?"}</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">{deleteChoice === "choose" ? "Choose what to delete." : "This cannot be undone."}</p>
                     <div className="mt-3 flex gap-2">
-                      <button type="button" disabled={busy !== null} onClick={() => setConfirmDeleteAll(false)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
-                      <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll()} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
-                        {busy === "delete" ? "Deleting…" : "Delete data"}
-                      </button>
+                      <button type="button" disabled={busy !== null} onClick={() => setDeleteChoice(null)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-ink disabled:opacity-60">Cancel</button>
+                      {deleteChoice === "choose" ? ([["workouts", "Workouts"], ["measurements", "Body data"]] as const).map(([kind, label]) => (
+                        <button key={kind} type="button" onClick={() => setDeleteChoice(kind)} className="h-10 flex-1 rounded-xl bg-muted/10 text-xs font-medium text-negative">{label}</button>
+                      )) : (
+                        <button type="button" disabled={busy !== null} onClick={() => void handleDeleteAll(deleteChoice)} className="h-10 flex-1 rounded-xl bg-negative text-xs font-medium text-white disabled:opacity-60">
+                          {busy === "delete" ? "Deleting…" : "Delete"}
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}

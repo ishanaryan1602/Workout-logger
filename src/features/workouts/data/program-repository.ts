@@ -73,7 +73,8 @@ function mapRows(rows: ProgramVersionRow[]): WorkoutProgram[] {
     effectiveFrom: row.effective_from,
     durationWeeks: row.duration_weeks,
     days: Object.fromEntries(
-      (row.workout_program_days ?? []).map((day) => [day.day_key, {
+      // A training day with no exercises is not shown anywhere.
+      (row.workout_program_days ?? []).filter((day) => day.is_rest_day || day.workout_program_exercises?.length).map((day) => [day.day_key, {
         dayKey: day.day_key,
         label: day.label,
         weekday: day.weekday,

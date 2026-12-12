@@ -1685,6 +1685,9 @@ html:not(.light) body .frost-pill.muscle-target-pill {background-color:#252525 !
 html body .program-menu-glow:not(#_) { box-shadow: 0 0 0 4px hsl(var(--paper)), 0 6px 16px 4px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .22) !important; }
 html body .program-menu-glow.program-menu-glow.workout-table-card { background: color-mix(in srgb, hsl(var(--ink)) 22%, hsl(var(--paper))) !important; }
 
+/* Delete data picker: two equal red pills with white labels. */
+html body .mobile-bottom-nav .mobile-delete-choice.mobile-delete-choice:not(#_) { flex:1; justify-content:center; min-height:38px; border-radius:9999px; background:hsl(var(--negative)) !important; color:#fff !important; }
+
 /* Mobile measurement page: staggered entrance for the weight card and groups */
 @media (prefers-reduced-motion: no-preference) {
   .measure-reveal { animation: table-reveal .32s cubic-bezier(.22,1,.36,1) var(--measure-delay, 0ms) both; }

@@ -167,7 +167,7 @@ export default function ProgramEditor() {
   // The nav bar's + menu owns the Save action and signals it here; the ref keeps the listener on the latest draft.
   const saveRef = useRef<() => void>(() => {});
   const unitTarget = useRef<[number, number] | null>(null);
-  const removeTarget = useRef<[number, number | null] | null>(null);
+  const removeTarget = useRef<[number, number | "all" | null] | "all" | null>(null);
   const removeRef = useRef<() => void>(() => {});
   const renameRef = useRef<(label: string) => void>(() => {});
   const dayTarget = useRef<number | null>(null);
@@ -190,6 +190,7 @@ export default function ProgramEditor() {
     dayCount.current = dayTotal;
   }, [dayTotal]);
   const addDayRef = useRef<() => void>(() => {});
+  const bulkRef = useRef<(scope: "day" | "program") => void>(() => {});
   const unitRef = useRef<(unit: "kg" | "plates") => void>(() => {});
   useEffect(() => {
     const onSave = () => saveRef.current();
@@ -198,6 +199,10 @@ export default function ProgramEditor() {
     const onUnit = (event: Event) => unitRef.current((event as CustomEvent<"kg" | "plates">).detail);
     const onOpenAdd = () => openAddRef.current();
     window.addEventListener("form:program-add-exercise", onOpenAdd);
+    const onClearDay = () => bulkRef.current("day");
+    const onDeleteAll = () => bulkRef.current("program");
+    window.addEventListener("form:program-clear-day", onClearDay);
+    window.addEventListener("form:program-delete-all", onDeleteAll);
     const onAdd = (event: Event) => addRef.current((event as CustomEvent<CatalogExercise>).detail);
     window.addEventListener("form:add-exercise", onAdd);
     const onRemove = () => removeRef.current();
@@ -213,7 +218,7 @@ export default function ProgramEditor() {
     window.addEventListener("form:unit-pick", onUnit);
     window.addEventListener("form:program-add-day", onAddDay);
     window.addEventListener("form:weekday-toggle", onWeekday);
-    return () => { window.removeEventListener("form:program-add-exercise", onOpenAdd); window.removeEventListener("form:add-exercise", onAdd); window.removeEventListener("form:remove-confirm", onRemove); window.removeEventListener("form:remove-cancel", onRemoveCancel); window.removeEventListener("form:rename", onRename); window.removeEventListener("form:weekday-toggle", onWeekday); window.removeEventListener("form:program-add-day", onAddDay); window.removeEventListener("form:program-save", onSave); window.removeEventListener("form:unit-pick", onUnit); };
+    return () => { window.removeEventListener("form:program-clear-day", onClearDay); window.removeEventListener("form:program-delete-all", onDeleteAll); window.removeEventListener("form:program-add-exercise", onOpenAdd); window.removeEventListener("form:add-exercise", onAdd); window.removeEventListener("form:remove-confirm", onRemove); window.removeEventListener("form:remove-cancel", onRemoveCancel); window.removeEventListener("form:rename", onRename); window.removeEventListener("form:weekday-toggle", onWeekday); window.removeEventListener("form:program-add-day", onAddDay); window.removeEventListener("form:program-save", onSave); window.removeEventListener("form:unit-pick", onUnit); };
   }, []);
 
   if (!draft) return <div data-route-loading="true" className="min-h-[40vh]" aria-label="Loading program" />;
@@ -238,7 +243,13 @@ export default function ProgramEditor() {
       ? (day.weekdays.includes(weekday) ? day.weekdays.filter((w) => w !== weekday) : [...day.weekdays, weekday].sort((a, b) => a - b))
       : day.weekdays.filter((w) => w !== weekday),
   })));
-  const addDay = () => setDays([...draft.days, { dayKey: newDayKey(`day-${draft.days.length + 1}`, new Set(draft.days.map((day) => day.dayKey))), label: `Day ${draft.days.length + 1}`, weekdays: [], exercises: [] }]);
+  const addDay = () => {
+    setDays([...draft.days, { dayKey: newDayKey(`day-${draft.days.length + 1}`, new Set(draft.days.map((day) => day.dayKey))), label: `Day ${draft.days.length + 1}`, weekdays: [], exercises: [] }]);
+    // The new day slides into view (dayTotal effect) with the multi-select picker already open.
+    addTarget.current = draft.days.length;
+    replaceTarget.current = null;
+    window.dispatchEvent(new CustomEvent("form:open-add-exercise", { detail: { items: catalog, multi: true } }));
+  };
   const addExercise = (d: number, item: CatalogExercise) => {
     // The picker only lists exercises not yet in the day, so a second tap means "undo".
     if (draft.days[d].exercises.some((exercise) => exercise.id === item.id)) return patchDay(d, { exercises: draft.days[d].exercises.filter((exercise) => exercise.id !== item.id) });
@@ -276,8 +287,25 @@ export default function ProgramEditor() {
     setOpenMenuId(`${draft.days[addTarget.current].dayKey}:${item.id}`); // the swapped row stays in menu mode
   };
   openAddRef.current = () => openPicker(Math.min(active, draft.days.length - 1), null);
-  removeRef.current = () => { const t = removeTarget.current; if (!t) return; if (t[1] === null) { const rest = draft.days.filter((_, i) => i !== t[0]); setDays(rest.length ? rest : [firstDay()]); } else patchDay(t[0], { exercises: draft.days[t[0]].exercises.filter((_, i) => i !== t[1]) }); };
-  renameRef.current = (label) => { const t = removeTarget.current; if (t) patchDay(t[0], { label }); };
+  const goToDay = (i: number) => {
+    setActive(i);
+    requestAnimationFrame(() => {
+      const list = pager.current;
+      const slide = list?.children[i] as HTMLElement | undefined;
+      if (list && slide) list.scrollTo({ left: slide.offsetLeft - (list.children[0] as HTMLElement).offsetLeft, behavior: "smooth" });
+    });
+  };
+  bulkRef.current = (scope) => { // confirmed in the nav sheet; nothing is stored until Save
+    const d = Math.min(active, draft.days.length - 1);
+    removeTarget.current = scope === "day" ? [d, "all"] : "all";
+    const detail = scope === "day"
+      ? { title: `Clear ${draft.days[d].label || "this day"}?`, note: "Removes this day and its exercises.", rename: false }
+      : { title: "Delete all days?", note: "Removes every day and exercise in this program.", rename: false };
+    window.dispatchEvent(new CustomEvent("form:open-remove", { detail }));
+  };
+  removeRef.current = () => { const t = removeTarget.current; if (!t) return; if (t === "all") { setDays([firstDay()]); setActive(0); } else if (t[1] === null || t[1] === "all") { // an emptied day goes too; land on the one before it
+    const rest = draft.days.filter((_, i) => i !== t[0]); setDays(rest.length ? rest : [firstDay()]); goToDay(Math.max(0, t[0] - 1)); } else patchDay(t[0], { exercises: draft.days[t[0]].exercises.filter((_, i) => i !== t[1]) }); };
+  renameRef.current = (label) => { const t = removeTarget.current; if (Array.isArray(t)) patchDay(t[0], { label }); };
   weekdayRef.current = (weekday) => { if (dayTarget.current !== null) toggleWeekday(dayTarget.current, weekday); };
   saveRef.current = () => { if (!saving) void save(); };
   unitRef.current = (unit) => { if (unitTarget.current) patchExercise(unitTarget.current[0], unitTarget.current[1], { unit }); };
@@ -295,7 +323,7 @@ export default function ProgramEditor() {
       {draft.days.length > 1 && <div className="flex justify-center">
         {draft.days.map((day, i) => {
           const current = i === Math.min(active, draft.days.length - 1);
-          return <button key={day.dayKey} type="button" aria-label={`Show ${day.label || "day"}`} aria-current={current} className="flex h-6 items-center px-[3px]" onClick={() => { const slide = pager.current?.children[i] as HTMLElement | undefined; pager.current?.scrollTo({ left: (slide?.offsetLeft ?? 0) - ((pager.current.children[0] as HTMLElement).offsetLeft), behavior: "smooth" }); }}>
+          return <button key={day.dayKey} type="button" aria-label={`Show ${day.label || "day"}`} aria-current={current} className="flex h-6 items-center px-[3px]" onClick={() => goToDay(i)}>
             <span aria-hidden="true" className={cn("h-1.5 rounded-full transition-all duration-300", current ? "w-4 bg-ink" : "w-1.5 bg-muted/40")} />
           </button>;
         })}

@@ -31,10 +31,13 @@ export async function loadCatalog(): Promise<CatalogExercise[]> {
 }
 
 export async function saveProgram(program: EditorProgram): Promise<void> {
-  const parsed = programSchema.safeParse(program);
+  // Empty days are not saved, so they need no name or weekday either.
+  const days = program.days.filter((day) => day.exercises.length);
+  if (!days.length) throw new Error("Add at least one exercise");
+  const parsed = programSchema.safeParse({ ...program, days });
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
   const today = new Date();
   const effectiveFrom = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const { error } = await getSupabaseClient().rpc("save_program", { p: { ...program, effectiveFrom } });
+  const { error } = await getSupabaseClient().rpc("save_program", { p: { ...program, days, effectiveFrom } });
   if (error) throw new Error(error.message);
 }
