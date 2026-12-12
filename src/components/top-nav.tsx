@@ -970,8 +970,18 @@ export function TopNav() {
   const inlineMorph = isMorphingCard && morphMode !== "add" && morphMode !== "date";
   const tabbarCollapsedW = navContainerW ? Math.min(navContainerW, 280) : 280;
   const tabbarExpandedW = navContainerW || 343;
-  const inlineMorphHeight = morphMode === "days" ? 176 : morphMode === "delete" && recordDeleteError ? 184 : morphMode === "remove" && removeTarget.rename ? 164 : morphMode === "toast" || (morphMode === "remove" && !removeTarget.rename) ? 148 : 156;
-  const tabbarMorphTransition = prefersReducedMotion ? { duration: 0 } : { type: "spring" as const, stiffness: 460, damping: 36, mass: 0.85 };
+  const inlineContentRef = useRef<HTMLDivElement>(null);
+  const [inlineMorphH, setInlineMorphH] = useState(136);
+  useLayoutEffect(() => {
+    const el = inlineContentRef.current;
+    if (!inlineMorph || !el) return;
+    const sync = () => setInlineMorphH(el.offsetHeight);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [inlineMorph, morphMode, recordDeleteError, removeTarget.rename, removeTarget.title, navToast?.id]);
+  const tabbarMorphTransition = prefersReducedMotion ? { duration: 0 } : { duration: 0.38, ease: [0.16, 1, 0.3, 1] as const };
   const sheetMorph = isMorphingCard && !inlineMorph;
   const dismissInlineMorph = () => {
     if (morphMode === "remove") { cancelRemove(); return; }
@@ -1030,6 +1040,7 @@ export function TopNav() {
     "data-date-picker-close": datePickerOpen ? "true" : undefined,
     "data-history-modal-close": deleteModal.open ? "true" : undefined,
     disabled: deleteModal.open && deleteModal.busy,
+    style: inlineMorph ? { transform: `translate3d(${Math.max(0, tabbarExpandedW / 2 - 24)}px, 12px, 0)` } : undefined,
     onClick: pressAction,
   });
   return (
@@ -1181,10 +1192,10 @@ export function TopNav() {
         initial={false}
         animate={navContainerW ? {
           width: inlineMorph ? tabbarExpandedW : tabbarCollapsedW,
-          height: inlineMorph ? inlineMorphHeight : 56,
+          height: inlineMorph ? inlineMorphH : 56,
           borderRadius: inlineMorph ? 24 : 28,
         } : {
-          height: inlineMorph ? inlineMorphHeight : 56,
+          height: inlineMorph ? inlineMorphH : 56,
           borderRadius: inlineMorph ? 24 : 28,
         }}
         transition={tabbarMorphTransition}
@@ -1199,10 +1210,11 @@ export function TopNav() {
           <AnimatePresence>
             {inlineMorph && (
               <motion.div
+                ref={inlineContentRef}
                 key={morphMode}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.2, delay: 0.04, ease: [0.22, 1, 0.36, 1] } }}
-                exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 4, transition: { duration: 0.1, ease: "easeOut" } }}
+                animate={{ opacity: 1, y: 0, transition: prefersReducedMotion ? { duration: 0 } : { duration: 0.28, delay: 0.06, ease: [0.16, 1, 0.3, 1] } }}
+                exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 4, transition: { duration: 0.14, ease: "easeOut" } }}
                 className={`mobile-tabbar-inline-delete mobile-nav-confirm-content ${morphMode === "export" || morphMode === "unit" || morphMode === "days" || morphMode === "toast" ? "mobile-nav-remind-content" : ""} ${morphMode === "unit" || morphMode === "days" ? "mobile-nav-unit-content" : ""} ${morphMode === "toast" ? "mobile-nav-toast-content" : ""}`}
               >
                 {morphMode === "toast" && navToast ? (

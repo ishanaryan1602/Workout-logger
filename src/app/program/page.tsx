@@ -20,7 +20,7 @@ import {
 const rowSpring = { type: "spring" as const, stiffness: 600, damping: 45, mass: 0.9 };
 const layoutEase = { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const };
 
-const radialSpring = { type: "spring" as const, stiffness: 420, damping: 26, mass: 0.75 };
+const radialEase = { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const };
 
 /** One exercise row: press and drag the name to move it; sets and weight unit sit below with a top-right radial action bubble. Rep range is kept in the data but not edited here. */
 function ExerciseRow({ exercise, index, first, last, menuOpen, onToggleMenu, onMoveUp, onMoveDown, onPatch, onRemove, onUnit }: {
@@ -63,23 +63,20 @@ function ExerciseRow({ exercise, index, first, last, menuOpen, onToggleMenu, onM
               aria-label={item.label}
               disabled={item.disabled}
               onClick={item.onClick}
-              initial={{ x: 0, y: 0, scale: 0.35, opacity: 0, filter: "blur(4px)" }}
+              initial={{ x: 0, y: 0, scale: 0.4, opacity: 0 }}
               animate={{
                 x: item.x,
                 y: item.y,
                 scale: 1,
                 opacity: item.disabled ? 0.35 : 1,
-                filter: "blur(0px)",
-                transition: { ...radialSpring, delay: idx * 0.035, opacity: { duration: 0.16, delay: idx * 0.035 }, filter: { duration: 0.16, delay: idx * 0.035 } },
-                transitionEnd: { filter: "none" },
+                transition: { ...radialEase, delay: idx * 0.03, opacity: { duration: 0.18, delay: idx * 0.03, ease: "easeOut" } },
               }}
               exit={{
                 x: 0,
                 y: 0,
-                scale: 0.35,
+                scale: 0.4,
                 opacity: 0,
-                filter: "blur(4px)",
-                transition: { duration: 0.18, ease: [0.4, 0, 1, 1], delay: (actions.length - 1 - idx) * 0.025 },
+                transition: { duration: 0.2, ease: [0.4, 0, 1, 1], delay: (actions.length - 1 - idx) * 0.025 },
               }}
               whileTap={{ scale: 0.88 }}
               className={cn(
