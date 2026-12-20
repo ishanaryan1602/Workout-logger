@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exerciseUnit, programDayForDate, type ProgramDay, type WorkoutProgram } from "./program-repository";
+import { exerciseUnit, nextProgramDay, programDayForDate, type ProgramDay, type WorkoutProgram } from "./program-repository";
 
 function day(dayKey: ProgramDay["dayKey"], weekdays: number[]): ProgramDay {
   return { dayKey, label: dayKey, weekday: weekdays[0], weekdays, isRestDay: false, sortOrder: weekdays[0], exercises: [] };
@@ -23,6 +23,23 @@ describe("programDayForDate", () => {
   it("returns nothing on rest days", () => {
     expect(programDayForDate([v3], new Date(2026, 11, 9, 12))).toBeUndefined(); // Wednesday
     expect(programDayForDate([v3], new Date(2026, 11, 13, 12))).toBeUndefined(); // Sunday
+  });
+});
+
+describe("nextProgramDay", () => {
+  const sunday = new Date(2026, 11, 6, 12);
+  const monday = new Date(2026, 11, 7, 12);
+  const done = (dayKey: string, startedAt: Date) => ({ dayKey, startedAt: startedAt.toISOString() });
+
+  it("skips a day logged early and moves to the next scheduled one", () => {
+    expect(nextProgramDay([v3], sunday)?.day.dayKey).toBe("upper-a");
+    expect(nextProgramDay([v3], sunday, [done("upper-a", sunday)])?.day.dayKey).toBe("lower-a");
+    expect(nextProgramDay([v3], monday, [done("upper-a", sunday)])?.day.dayKey).toBe("lower-a");
+  });
+
+  it("keeps today's day when it was logged today, or a full week ago", () => {
+    expect(nextProgramDay([v3], monday, [done("upper-a", monday)])?.day.dayKey).toBe("upper-a");
+    expect(nextProgramDay([v3], monday, [done("upper-a", new Date(2026, 11, 1, 12))])?.day.dayKey).toBe("upper-a");
   });
 });
 

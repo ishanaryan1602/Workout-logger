@@ -177,11 +177,25 @@ export function programDay(programs: WorkoutProgram[], version: number, dayKey: 
   return programs.find((program) => program.version === version)?.days[dayKey];
 }
 
-export function nextProgramDay(programs: WorkoutProgram[], date: Date): { day: ProgramDay; date: Date; isToday: boolean } | undefined {
+const EARLY_WINDOW_DAYS = 3;
+
+/** True when this day was already logged up to 3 days before `candidate` (done early). Same-day logs don't count. */
+function doneEarly(done: ReadonlyArray<{ dayKey: string; startedAt: string }>, dayKey: string, candidate: Date) {
+  const target = new Date(candidate.getFullYear(), candidate.getMonth(), candidate.getDate()).getTime();
+  return done.some((workout) => {
+    if (workout.dayKey !== dayKey) return false;
+    const started = new Date(workout.startedAt);
+    const ago = Math.round((target - new Date(started.getFullYear(), started.getMonth(), started.getDate()).getTime()) / 86400000);
+    return ago >= 1 && ago <= EARLY_WINDOW_DAYS;
+  });
+}
+
+/** Next scheduled day, skipping any already completed early (`done` = completed workouts). */
+export function nextProgramDay(programs: WorkoutProgram[], date: Date, done: ReadonlyArray<{ dayKey: string; startedAt: string }> = []): { day: ProgramDay; date: Date; isToday: boolean } | undefined {
   const candidate = new Date(date);
   for (let offset = 0; offset < 8; offset += 1) {
     const day = programDayForDate(programs, candidate);
-    if (day) return { day, date: new Date(candidate), isToday: offset === 0 };
+    if (day && !doneEarly(done, day.dayKey, candidate)) return { day, date: new Date(candidate), isToday: offset === 0 };
     candidate.setDate(candidate.getDate() + 1);
   }
   return undefined;

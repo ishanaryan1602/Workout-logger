@@ -2,6 +2,9 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { listWorkouts } from "@/features/workouts/repository";
+import { queryClient, queryKeys } from "@/lib/query-client";
+import type { WorkoutSessionRecord } from "@/types";
 import {
   clearWorkoutProgramCache,
   loadWorkoutPrograms,
@@ -41,6 +44,19 @@ export function WorkoutProgramProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [workouts, setWorkouts] = useState<WorkoutSessionRecord[]>();
+
+  // Completed workouts decide which scheduled days were already done early.
+  useEffect(() => {
+    if (!user) { setWorkouts(undefined); return; }
+    const key = queryKeys.workouts(user.id);
+    const read = () => setWorkouts(queryClient.getQueryData<WorkoutSessionRecord[]>(key));
+    const unsubscribe = queryClient.getQueryCache().subscribe(read);
+    read();
+    void listWorkouts().catch(() => undefined);
+    return unsubscribe;
+  }, [user]);
+  const done = useMemo(() => (workouts ?? []).filter((workout) => workout.status === "completed"), [workouts]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -76,8 +92,8 @@ export function WorkoutProgramProvider({ children }: { children: ReactNode }) {
       ? programForDate(programs, new Date())?.days[dayKey]
       : programDay(programs, version, dayKey),
     dayForDate: (date) => programDayForDate(programs, date),
-    next: (date) => nextProgramDay(programs, date),
-  }), [authLoading, error, loading, programs]);
+    next: (date) => nextProgramDay(programs, date, done),
+  }), [authLoading, done, error, loading, programs]);
 
   return <WorkoutProgramContext.Provider value={value}>{children}</WorkoutProgramContext.Provider>;
 }

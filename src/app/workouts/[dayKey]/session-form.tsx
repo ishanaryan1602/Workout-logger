@@ -9,7 +9,9 @@ import { CalendarDays } from "lucide-react";
 import { isCompletedSetEntry } from "@/features/workouts/schemas";
 import { muscleSetBreakdown } from "@/features/workouts/data/muscles";
 import { useSetHints } from "@/features/workouts/use-set-hints";
-import { createWorkout, getWorkoutById, updateWorkout } from "@/features/workouts/repository";
+import { createWorkout, finishWorkoutDraft, getWorkoutById, updateWorkout } from "@/features/workouts/repository";
+import { logDraftSet, readWorkoutDraft, removeDraftSet, startWorkoutDraft } from "@/features/workouts/draft-repository";
+import { useAuth } from "@/components/auth-provider";
 import { notifyRouteNavigation, scrollPageToTop } from "@/lib/route-loader";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -64,6 +66,12 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
   const [activeExerciseId, setActiveExerciseId] = useState(exercises[0]?.id ?? "");
   const [entries, setEntries] = useState<Record<string, SetEntryState[]>>(() => buildInitialEntries(exercises));
   const hint = useSetHints();
+  // A new session for today shares the dashboard's on-device draft, so it survives leaving the app.
+  // shortcut: back-dated logs and edits stay unsaved until Save; give drafts a date to cover them.
+  const userId = useAuth().user?.id;
+  const persist = Boolean(userId) && !editId && (!selectedDate || selectedDate === format(new Date(), "yyyy-MM-dd"));
+  const writes = useRef(Promise.resolve());
+  const warnedBusy = useRef(false);
   const bottomSpace = useScrollBottomSpace(scrollRef, ".workout-table-card:last-of-type", exercises.length);
   useCardScrollSnap(scrollRef, ".workout-table-card", exercises.length);
 
@@ -78,6 +86,29 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
       return next;
     });
   }, [exercises]);
+
+  useEffect(() => {
+    if (!persist || !userId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const draft = await readWorkoutDraft(userId);
+        if (cancelled || draft?.dayKey !== dayKey) return;
+        setEntries((prev) => {
+          const next = { ...prev };
+          for (const saved of draft.exercises) {
+            if (!next[saved.exerciseId]) continue;
+            next[saved.exerciseId] = next[saved.exerciseId].map((blank, index) => {
+              const set = saved.sets.find((entry) => entry.setNumber === index + 1);
+              return set ? { weight: String(set.weight), reps: String(set.repetitions), rir: set.actualRIR != null ? String(set.actualRIR) : "" } : blank;
+            });
+          }
+          return next;
+        });
+      } catch { /* storage unavailable: the form still works, just without persistence */ }
+    })();
+    return () => { cancelled = true; };
+  }, [persist, userId, dayKey]);
 
   useEffect(() => {
     const syncSelection = (event: Event) => {
@@ -145,7 +176,30 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
     window.dispatchEvent(new CustomEvent("workout:select", { detail: id }));
   }
 
+  // One write at a time, same as the dashboard: a set number is replaced, never added twice.
+  function saveDraftRow(exerciseId: string, setNumber: number, row: SetEntryState) {
+    if (!userId) return;
+    const complete = isCompletedSetEntry(row);
+    writes.current = writes.current.then(async () => {
+      let draft = await readWorkoutDraft(userId);
+      const saved = draft?.exercises.find((exercise) => exercise.exerciseId === exerciseId)?.sets.some((set) => set.setNumber === setNumber);
+      if (!complete && !saved) return;
+      draft ??= await startWorkoutDraft(userId, dayKey as DayKey);
+      if (draft.dayKey !== dayKey) {
+        if (!warnedBusy.current) toast.error("Workout in progress", "Finish or discard your other workout on the dashboard first.");
+        warnedBusy.current = true;
+        return;
+      }
+      if (complete) {
+        await logDraftSet(draft, exerciseId, { setNumber, weight: Number(row.weight), repetitions: Number(row.reps), actualRIR: row.rir ? Number(row.rir) : undefined, completed: true });
+      } else {
+        await removeDraftSet(draft, exerciseId, setNumber);
+      }
+    }).catch(() => { toast.error("Progress not saved", "Could not save this set on this device."); });
+  }
+
   function updateSet(exerciseId: string, index: number, patch: Partial<SetEntryState>) {
+    if (persist) saveDraftRow(exerciseId, index + 1, { ...(entries[exerciseId]?.[index] ?? { weight: "", reps: "", rir: "" }), ...patch });
     setEntries((prev) => {
       const list = prev[exerciseId] ?? [];
       return {
@@ -177,8 +231,12 @@ export function SessionForm({ dayKey, exercises, selectedDate, editId }: { dayKe
       exercises: payloadExercises,
     };
     try {
+      await writes.current;
+      const draft = persist && userId ? await Promise.resolve().then(() => readWorkoutDraft(userId)).catch(() => undefined) : undefined;
       if (editId) {
         await updateWorkout(editId, payload);
+      } else if (draft?.dayKey === dayKey) {
+        await finishWorkoutDraft(draft);
       } else {
         await createWorkout(payload);
       }
